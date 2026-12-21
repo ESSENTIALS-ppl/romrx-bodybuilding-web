@@ -465,7 +465,7 @@ function SessionCard({
                     {e.primary_muscle} · {e.reps_min}–{e.reps_max} reps
                     {e.readiness != null && (
                       <span className={cn('ml-1 font-semibold', e.readiness >= 90 ? 'text-green-tier' : e.readiness >= 75 ? 'text-yellow-tier' : 'text-red-tier')}>
-                        · {e.readiness}% ready
+                        · {e.readiness}% · {e.readiness >= 90 ? 'Ready' : e.readiness >= 75 ? 'Developing' : 'At Risk'}
                       </span>
                     )}
                   </p>

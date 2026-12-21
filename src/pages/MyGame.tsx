@@ -157,7 +157,7 @@ function computeReadiness(tech: UnlockedTechnique, a: Assessment | null): number
 
 /**
  * Traffic-light border based on readiness pct.
- * ≥ 90 → green (ready), 75-89 → yellow (caution), < 75 → red (work mobility first).
+ * ≥ 90 → green (Ready), 75-89 → yellow (Developing), < 75 → red (At Risk). Jim lock Dec 20, 2026.
  * null → neutral violet hairline.
  */
 function readinessBorder(pct: number | null): string {
@@ -170,8 +170,8 @@ function readinessBorder(pct: number | null): string {
 function readinessLabel(pct: number | null): string | null {
   if (pct == null) return null
   if (pct >= 90) return 'Ready'
-  if (pct >= 75) return 'Caution'
-  return 'Mobility first'
+  if (pct >= 75) return 'Developing'
+  return 'At Risk'
 }
 
 function readinessTextClass(pct: number | null): string {
@@ -818,10 +818,10 @@ function ExerciseLibraryPanel({
             <span className="inline-block w-2.5 h-3 rounded-sm bg-green-tier" /> Ready (≥90%)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-yellow-tier" /> Caution (75–89%)
+            <span className="inline-block w-2.5 h-3 rounded-sm bg-yellow-tier" /> Developing (75–89%)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> Mobility first (&lt;75%)
+            <span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> At Risk (&lt;75%)
           </span>
         </div>
         <button

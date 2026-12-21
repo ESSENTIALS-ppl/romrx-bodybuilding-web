@@ -126,7 +126,7 @@ export function Chat() {
       const name = (profile?.full_name ?? 'there').split(' ')[0]
       const coachWelcome = isCoach
         ? `Hey ${name} \u2014 I'm ROMBot, your team intelligence assistant.\n\nI can see your athletes' ROM scores and training tiers. Ask me anything about your roster.\n\nNote: ROMBot provides educational information only and is not medical advice.`
-        : `Hey ${name}, I'm ROMBot. I can see your ROM results (GREEN / YELLOW / RED) and your mobility priorities. Ask me anything:\n\u2022 "Which lifts give me the best stretch for my mobility?"\n\u2022 "Which joints should I work on first?"\n\u2022 "What do GREEN, YELLOW and RED mean for my lifts?"\n\nNote: ROMBot provides educational information only and is not medical advice. Consult a healthcare professional before changing your training if you have pain or injury.`
+        : `Hey ${name}, I'm ROMBot. I can see your ROM results and your lift ratings (Ready / Developing / At Risk). Ask me anything:\n\u2022 "Which lifts give me the best stretch for my mobility?"\n\u2022 "Which joints should I work on first?"\n\u2022 "What do Ready, Developing and At Risk mean for my lifts?"\n\nNote: ROMBot provides educational information only and is not medical advice. Consult a healthcare professional before changing your training if you have pain or injury.`
       setMessages([{ role: 'assistant', content: coachWelcome }])
     }
   }, [user, profile, profileLoading, messages.length, isCoach, restoreDone])

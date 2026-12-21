@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 // FG-19: how many techniques changed color between the user's two most recent assessments (my_color_movement rpc, signed-in user only).
-// Words are the existing tier names with an arrow. Renders nothing unless the rpc answers status 'ok' with at least one change,
+// Words are Jim's Dec 20, 2026 exercise labels (Ready / Developing / At Risk) with an arrow. Renders nothing unless the rpc answers status 'ok' with at least one change,
 // so there is no empty state and no new text. No payment or entitlement logic here.
 type Movement = {
   status: string
@@ -17,12 +17,12 @@ type Movement = {
 }
 
 const MOVES: Array<[keyof Movement, string, string, string, string]> = [
-  ['red_to_yellow', 'RED', 'YELLOW', 'tier-red', 'tier-yellow'],
-  ['red_to_green', 'RED', 'GREEN', 'tier-red', 'tier-green'],
-  ['yellow_to_green', 'YELLOW', 'GREEN', 'tier-yellow', 'tier-green'],
-  ['green_to_yellow', 'GREEN', 'YELLOW', 'tier-green', 'tier-yellow'],
-  ['yellow_to_red', 'YELLOW', 'RED', 'tier-yellow', 'tier-red'],
-  ['green_to_red', 'GREEN', 'RED', 'tier-green', 'tier-red'],
+  ['red_to_yellow', 'At Risk', 'Developing', 'tier-red', 'tier-yellow'],
+  ['red_to_green', 'At Risk', 'Ready', 'tier-red', 'tier-green'],
+  ['yellow_to_green', 'Developing', 'Ready', 'tier-yellow', 'tier-green'],
+  ['green_to_yellow', 'Ready', 'Developing', 'tier-green', 'tier-yellow'],
+  ['yellow_to_red', 'Developing', 'At Risk', 'tier-yellow', 'tier-red'],
+  ['green_to_red', 'Ready', 'At Risk', 'tier-green', 'tier-red'],
 ]
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')

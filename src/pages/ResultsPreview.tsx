@@ -181,9 +181,9 @@ export function ResultsPreview() {
           </div>
           <p className="text-xs font-bold text-miami uppercase tracking-wide mb-2">My Game - Lift Readiness</p>
           <div className="flex gap-2">
-            <span className="text-xs bg-miami/20 text-miami px-3 py-1 rounded-full font-bold">GREEN</span>
-            <span className="text-xs bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full font-bold">YELLOW</span>
-            <span className="text-xs bg-red-500/20 text-red-400 px-3 py-1 rounded-full font-bold">RED</span>
+            <span className="text-xs bg-miami/20 text-miami px-3 py-1 rounded-full font-bold">Ready (Green)</span>
+            <span className="text-xs bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full font-bold">Developing (Yellow)</span>
+            <span className="text-xs bg-red-500/20 text-red-400 px-3 py-1 rounded-full font-bold">At Risk (Red)</span>
           </div>
           <p className="text-xs text-miami-text/75">Readiness colors compare your range of motion to what a lift needs. They are not medical clearance and do not say whether a move is safe for you.</p>
           <div className="space-y-2">
