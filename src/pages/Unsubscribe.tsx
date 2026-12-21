@@ -36,7 +36,7 @@ export function Unsubscribe() {
       <div style={styles.card}>
         <img
           src="/romrx-logo.png"
-          alt="ROMRxBodyBuilding"
+          alt="ROMRx +Bodybuilding"
           style={styles.logo}
           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
         />
@@ -52,7 +52,7 @@ export function Unsubscribe() {
           <>
             <h1 style={styles.heading}>You're unsubscribed.</h1>
             <p style={styles.body}>
-              <strong>{email}</strong> has been removed from ROMRxBodyBuilding marketing emails.
+              <strong>{email}</strong> has been removed from ROMRx +Bodybuilding marketing emails.
               You will no longer receive follow-up or renewal reminder emails.
             </p>
             <p style={styles.note}>

@@ -771,7 +771,7 @@ function AthleteSettings() {
               </span>
             </div>
             {(profile?.sports_enabled ?? []).includes('bodybuilding') && (
-              <p className="text-xs text-charcoal-light">ROMRxBodybuilding add-on: $149/yr, renews yearly. Canceling Base also cancels it.</p>
+              <p className="text-xs text-charcoal-light">ROMRx +Bodybuilding add-on: $149/yr, renews yearly. Canceling Base also cancels it.</p>
             )}
 
             <div className="flex items-center justify-between">
