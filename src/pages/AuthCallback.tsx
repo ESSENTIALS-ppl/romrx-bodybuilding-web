@@ -13,6 +13,15 @@ export function AuthCallback() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const queryParams = new URLSearchParams(window.location.search)
+    const errCode = hashParams.get('error_code') || queryParams.get('error_code') || ''
+    const errParam = hashParams.get('error') || queryParams.get('error') || ''
+    if (errCode === 'otp_expired' || errParam === 'access_denied' || errParam === 'link_expired') {
+      navigate('/login?error=link_expired', { replace: true })
+      return
+    }
+
     // Give Supabase time to parse the URL hash and establish the session
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {

@@ -716,14 +716,15 @@ function AthleteSettings() {
               <label className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block">
                 Connect by Coach Email
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="email"
+                  aria-label="Coach email"
                   value={coachEmail}
                   onChange={e => setCoachEmail(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleConnectCoach()}
                   placeholder="coach@example.com"
-                  className="flex-1 rounded-xl border border-miami-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-miami"
+                  className="flex-1 min-w-0 w-full rounded-xl border border-miami-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-miami"
                 />
                 <button
                   onClick={handleConnectCoach}
@@ -928,7 +929,7 @@ function AthleteSettings() {
         {/* ── FEEDBACK ── */}
         <Section title="Feedback" icon={<MessageSquarePlus size={14} />}>
           <p className="text-xs text-charcoal-light -mt-2">
-            Found a bug or have an idea? Tell us directly — it comes straight to the team.
+            Found a bug or have an idea? Tell us directly: it comes straight to the team.
           </p>
           <FeedbackWidget />
         </Section>

@@ -330,7 +330,7 @@ export function BodyMetrics() {
       {/* Photos */}
       <SectionCard
         title={<><Camera size={14} className="inline mr-1" /> Progress Photos</>}
-        subtitle="Front · Side · Back — same lighting, same pose"
+        subtitle="Front · Side · Back: same lighting, same pose"
       >
         <div className="flex flex-wrap gap-3 mb-4">
           {(['front', 'side', 'back'] as const).map(pose => (
@@ -382,8 +382,10 @@ export function BodyMetrics() {
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wide text-miami-text/50 mb-1">{label}</label>
+      <label htmlFor={"bm-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="block text-[10px] uppercase tracking-wide text-miami-text/75 mb-1">{label}</label>
       <input
+        id={"bm-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+        aria-label={label}
         type="number"
         inputMode="decimal"
         step="0.1"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { ownedBaseUrl } from '../lib/utils'
@@ -8,6 +8,7 @@ import { Lock, Mail, Loader2, Eye, EyeOff } from 'lucide-react'
 export function Login() {
   const { session } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [email, setEmail]         = useState('')
   const [password, setPassword]   = useState('')
   const [showPw, setShowPw]       = useState(false)
@@ -23,6 +24,15 @@ export function Login() {
     // /dashboard/my-body stub.
     if (session) navigate('/dashboard', { replace: true })
   }, [session, navigate])
+
+  useEffect(() => {
+    const errParam = searchParams.get('error')
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const hashErr = hashParams.get('error_code') || hashParams.get('error')
+    if (errParam === 'link_expired' || hashErr === 'otp_expired' || hashErr === 'access_denied') {
+      setError('That sign-in link expired or was already used. Request a new magic link or sign in with your password.')
+    }
+  }, [searchParams])
 
   useEffect(() => {
     const stored = localStorage.getItem('romrx_magic_sent_at')
@@ -113,8 +123,9 @@ export function Login() {
           {mode === 'password' ? (
             <form onSubmit={handlePassword} className="space-y-4">
               <div>
-                <label className="miami-label">Email</label>
+                <label htmlFor="login-email" className="miami-label">Email</label>
                 <input
+                  id="login-email"
                   type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com" required autoFocus
                   className="miami-input"
@@ -122,16 +133,18 @@ export function Login() {
               </div>
 
               <div>
-                <label className="miami-label">Password</label>
+                <label htmlFor="login-password" className="miami-label">Password</label>
                 <div className="relative">
                   <input
+                    id="login-password"
                     type={showPw ? 'text' : 'password'}
                     value={password} onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••" required
                     className="miami-input pr-10"
                   />
                   <button type="button" onClick={() => setShowPw(s => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-miami-teal hover:text-miami">
+                    aria-label={showPw ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-miami-teal hover:text-miami">
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
@@ -152,7 +165,7 @@ export function Login() {
                 </button>
                 <button type="button"
                   onClick={() => { setMode('magic'); setError(''); setMagicSent(false) }}
-                  className="text-xs text-white/40 hover:text-white/70 underline">
+                  className="text-xs text-white/75 hover:text-white underline">
                   Use magic link
                 </button>
               </div>

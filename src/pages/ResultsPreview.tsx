@@ -162,14 +162,14 @@ export function ResultsPreview() {
               <div key={i} className="flex items-center justify-between">
                 <span className="text-sm text-miami-text/80">{a.joint}</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-miami-text/50">L {a.left}° / R {a.right}°</span>
+                  <span className="text-xs text-miami-text/75">L {a.left}° / R {a.right}°</span>
                   <span className={cn('text-xs font-bold px-2 py-0.5 rounded-full', a.gap >= 15 ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400')}>
                     {a.gap}° gap
                   </span>
                 </div>
               </div>
             ))}
-            <p className="text-xs text-miami-text/40 pt-1">Left and right sides that differ by a lot are shown above. Your full dashboard has more.</p>
+            <p className="text-xs text-miami-text/75 pt-1">Left and right sides that differ by a lot are shown above. Your full dashboard has more.</p>
           </div>
         )}
 
@@ -188,12 +188,12 @@ export function ResultsPreview() {
             <span className="text-xs bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full font-bold">YELLOW</span>
             <span className="text-xs bg-red-500/20 text-red-400 px-3 py-1 rounded-full font-bold">RED</span>
           </div>
-          <p className="text-xs text-miami-text/40">Readiness colors compare your range of motion to what a lift needs. They are not medical clearance and do not say whether a move is safe for you.</p>
+          <p className="text-xs text-miami-text/75">Readiness colors compare your range of motion to what a lift needs. They are not medical clearance and do not say whether a move is safe for you.</p>
           <div className="space-y-2">
             {['My Protocol - Top 3 Priority Joints', 'My Game - Exercise Library + Program Generator', 'ROMBot - Ask about your ROM results'].map(item => (
               <div key={item} className="flex items-center gap-2">
                 <CheckCircle size={14} className="text-miami/40" />
-                <span className="text-sm text-miami-text/40 blur-sm select-none">{item}</span>
+                <span className="text-sm text-miami-text/75 blur-sm select-none">{item}</span>
               </div>
             ))}
           </div>
@@ -211,10 +211,10 @@ export function ResultsPreview() {
           </>}
         </button>
         {/* Sport pack line: Jim's approved option B (L1038), no card sentence. Base still charged Jan 1, 2027 */}
-        <p className="text-center text-xs text-miami-text/50">
+        <p className="text-center text-xs text-miami-text/75">
           Base is required. Base $60/yr + ROMRxBodybuilding $149/yr = $209/yr. Base is charged January 1, 2027, then every year until you cancel. The Bodybuilding Sport Pack is coming Spring 2027 for $149/year. Get ROMRx Base now to be ready on day one. Canceling Base also cancels ROMRxBodybuilding.
         </p>
-        <p className="text-center text-xs text-miami-text/30">
+        <p className="text-center text-xs text-miami-text/75">
           Canceling ends your access right away. Promo codes accepted at checkout. ROMRx is for adults 18 and older.
         </p>
       </div>

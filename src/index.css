@@ -19,8 +19,8 @@
   .tier-delay  { @apply bg-delay-tier-bg text-delay-tier  font-semibold; }
   /* Primary action button — Miami hot-pink for BB site */
   .btn-primary {
-    @apply bg-miami text-white font-semibold rounded-xl px-5 py-2.5
-           hover:bg-miami-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-[#C81255] text-white font-semibold rounded-xl px-5 py-2.5
+           hover:bg-[#A80E47] transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .card {
     @apply bg-white rounded-2xl border border-miami-light shadow-sm p-5;
@@ -119,7 +119,7 @@
 }
 .miami-btn-primary {
   width: 100%;
-  background: #FF2D78;
+  background: #C81255;
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -135,7 +135,7 @@
   gap: 8px;
 }
 .miami-btn-primary:hover:not(:disabled) {
-  background: #e01f65;
+  background: #A80E47;
   box-shadow: 0 0 24px rgba(255,45,120,0.45);
 }
 .miami-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -274,4 +274,10 @@
   display: none;                /* Chrome/Safari/Edge Chromium */
   width: 0;
   height: 0;
+}
+
+/* Visible keyboard focus ring across SPA */
+:focus-visible {
+  outline: 2px solid #00F5E4;
+  outline-offset: 2px;
 }

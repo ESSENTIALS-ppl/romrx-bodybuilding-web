@@ -159,11 +159,11 @@ export function Layout() {
     <div className="min-h-screen flex flex-col bg-miami-bg text-miami-text">
       {/* Top nav — Miami Vice ink */}
       <header className="sticky top-0 z-10 bg-miami-ink/95 backdrop-blur border-b border-miami-violet/20">
-        <div className="max-w-5xl mx-auto px-4 flex items-center h-14 gap-1">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center min-h-[3.5rem] gap-x-2 gap-y-1.5">
           <span className="font-display tracking-wider mr-4 text-lg text-miami-text">
             ROMRx<span className="opacity-60">·</span>{activeSport.short_name}
           </span>
-          <nav className="flex gap-1 flex-1 overflow-x-auto scrollbar-none">
+          <nav aria-label="Primary" className="flex flex-wrap gap-1 flex-1 min-w-0">
             {nav.map(({ to, icon: Icon, label, end: isEnd }) => (
               <NavLink
                 key={to}
@@ -171,10 +171,10 @@ export function Layout() {
                 end={isEnd}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
+                    'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors',
                     isActive
-                      ? 'bg-miami text-white shadow-[0_0_18px_-4px_rgba(255,45,120,0.55)]'
-                      : 'text-miami-text/70 hover:bg-miami/15 hover:text-miami',
+                      ? 'bg-[#C81255] text-white shadow-[0_0_18px_-4px_rgba(200,18,85,0.55)]'
+                      : 'text-miami-text/80 hover:bg-miami/15 hover:text-white',
                   )
                 }
               >
@@ -185,8 +185,9 @@ export function Layout() {
           </nav>
           <button
             onClick={handleSignOut}
-            className="ml-2 p-2 rounded-full text-miami-text/70 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+            className="ml-auto p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-miami-text/80 hover:bg-red-500/10 hover:text-red-300 transition-colors"
             title="Sign out"
+            aria-label="Sign out"
           >
             <LogOut size={16} />
           </button>

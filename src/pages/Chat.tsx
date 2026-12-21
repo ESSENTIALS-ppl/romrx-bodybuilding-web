@@ -242,7 +242,7 @@ export function Chat() {
       {/* Disclaimer banner */}
       <div className="flex items-start gap-2 bg-surface border border-miami-light rounded-xl px-3 py-2 mb-2">
         <span className="text-xs text-charcoal-light leading-relaxed">
-          <span className="font-semibold text-charcoal">Educational use only.</span> ROMBot is not medical advice — consult a healthcare professional for pain or injury, and a qualified coach before attempting new lifts.
+          <span className="font-semibold text-charcoal">Educational use only.</span> ROMBot is not medical advice. Consult a healthcare professional for pain or injury, and a qualified coach before attempting new lifts.
         </span>
       </div>
 
@@ -287,7 +287,7 @@ export function Chat() {
           rows={1} className="flex-1 px-4 py-2.5 rounded-xl border border-miami-light bg-surface text-sm resize-none focus:outline-none focus:border-miami focus:bg-white transition-colors"
           style={{ minHeight: 44, maxHeight: 120 }}
         />
-        <button onClick={send} disabled={busy || !input.trim()} className="btn-primary px-4 flex items-center gap-1.5 shrink-0">
+        <button onClick={send} disabled={busy || !input.trim()} aria-label="Send message" className="btn-primary px-4 min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 shrink-0">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
         </button>
       </div>
