@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>For Gyms | ROMRxBodyBuilding™</title>
-  <meta name="description" content="Equip every gym member with a Gym Readiness Profile. Coming soon.">
+  <title>For Gyms | ROMRxBodyBuilding™ | Coming Spring 2027</title>
+  <meta name="description" content="Equip every gym member with a Gym Readiness Profile. Coming Spring 2027.">
   <link rel="canonical" href="https://romrxbodybuilding.com/gyms">
   <meta property="og:title" content="For Gyms | ROMRxBodyBuilding">
-  <meta property="og:description" content="Equip every gym member with a Gym Readiness Profile. Coming soon.">
+  <meta property="og:description" content="Equip every gym member with a Gym Readiness Profile. Coming Spring 2027.">
   <meta property="og:url" content="https://romrxbodybuilding.com/gyms">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://romrxbodybuilding.com/og-image.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="ROMRxBodyBuilding">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="For Gyms | ROMRxBodyBuilding">
-  <meta name="twitter:description" content="Equip every gym member with a Gym Readiness Profile. Coming soon.">
+  <meta name="twitter:description" content="Equip every gym member with a Gym Readiness Profile. Coming Spring 2027.">
   <meta name="twitter:image" content="https://romrxbodybuilding.com/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,6 +112,17 @@
 
     @media (max-width: 800px) { .pitch-grid { grid-template-columns: 1fr; } }
   
+    .waitlist{max-width:500px;margin:32px auto 0;text-align:center}
+    .waitlist-label{font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
+    .wl-form{display:flex;border:1px solid rgba(180,79,232,0.4);border-radius:4px;overflow:hidden}
+    .wl-input{flex:1;min-width:0;background:rgba(255,255,255,0.04);border:none;padding:14px 18px;color:var(--text);font-size:0.95rem;outline:none}
+    .wl-btn{background:#C81255;color:#fff;border:none;padding:14px 28px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;cursor:pointer}
+    .wl-success{display:none;padding:14px;font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:2px;color:var(--teal)}
+    .wl-note{font-size:0.75rem;color:var(--text-muted);margin-top:10px}
+    .waitlist-error{color:#8b1a1a;background:#fde8e8;border-radius:6px;padding:8px 12px;font-size:.85rem;font-weight:600;margin-top:10px}
+    .wl-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media (max-width:900px){.wl-form{flex-direction:column}}
+
 /* Audit a11y + 375px mobile nav fixes */
 :focus-visible { outline: 2px solid #00F5E4 !important; outline-offset: 2px !important; }
 .cta-pill, .cta-btn, .btn-primary, .wl-btn, button[type="submit"] { background: #C81255 !important; color: #ffffff !important; }
@@ -161,7 +172,7 @@
 
     <div class="status-badge">
       <span class="pulse-dot"></span>
-      Coming Soon: Gym Partner Program
+      Coming Spring 2027: Gym Partner Program
     </div>
 
     <h1>Turn ROM into <em>a retention KPI.</em></h1>
@@ -184,6 +195,23 @@
       </div>
     </div>
 
+    <div class="waitlist">
+      <p class="waitlist-label" id="wl-heading">Notify me for Spring 2027</p>
+      <form class="wl-form" id="wl-form" data-waitlist-form aria-labelledby="wl-heading">
+        <input type="hidden" name="role" value="gym">
+        <input type="text" name="hp_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <label class="wl-sr" for="wl-name">Your name</label>
+        <input type="text" class="wl-input" id="wl-name" name="name" placeholder="Your name" autocomplete="name" maxlength="100" required>
+        <label class="wl-sr" for="wl-email">Your email</label>
+        <input type="email" class="wl-input" id="wl-email" name="email" placeholder="your@email.com" autocomplete="email" maxlength="254" required>
+        <button class="wl-btn" id="wl-btn" type="submit">Notify Me</button>
+      </form>
+      <div class="wl-success" id="wl-success" data-waitlist-success role="status" hidden>&check;&nbsp;You're on the list for Spring 2027.</div>
+      <p class="waitlist-error" data-waitlist-error role="alert" hidden></p>
+      <p class="wl-note" data-waitlist-consent></p>
+      <p class="wl-note">We will notify you at Spring 2027. Or email <a href="mailto:hello@romrx.io?subject=Gym%20Spring%202027%20notify">hello@romrx.io</a>.</p>
+    </div>
+
   </main>
 
   <footer class="footer">
@@ -197,5 +225,6 @@
     <p class="footer-copy" style="margin-top:6px;">ROMRx&trade; and related marks are trademarks of ROMRx LLC. All rights reserved.</p>
   </footer>
 
+  <script src="/waitlist.js" defer></script>
 </body>
 </html>
