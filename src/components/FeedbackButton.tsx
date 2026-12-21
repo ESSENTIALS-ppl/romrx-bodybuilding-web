@@ -65,7 +65,7 @@ export function FeedbackButton() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-miami px-4 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(255,45,120,0.7)] hover:bg-miami/90 focus:outline-none focus:ring-2 focus:ring-miami focus:ring-offset-2 transition-colors min-h-[44px]"
+        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#C81255] px-4 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(255,45,120,0.7)] hover:bg-miami/90 focus:outline-none focus:ring-2 focus:ring-miami focus:ring-offset-2 transition-colors min-h-[44px]"
       >
         <MessageSquarePlus size={18} />
         Feedback

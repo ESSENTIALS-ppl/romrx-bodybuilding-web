@@ -204,7 +204,7 @@ export function ResultsPreview() {
         <button
           onClick={handleUnlock}
           disabled={paying}
-          className="w-full py-4 bg-gold text-charcoal font-display font-bold text-base rounded-2xl hover:bg-gold-hover transition-colors flex items-center justify-center gap-2"
+          className="w-full py-4 bg-gold !text-[#070711] font-display font-bold text-base rounded-2xl hover:bg-gold-hover transition-colors flex items-center justify-center gap-2"
         >
           {paying ? 'Setting up payment...' : <>
             <Unlock size={18} /> Get Base + ROMRxBodybuilding ($209/yr)
