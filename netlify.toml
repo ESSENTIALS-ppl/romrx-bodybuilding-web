@@ -74,14 +74,26 @@
 
 [[redirects]]
   from   = "/creatine-loading-phase"
-  to     = "/creatine-loading-phase.html"
-  status = 200
+  to     = "/articles"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/creatine-loading-phase.html"
+  to     = "/articles"
+  status = 301
   force  = true
 
 [[redirects]]
   from   = "/does-creatine-cause-hair-loss"
-  to     = "/does-creatine-cause-hair-loss.html"
-  status = 200
+  to     = "/articles"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/does-creatine-cause-hair-loss.html"
+  to     = "/articles"
+  status = 301
   force  = true
 
 [[redirects]]
@@ -104,8 +116,14 @@
 
 [[redirects]]
   from   = "/best-supplements-for-muscle-growth"
-  to     = "/best-supplements-for-muscle-growth.html"
-  status = 200
+  to     = "/articles"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/best-supplements-for-muscle-growth.html"
+  to     = "/articles"
+  status = 301
   force  = true
 
 [[redirects]]
