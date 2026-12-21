@@ -49,7 +49,8 @@ const full = { assessed_at: '2026-11-05T12:00:00Z', hip_er_l: 30, hip_er_r: 30, 
 ok('everything at or above target is 100 and Steady', () => {
   assert.equal(rd.computePRS(full), 100);
   assert.equal(rd.readinessBand(full), 3);
-  assert.equal(rd.computePRS({}), 100);
+  assert.equal(rd.computePRS({}), 0);
+  assert.equal(rd.readinessBand({}), 1);
 });
 ok('hip flexion is scored: it moves the /100 and the band', () => {
   const low = { ...full, hip_flex_l: 60, hip_flex_r: 60 };

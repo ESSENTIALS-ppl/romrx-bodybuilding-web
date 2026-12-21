@@ -21,6 +21,14 @@ import {
 import { ProgramGenerator } from '../components/ProgramGenerator'
 import { BbTierPicker } from '../components/BbTierPicker'
 import { needsBbTierPick } from '../lib/bbTier'
+import {
+  computeExerciseReadiness,
+  EXERCISE_DEVELOPING_PCT,
+  EXERCISE_READY_PCT,
+  exerciseReadinessLabel,
+  isExerciseAtRisk,
+  isExerciseReady,
+} from '../lib/readiness'
 
 // ────────────────────────────────────────────────────────────────────────────
 //  Types
@@ -77,6 +85,7 @@ interface UnlockedTechnique {
   ankle_df_min: number | null
   lumbar_flex_min: number | null
   lumbar_ext_min: number | null
+  cervical_rot_min: number | null
   cervical_lat_min: number | null
   cervical_flex_min: number | null
   cervical_ext_min: number | null
@@ -107,84 +116,33 @@ const STRETCH_LABEL: Record<string, { label: string; cls: string }> = {
   low:    { label: 'Peak / short', cls: 'bg-miami-violet/10 text-miami-text/60' },
 }
 
-// Each tuple: (assessment best-side value getter, technique min column)
-const JOINT_MAP: ReadonlyArray<{
-  pick: (a: Assessment) => number | null
-  minKey: keyof UnlockedTechnique
-}> = [
-  { pick: a => bestBilateral(a.hip_er_l, a.hip_er_r),                 minKey: 'hip_er_min' },
-  { pick: a => bestBilateral(a.hip_ir_l, a.hip_ir_r),                 minKey: 'hip_ir_min' },
-  { pick: a => bestBilateral(a.hip_abd_l, a.hip_abd_r),               minKey: 'hip_abd_min' },
-  { pick: a => bestBilateral(a.hip_flex_l, a.hip_flex_r),             minKey: 'hip_flex_min' },
-  { pick: a => bestBilateral(a.shoulder_er_l, a.shoulder_er_r),       minKey: 'shoulder_er_min' },
-  { pick: a => bestBilateral(a.shoulder_flex_l, a.shoulder_flex_r),   minKey: 'shoulder_flex_min' },
-  { pick: a => bestBilateral(a.ankle_df_l, a.ankle_df_r),             minKey: 'ankle_df_min' },
-  { pick: a => a.lumbar_flex,                                         minKey: 'lumbar_flex_min' },
-  { pick: a => a.lumbar_ext,                                          minKey: 'lumbar_ext_min' },
-  { pick: a => bestBilateral(a.cervical_lat_l, a.cervical_lat_r),     minKey: 'cervical_lat_min' },
-  { pick: a => a.cervical_flex,                                       minKey: 'cervical_flex_min' },
-  { pick: a => a.cervical_ext,                                        minKey: 'cervical_ext_min' },
-]
-
-function bestBilateral(l: number | null, r: number | null): number | null {
-  if (l == null && r == null) return null
-  return Math.max(l ?? 0, r ?? 0)
-}
-
-/**
- * Compute readiness % for one technique vs the user's assessment.
- * Overall readiness = MIN(joint%) across all joints with a *_min requirement.
- * Returns null when the technique has no ROM requirements (treat as universally ready).
- */
+// Unified per-exercise readiness helpers (stiffer side Math.min; 100% Ready, 90-99% Developing, <90% At Risk).
 function computeReadiness(tech: UnlockedTechnique, a: Assessment | null): number | null {
-  if (!a) return null
-  let worst = 100
-  let hadAny = false
-  for (const { pick, minKey } of JOINT_MAP) {
-    const required = tech[minKey] as number | null
-    if (required == null || required <= 0) continue
-    hadAny = true
-    const userValue = pick(a)
-    if (userValue == null || userValue <= 0) {
-      // No data on this joint — treat as severe limitation.
-      return 0
-    }
-    const pct = Math.min(100, Math.round((userValue / required) * 100))
-    if (pct < worst) worst = pct
-  }
-  return hadAny ? worst : null
+  return computeExerciseReadiness(tech, a)
 }
 
-/**
- * Traffic-light border based on readiness pct.
- * ≥ 90 → green (Ready), 75-89 → yellow (Developing), < 75 → red (At Risk). Jim lock Dec 20, 2026.
- * null → neutral violet hairline.
- */
 function readinessBorder(pct: number | null): string {
   if (pct == null) return 'border-l-4 border-miami-violet/40'
-  if (pct >= 90)   return 'border-l-4 border-green-tier'
-  if (pct >= 75)   return 'border-l-4 border-yellow-tier'
+  if (pct >= EXERCISE_READY_PCT) return 'border-l-4 border-green-tier'
+  if (pct >= EXERCISE_DEVELOPING_PCT) return 'border-l-4 border-yellow-tier'
   return 'border-l-4 border-red-tier'
 }
 
 function readinessLabel(pct: number | null): string | null {
-  if (pct == null) return null
-  if (pct >= 90) return 'Ready'
-  if (pct >= 75) return 'Developing'
-  return 'At Risk'
+  return exerciseReadinessLabel(pct)
 }
 
 function readinessTextClass(pct: number | null): string {
   if (pct == null) return 'text-miami-text/50'
-  if (pct >= 90) return 'text-green-tier'
-  if (pct >= 75) return 'text-yellow-tier'
+  if (pct >= EXERCISE_READY_PCT) return 'text-green-tier'
+  if (pct >= EXERCISE_DEVELOPING_PCT) return 'text-yellow-tier'
   return 'text-red-tier'
 }
 
 function readinessBgClass(pct: number | null): string {
   if (pct == null) return 'bg-miami-violet/15 text-miami-text/70'
-  if (pct >= 90) return 'bg-green-tier-bg text-green-tier'
-  if (pct >= 75) return 'bg-yellow-tier-bg text-yellow-tier'
+  if (pct >= EXERCISE_READY_PCT) return 'bg-green-tier-bg text-green-tier'
+  if (pct >= EXERCISE_DEVELOPING_PCT) return 'bg-yellow-tier-bg text-yellow-tier'
   return 'bg-red-tier-bg text-red-tier'
 }
 
@@ -712,7 +670,7 @@ function ExerciseLibraryPanel({
     // client-side using the user's assessment.
     supabase
       .from('unlocked_techniques_v')
-      .select('id, code, name, category, subcategory, sport, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
+      .select('id, code, name, category, subcategory, sport, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_rot_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
       .eq('sport', 'bodybuilding')
       .order('category')
       .order('name')
@@ -747,7 +705,7 @@ function ExerciseLibraryPanel({
           // Lower stretch demand than the target
           (stretchRank[c.stretch_emphasis ?? 'medium'] ?? 2) < targetStretch &&
           // And readiness is green/neutral for the user
-          (computeReadiness(c, assessment) ?? 100) >= 90,
+          isExerciseReady(c, assessment),
         )
         // Prefer the candidate that still keeps the most stretch (closest below)
         .sort((a, b) =>
@@ -759,10 +717,10 @@ function ExerciseLibraryPanel({
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return decorated.filter(({ it, pct }) => {
+    return decorated.filter(({ it }) => {
       if (cat !== 'All' && it.category !== cat) return false
       if (needle && !it.name.toLowerCase().includes(needle)) return false
-      if (readyOnly && (pct == null || pct < 90)) return false
+      if (readyOnly && !isExerciseReady(it, assessment)) return false
       return true
     })
   }, [decorated, cat, q, readyOnly])
@@ -815,13 +773,13 @@ function ExerciseLibraryPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3 text-miami-text/70">
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-green-tier" /> Ready (≥90%)
+            <span className="inline-block w-2.5 h-3 rounded-sm bg-green-tier" /> Ready (100%)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-yellow-tier" /> Developing (75–89%)
+            <span className="inline-block w-2.5 h-3 rounded-sm bg-yellow-tier" /> Developing (90-99%)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> At Risk (&lt;75%)
+            <span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> At Risk (&lt;90%)
           </span>
         </div>
         <button
@@ -847,7 +805,7 @@ function ExerciseLibraryPanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
         {filtered.map(({ it, pct }) => {
           const stretch = it.stretch_emphasis ? STRETCH_LABEL[it.stretch_emphasis] : null
-          const isRed = pct != null && pct < 75
+          const isRed = isExerciseAtRisk(pct)
           const isExpanded = expandedId === it.id
           const sub = isRed ? findSubstitution(it) : null
           const limiting = it.limiting_joint

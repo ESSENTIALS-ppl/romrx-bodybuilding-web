@@ -1,6 +1,8 @@
 // Hip flexion (straight-leg raise) is saved for each leg and SCORED (target 120, FG-37 J2 / FG-36, same as Base).
 // The old "not scored" fallback copy and filters were removed.
 
+/** Oct 21 / FG-36 Base target for hip flexion (mirrors JOINT_SCORE_TARGETS.hip_flex and public.hip_flex_target()). */
+export const HIP_FLEX_TARGET = 120
 export const HIP_FLEX_SIDES_DIFFER_LINE = 'Left and right are different'
 /** "Left and right are different" shows at a gap of 10 degrees or more. */
 export const HIP_FLEX_SIDES_DIFFER_MIN_GAP = 10

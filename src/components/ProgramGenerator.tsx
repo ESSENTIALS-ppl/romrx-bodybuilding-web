@@ -19,6 +19,12 @@ import { SectionCard } from './SectionCard'
 import { Spinner } from './Spinner'
 import { cn } from '../lib/utils'
 import {
+  EXERCISE_DEVELOPING_PCT,
+  EXERCISE_READY_PCT,
+  exerciseReadinessLabel,
+  isExerciseAtRisk,
+} from '../lib/readiness'
+import {
   Wand2, Trash2, Plus, Minus, ArrowRightLeft, AlertTriangle,
   Check, RefreshCw, Sparkles, Save, Activity,
 } from 'lucide-react'
@@ -74,7 +80,7 @@ export function ProgramGenerator({
       const [{ data: lib }, { data: lm }, { data: prof }, { data: meso }] = await Promise.all([
         supabase
           .from('unlocked_techniques_v')
-          .select('id, code, name, category, subcategory, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
+          .select('id, code, name, category, subcategory, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_rot_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
           .eq('sport', 'bodybuilding'),
         supabase.from('muscle_volume_landmarks').select('muscle, mv, mev, mav_low, mav_high, mrv'),
         user?.id
@@ -455,7 +461,7 @@ function SessionCard({
       )}
       <div className="space-y-2">
         {session.exercises.map((e, exIdx) => {
-          const isRed = e.readiness != null && e.readiness < 75
+          const isRed = isExerciseAtRisk(e.readiness)
           return (
             <div key={exIdx} className="rounded-lg bg-miami-bg/40 border border-miami-violet/15 px-2.5 py-2">
               <div className="flex items-start gap-2">
@@ -464,8 +470,8 @@ function SessionCard({
                   <p className="text-[10px] text-miami-text/55 mt-0.5">
                     {e.primary_muscle} · {e.reps_min}–{e.reps_max} reps
                     {e.readiness != null && (
-                      <span className={cn('ml-1 font-semibold', e.readiness >= 90 ? 'text-green-tier' : e.readiness >= 75 ? 'text-yellow-tier' : 'text-red-tier')}>
-                        · {e.readiness}% · {e.readiness >= 90 ? 'Ready' : e.readiness >= 75 ? 'Developing' : 'At Risk'}
+                      <span className={cn('ml-1 font-semibold', e.readiness >= EXERCISE_READY_PCT ? 'text-green-tier' : e.readiness >= EXERCISE_DEVELOPING_PCT ? 'text-yellow-tier' : 'text-red-tier')}>
+                        · {e.readiness}% · {exerciseReadinessLabel(e.readiness)}
                       </span>
                     )}
                   </p>

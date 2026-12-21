@@ -594,7 +594,7 @@ export function jointPercentsForAssessment(
  * preview, Settings history, My Body delta, lead submit). Pure and
  * deterministic. Pass the same jointScores the surface uses for its band so the
  * number is clamped into exactly the band shown next to it. With nothing
- * measured it returns 100, matching the surfaces' Steady fallback.
+ * measured it returns 0 (skip-all guard, matching compute-tiers romTotal).
  */
 export function mobilityScoreForAssessment(
   assessment: object | null | undefined,
@@ -611,9 +611,9 @@ export function mobilityScoreForAssessment(
     sum += p
     n += 1
   }
-  if (n === 0) return 100
+  if (n === 0) return 0
   const s = Math.floor(sum / n)
-  const band = overallBandForAssessment(assessment, jointScores) ?? 3
+  const band = overallBandForAssessment(assessment, jointScores) ?? 1
   return displayPercent(s, band)
 }
 

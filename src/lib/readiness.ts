@@ -1,23 +1,99 @@
-// Readiness score for My Body, Results preview and Settings (FG-37 J1).
-// A sport pack is Base plus sport, so the pack shows the SAME /100 score and the SAME three bands
-// (Steady, Building, Needs focus) as Base. The math lives in ./mobilityBands.ts, copied verbatim from
-// Base app/src/lib/mobilityBands.ts (with ./lumbarFlag.ts). Hip flexion is scored (target 120, FG-36).
-// Older assessments are not recomputed in storage: the score is derived from the saved joint values.
+// Readiness score for My Body, Results preview, Settings, My Training and Program Generator (FG-37 J1 + Decision 8).
+// A sport pack is Base plus sport, so the pack shows the SAME /100 score and the SAME three Base bands
+// (Steady, Building, Needs focus) for overall joint scores, and Ready / Developing / At Risk for individual exercises
+// using one unified scale (stiffer side Math.min, >= 100% Ready, 90-99% Developing, < 90% At Risk).
+// The Base joint math lives in ./mobilityBands.ts (Oct 21 Base targets, hip flexion target 120).
 import { hipFlexScoredFor } from './hipFlexCutoverState'
-import { mobilityScoreForAssessment, overallBandForAssessment, type BandScore } from './mobilityBands'
+import {
+  JOINT_SCORE_TARGETS,
+  jointUnit,
+  mobilityScoreForAssessment,
+  overallBandForAssessment,
+  type BandScore,
+} from './mobilityBands'
 
-export interface BilateralJoint { l: string; r: string; riskBelow: number; normalMin: number }
+export interface BilateralJoint {
+  key: string
+  l: string
+  r: string
+  target: number
+  unit: '°' | 'cm'
+}
 
-/** Joint pairs used only to list the biggest left/right gaps on the Results preview. */
+/**
+ * Bilateral joint pairs aligned to Oct 21 Base targets (JOINT_SCORE_TARGETS).
+ * Used to rank left/right asymmetries on a unit-normalized (% of target) basis.
+ */
 export const PRS_BILATERAL: readonly BilateralJoint[] = [
-  { l: 'hip_er_l',        r: 'hip_er_r',        riskBelow: 40,  normalMin: 40  },
-  { l: 'hip_ir_l',        r: 'hip_ir_r',        riskBelow: 30,  normalMin: 30  },
-  { l: 'hip_abd_l',       r: 'hip_abd_r',       riskBelow: 25,  normalMin: 35  },
-  { l: 'shoulder_er_l',   r: 'shoulder_er_r',   riskBelow: 60,  normalMin: 60  },
-  { l: 'shoulder_flex_l', r: 'shoulder_flex_r', riskBelow: 120, normalMin: 140 },
-  { l: 'ankle_df_l',      r: 'ankle_df_r',      riskBelow: 10,  normalMin: 10  },
-  { l: 'cervical_lat_l',  r: 'cervical_lat_r',  riskBelow: 30,  normalMin: 40  },
+  { key: 'hip_er',        l: 'hip_er_l',        r: 'hip_er_r',        target: JOINT_SCORE_TARGETS.hip_er,        unit: jointUnit('hip_er') },
+  { key: 'hip_ir',        l: 'hip_ir_l',        r: 'hip_ir_r',        target: JOINT_SCORE_TARGETS.hip_ir,        unit: jointUnit('hip_ir') },
+  { key: 'hip_abd',       l: 'hip_abd_l',       r: 'hip_abd_r',       target: JOINT_SCORE_TARGETS.hip_abd,       unit: jointUnit('hip_abd') },
+  { key: 'hip_flex',      l: 'hip_flex_l',      r: 'hip_flex_r',      target: JOINT_SCORE_TARGETS.hip_flex,      unit: jointUnit('hip_flex') },
+  { key: 'shoulder_er',   l: 'shoulder_er_l',   r: 'shoulder_er_r',   target: JOINT_SCORE_TARGETS.shoulder_er,   unit: jointUnit('shoulder_er') },
+  { key: 'shoulder_flex', l: 'shoulder_flex_l', r: 'shoulder_flex_r', target: JOINT_SCORE_TARGETS.shoulder_flex, unit: jointUnit('shoulder_flex') },
+  { key: 'ankle_df',      l: 'ankle_df_l',      r: 'ankle_df_r',      target: JOINT_SCORE_TARGETS.ankle_df,      unit: jointUnit('ankle_df') },
+  { key: 'cervical_rot',  l: 'cervical_rot_l',  r: 'cervical_rot_r',  target: JOINT_SCORE_TARGETS.cervical_rot,  unit: jointUnit('cervical_rot') },
+  { key: 'cervical_lat',  l: 'cervical_lat_l',  r: 'cervical_lat_r',  target: JOINT_SCORE_TARGETS.cervical_lat,  unit: jointUnit('cervical_lat') },
 ]
+
+const ASYMMETRY_JOINT_LABELS: Record<string, string> = {
+  hip_er: 'Hip External Rotation',
+  hip_ir: 'Hip Internal Rotation',
+  hip_abd: 'Hip Abduction',
+  hip_flex: 'Hip Flexion',
+  shoulder_er: 'Shoulder External Rotation',
+  shoulder_flex: 'Shoulder Flexion',
+  ankle_df: 'Ankle Dorsiflexion',
+  cervical_rot: 'Cervical Rotation',
+  cervical_lat: 'Cervical Lateral Flexion',
+}
+
+export interface AsymmetryFlag {
+  key: string
+  joint: string
+  gap: number
+  gapPct: number
+  unit: '°' | 'cm'
+  left: number
+  right: number
+}
+
+function toFiniteNum(v: unknown): number | null {
+  if (v == null || v === '') return null
+  const n = typeof v === 'number' ? v : Number(v)
+  return Number.isFinite(n) ? n : null
+}
+
+/**
+ * Top left/right asymmetries ranked by normalized % of Oct 21 Base target so
+ * cm measurements (ankle_df) and degree measurements compare on one fair scale.
+ */
+export function getTopAsymmetries(assessment: object | null | undefined, max = 3): AsymmetryFlag[] {
+  if (!assessment) return []
+  const rec = scoredView(assessment) as Record<string, unknown>
+  const flags: AsymmetryFlag[] = []
+  for (const j of PRS_BILATERAL) {
+    const l = toFiniteNum(rec[j.l])
+    const r = toFiniteNum(rec[j.r])
+    if (l == null || r == null) continue
+    const rawGap = Math.abs(l - r)
+    if (rawGap <= 0) continue
+    const gap = Math.round(rawGap * 10) / 10
+    const gapPct = j.target > 0 ? Math.round((rawGap / j.target) * 100) : 0
+    flags.push({
+      key: j.key,
+      joint: ASYMMETRY_JOINT_LABELS[j.key] ?? j.key,
+      gap,
+      gapPct,
+      unit: j.unit,
+      left: Math.round(l * 10) / 10,
+      right: Math.round(r * 10) / 10,
+    })
+  }
+  return flags
+    .sort((a, b) => (b.gapPct - a.gapPct) || (b.gap - a.gap))
+    .slice(0, max)
+}
 
 /** true when hip flexion counts for this assessment (see hipFlexCutoverState.ts: saved at or after scoring_cutovers.hip_flex_scored). */
 export function hipFlexScored(a: object): boolean {
@@ -31,12 +107,139 @@ export function scoredView(a: object): object {
   return rest
 }
 
-/** Base /100 score for one assessment (same function Base uses). */
+/** Base /100 score for one assessment (same function Base uses; 0 when no joints are measured). */
 export function computePRS(a: object): number {
   return mobilityScoreForAssessment(scoredView(a))
 }
 
-/** Base band for one assessment: worst scored joint, 3 Steady, 2 Building, 1 Needs focus. */
+/** Base band for one assessment: worst scored joint, 3 Steady, 2 Building, 1 Needs focus (1 when no joints are measured). */
 export function readinessBand(a: object): BandScore {
-  return overallBandForAssessment(scoredView(a)) ?? 3
+  return overallBandForAssessment(scoredView(a)) ?? 1
+}
+
+// ---------------------------------------------------------------------------
+// Unified per-exercise readiness (matches compute-tiers + recompute_user_eligibility)
+// ---------------------------------------------------------------------------
+
+/** Unified cutoff: >= 100% = Ready (GREEN), 90-99% = Developing (YELLOW), < 90% = At Risk (RED). */
+export const EXERCISE_READY_PCT = 100
+export const EXERCISE_DEVELOPING_PCT = 90
+
+export type ExerciseReadinessTier = 'GREEN' | 'YELLOW' | 'RED'
+
+export interface ExerciseRomMins {
+  hip_er_min?: number | null
+  hip_ir_min?: number | null
+  hip_abd_min?: number | null
+  hip_flex_min?: number | null
+  shoulder_er_min?: number | null
+  shoulder_flex_min?: number | null
+  ankle_df_min?: number | null
+  lumbar_flex_min?: number | null
+  lumbar_ext_min?: number | null
+  cervical_rot_min?: number | null
+  cervical_lat_min?: number | null
+  cervical_flex_min?: number | null
+  cervical_ext_min?: number | null
+}
+
+/** Stiffer side (Math.min when both sides are measured; single measured side if only one; null if neither). */
+export function stifferBilateral(l: number | null | undefined, r: number | null | undefined): number | null {
+  const ln = toFiniteNum(l)
+  const rn = toFiniteNum(r)
+  if (ln != null && rn != null) return Math.min(ln, rn)
+  if (ln != null) return ln
+  if (rn != null) return rn
+  return null
+}
+
+const EXERCISE_JOINT_MAP: ReadonlyArray<{
+  pick: (a: Record<string, unknown>) => number | null
+  minKey: keyof ExerciseRomMins
+}> = [
+  { pick: a => stifferBilateral(a.hip_er_l as number | null, a.hip_er_r as number | null), minKey: 'hip_er_min' },
+  { pick: a => stifferBilateral(a.hip_ir_l as number | null, a.hip_ir_r as number | null), minKey: 'hip_ir_min' },
+  { pick: a => stifferBilateral(a.hip_abd_l as number | null, a.hip_abd_r as number | null), minKey: 'hip_abd_min' },
+  { pick: a => stifferBilateral(a.hip_flex_l as number | null, a.hip_flex_r as number | null), minKey: 'hip_flex_min' },
+  { pick: a => stifferBilateral(a.shoulder_er_l as number | null, a.shoulder_er_r as number | null), minKey: 'shoulder_er_min' },
+  { pick: a => stifferBilateral(a.shoulder_flex_l as number | null, a.shoulder_flex_r as number | null), minKey: 'shoulder_flex_min' },
+  { pick: a => stifferBilateral(a.ankle_df_l as number | null, a.ankle_df_r as number | null), minKey: 'ankle_df_min' },
+  { pick: a => stifferBilateral(a.cervical_rot_l as number | null, a.cervical_rot_r as number | null), minKey: 'cervical_rot_min' },
+  { pick: a => stifferBilateral(a.cervical_lat_l as number | null, a.cervical_lat_r as number | null), minKey: 'cervical_lat_min' },
+  { pick: a => toFiniteNum(a.lumbar_flex), minKey: 'lumbar_flex_min' },
+  { pick: a => toFiniteNum(a.lumbar_ext), minKey: 'lumbar_ext_min' },
+  { pick: a => toFiniteNum(a.cervical_flex), minKey: 'cervical_flex_min' },
+  { pick: a => toFiniteNum(a.cervical_ext), minKey: 'cervical_ext_min' },
+]
+
+/** True when at least one evaluable joint on the assessment has a finite numeric reading. */
+export function hasAnyAssessmentMeasurement(a: object | null | undefined): boolean {
+  if (!a) return false
+  const rec = a as Record<string, unknown>
+  return EXERCISE_JOINT_MAP.some(({ pick }) => pick(rec) != null)
+}
+
+/** True when the exercise defines at least one positive *_min requirement. */
+export function exerciseHasRomRequirements(tech: ExerciseRomMins): boolean {
+  return EXERCISE_JOINT_MAP.some(({ minKey }) => {
+    const req = toFiniteNum(tech[minKey])
+    return req != null && req > 0
+  })
+}
+
+/**
+ * Compute per-exercise readiness % using the stiffer side (Math.min) across all
+ * MEASURED required joints.
+ * - Null/unmeasured required joints are ignored cleanly (never scored as 0% RED).
+ * - Uses Math.floor so 89.6% stays 89 (At Risk) and 99.6% stays 99 (Developing),
+ *   matching backend compute-tiers and recompute_user_eligibility ratio cutoffs.
+ * - Returns null when the assessment is missing, has 0 measurements (skip-all guard),
+ *   the exercise has no ROM requirements, or none of its required joints were measured.
+ */
+export function computeExerciseReadiness(tech: ExerciseRomMins, a: object | null | undefined): number | null {
+  if (!a) return null
+  const rec = a as Record<string, unknown>
+  let worst = 100
+  let hadMeasuredRequired = false
+  for (const { pick, minKey } of EXERCISE_JOINT_MAP) {
+    const required = toFiniteNum(tech[minKey])
+    if (required == null || required <= 0) continue
+    const userValue = pick(rec)
+    if (userValue == null) continue
+    hadMeasuredRequired = true
+    const pct = Math.max(0, Math.min(100, Math.floor((userValue / required) * 100)))
+    if (pct < worst) worst = pct
+  }
+  return hadMeasuredRequired ? worst : null
+}
+
+export function exerciseReadinessTier(pct: number | null): ExerciseReadinessTier | null {
+  if (pct == null) return null
+  if (pct >= EXERCISE_READY_PCT) return 'GREEN'
+  if (pct >= EXERCISE_DEVELOPING_PCT) return 'YELLOW'
+  return 'RED'
+}
+
+export function exerciseReadinessLabel(pct: number | null): 'Ready' | 'Developing' | 'At Risk' | null {
+  if (pct == null) return null
+  if (pct >= EXERCISE_READY_PCT) return 'Ready'
+  if (pct >= EXERCISE_DEVELOPING_PCT) return 'Developing'
+  return 'At Risk'
+}
+
+export function isExerciseAtRisk(pct: number | null): boolean {
+  return pct != null && pct < EXERCISE_DEVELOPING_PCT
+}
+
+/**
+ * True when an exercise is Ready for this assessment:
+ * - If scored (pct != null): pct >= 100.
+ * - If unscored (pct == null): only when the exercise has NO ROM requirements AND
+ *   the assessment has at least one measurement (skip-all guard prevents 0-measurement Ready).
+ */
+export function isExerciseReady(tech: ExerciseRomMins, a: object | null | undefined): boolean {
+  if (!hasAnyAssessmentMeasurement(a)) return false
+  const pct = computeExerciseReadiness(tech, a)
+  if (pct != null) return pct >= EXERCISE_READY_PCT
+  return !exerciseHasRomRequirements(tech)
 }

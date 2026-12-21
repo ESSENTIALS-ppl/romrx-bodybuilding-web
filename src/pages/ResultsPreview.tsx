@@ -8,22 +8,12 @@ import { AlertTriangle, CheckCircle, Unlock, TrendingUp } from 'lucide-react'
 import { startBaseCheckout } from '../lib/baseCheckout'
 import { cn } from '../lib/utils'
 import { useHipFlexCutover } from '../lib/hipFlexCutover'
-import { computePRS, readinessBand, PRS_BILATERAL } from '../lib/readiness'
+import { computePRS, readinessBand, getTopAsymmetries } from '../lib/readiness'
 import { BAND_FULL, BAND_DESC } from '../lib/mobilityBands'
 
 const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-session`
 
-// ── PRS scoring: shared in ../lib/readiness (hip flexion is not in the score) ──
-const BILATERAL_JOINTS = PRS_BILATERAL
-
-const JOINT_LABELS: Record<string, string> = {
-  hip_er: 'Hip External Rotation', hip_ir: 'Hip Internal Rotation',
-  hip_abd: 'Hip Abduction', hip_flex: 'Hip Flexion',
-  shoulder_er: 'Shoulder External Rotation', shoulder_flex: 'Shoulder Flexion',
-  ankle_df: 'Ankle Dorsiflexion', cervical_lat: 'Cervical Lateral Flexion',
-  cervical_flex: 'Cervical Flexion', cervical_ext: 'Cervical Extension',
-  lumbar_flex: 'Lumbar Flexion', lumbar_ext: 'Lumbar Extension',
-}
+// PRS scoring and unit-normalized asymmetries live in ../lib/readiness
 
 function getPRSTier(a: object): { label: string; color: string; bg: string; desc: string } {
   // FG-37 J1: Base bands (Steady / Building / Needs focus), same worst-joint rule as Base mobilityBands.ts
@@ -31,19 +21,6 @@ function getPRSTier(a: object): { label: string; color: string; bg: string; desc
   if (band === 3) return { label: BAND_FULL[3],       color: 'text-green-400', bg: 'bg-green-500/20',  desc: BAND_DESC[3] }
   if (band === 2) return { label: BAND_FULL[2], color: 'text-yellow-400',bg: 'bg-yellow-500/20', desc: BAND_DESC[2] }
   return { label: BAND_FULL[1],     color: 'text-red-400',   bg: 'bg-red-500/20',    desc: BAND_DESC[1] }
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function getTopAsymmetries(assessment: Record<string, any>): Array<{ joint: string; gap: number; left: number; right: number }> {
-  return BILATERAL_JOINTS
-    .map(j => {
-      const l = assessment[j.l], r = assessment[j.r]
-      if (l == null || r == null) return null
-      return { joint: JOINT_LABELS[j.l.replace('_l', '')] ?? j.l, gap: Math.abs(l - r), left: l, right: r }
-    })
-    .filter(Boolean)
-    .sort((a, b) => b!.gap - a!.gap)
-    .slice(0, 3) as Array<{ joint: string; gap: number; left: number; right: number }>
 }
 
 export function ResultsPreview() {
@@ -159,9 +136,11 @@ export function ResultsPreview() {
               <div key={i} className="flex items-center justify-between">
                 <span className="text-sm text-miami-text/80">{a.joint}</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-miami-text/75">L {a.left}° / R {a.right}°</span>
-                  <span className={cn('text-xs font-bold px-2 py-0.5 rounded-full', a.gap >= 15 ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400')}>
-                    {a.gap}° gap
+                  <span className="text-xs text-miami-text/75">
+                    L {a.left}{a.unit === 'cm' ? ' cm' : '°'} / R {a.right}{a.unit === 'cm' ? ' cm' : '°'}
+                  </span>
+                  <span className={cn('text-xs font-bold px-2 py-0.5 rounded-full', a.gapPct >= 20 ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400')}>
+                    {a.gap}{a.unit === 'cm' ? ' cm' : '°'} gap ({a.gapPct}%)
                   </span>
                 </div>
               </div>
