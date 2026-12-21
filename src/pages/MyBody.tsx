@@ -160,7 +160,7 @@ export function MyBody() {
           <div className="space-y-3 mt-2">
             {priorityJoints.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-2">Priority joints</p>
+                <p className="text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-2">Stiffest Joints</p>
                 <div className="flex flex-wrap gap-1.5">
                   {priorityJoints.map(j => (
                     <span key={j} className="text-xs bg-red-tier-bg text-red-tier px-2.5 py-1 rounded-full font-medium">

@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from '../lib/supabase'
 import { Spinner } from '../components/Spinner'
 import { AlertTriangle, CheckCircle, Unlock, TrendingUp } from 'lucide-react'
+import { startBaseCheckout } from '../lib/baseCheckout'
 import { cn } from '../lib/utils'
 import { useHipFlexCutover } from '../lib/hipFlexCutover'
 import { computePRS, readinessBand, PRS_BILATERAL } from '../lib/readiness'
@@ -87,22 +88,18 @@ export function ResultsPreview() {
   }, [user, navigate])
 
   const handleUnlock = async () => {
-    if (!session) return
+    if (!session || !user) return
     setPaying(true)
     setError('')
     try {
-      const res = await fetch(CHECKOUT_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-          'apikey': SUPABASE_ANON,
-        },
-        body: JSON.stringify({ email: user?.email, plan: 'athlete' }),
-      })
-      const { url, error: err } = await res.json()
-      if (url) { window.location.href = url; return }
-      setError(err ?? 'Payment setup failed. Please try again.')
+      // P1-33: Base-only checkout, no pack in the cart (see src/lib/baseCheckout.ts).
+      const r = await startBaseCheckout(
+        { url: CHECKOUT_URL, accessToken: session.access_token, anonKey: SUPABASE_ANON, userId: user.id, email: user.email ?? '' },
+        fetch,
+        (url) => { window.location.href = url },
+      )
+      if (r.ok) return
+      setError(r.error)
     } catch (e) {
       setError('Something went wrong. Please try again.')
     } finally {
@@ -190,7 +187,7 @@ export function ResultsPreview() {
           </div>
           <p className="text-xs text-miami-text/75">Readiness colors compare your range of motion to what a lift needs. They are not medical clearance and do not say whether a move is safe for you.</p>
           <div className="space-y-2">
-            {['My Protocol - Top 3 Priority Joints', 'My Game - Exercise Library + Program Generator', 'ROMBot - Ask about your ROM results'].map(item => (
+            {['My Protocol - Your Stiffest Joints', 'My Game - Exercise Library + Program Generator', 'ROMBot - Ask about your ROM results'].map(item => (
               <div key={item} className="flex items-center gap-2">
                 <CheckCircle size={14} className="text-miami/40" />
                 <span className="text-sm text-miami-text/75 blur-sm select-none">{item}</span>
@@ -207,15 +204,15 @@ export function ResultsPreview() {
           className="w-full py-4 bg-gold !text-[#070711] font-display font-bold text-base rounded-2xl hover:bg-gold-hover transition-colors flex items-center justify-center gap-2"
         >
           {paying ? 'Setting up payment...' : <>
-            <Unlock size={18} /> Get Base + ROMRxBodybuilding ($209/yr)
+            <Unlock size={18} /> Get ROMRx Base ($60/yr)
           </>}
         </button>
         {/* Sport pack line: Jim's approved option B (L1038), no card sentence. Base still charged Jan 1, 2027 */}
         <p className="text-center text-xs text-miami-text/75">
-          Base is required. Base $60/yr + ROMRxBodybuilding $149/yr = $209/yr. Base is charged January 1, 2027, then every year until you cancel. The Bodybuilding Sport Pack is coming Spring 2027 for $149/year. Get ROMRx Base now to be ready on day one. Canceling Base also cancels ROMRxBodybuilding.
+          Base is required. ROMRx Base is free until March 1, 2027, our beta launch trial period. Then $60, billed annually starting March 1, 2027, until you cancel. The Bodybuilding Sport Pack is coming Spring 2027 for $149/year.
         </p>
         <p className="text-center text-xs text-miami-text/75">
-          Canceling ends your access right away. Promo codes accepted at checkout. ROMRx is for adults 18 and older.
+          Canceling ends your access right away. ROMRx is for adults 18 and older.
         </p>
       </div>
     </div>
