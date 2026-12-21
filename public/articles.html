@@ -91,6 +91,28 @@
     .footer-copy { font-size: 0.72rem; color: rgba(240,237,232,0.3); }
 
     @media (max-width: 600px) { .nav { padding: 0 18px; } }
+  
+/* Audit a11y + 375px mobile nav fixes */
+:focus-visible { outline: 2px solid #00F5E4 !important; outline-offset: 2px !important; }
+.cta-pill, .cta-btn, .btn-primary, .wl-btn, button[type="submit"] { background: #C81255 !important; color: #ffffff !important; }
+.cta-pill:hover, .cta-btn:hover, .btn-primary:hover, .wl-btn:hover { background: #A80E47 !important; }
+.footer-logo, .footer-links a, .footer-copy, .wl-note, .lead, .sub, .meta, .breadcrumb, .top-nav-links a, p[data-waitlist-consent] {
+  color: rgba(240, 237, 232, 0.78) !important;
+}
+.breadcrumb a, p[data-waitlist-consent] a {
+  color: #00F5E4 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .top-bar { padding: 12px 14px !important; flex-wrap: wrap; gap: 8px; }
+  .top-logo { font-size: 1.2rem !important; }
+  .top-nav-links { gap: 8px 12px !important; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+  .top-nav-links a { font-size: 0.78rem !important; min-height: 44px; display: inline-flex; align-items: center; }
+  .cta-pill { padding: 8px 12px !important; min-height: 44px; display: inline-flex; align-items: center; }
+  .footer-links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+}
+
   </style>
 <script src="/utm-forward.js" defer></script>
 </head>
