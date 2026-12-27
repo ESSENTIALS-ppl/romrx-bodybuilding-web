@@ -378,7 +378,7 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                   : 'bg-miami')} />
                 <span className="capitalize">{tier} hypertrophy</span>
                 <span className="text-xs font-normal text-miami-text/60">
-                  · {SPLIT_LABEL[list[0]?.split_type ?? ''] ?? '—'}
+                  · {SPLIT_LABEL[list[0]?.split_type ?? ''] ?? '-'}
                 </span>
                 {locked && <span className="text-xs bg-miami-violet/15 text-miami-text/70 px-2 py-0.5 rounded-full">Above your tier</span>}
               </span>

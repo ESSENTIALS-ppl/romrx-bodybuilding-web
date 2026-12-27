@@ -38,7 +38,7 @@ interface LoggedSet {
 // Set-type cycle + display metadata. Tap the chip to advance through types.
 const SET_TYPE_ORDER: SetType[] = ['straight', 'superset', 'dropset', 'myorep']
 const SET_TYPE_META: Record<SetType, { label: string; short: string; cls: string }> = {
-  straight: { label: 'Straight set', short: '—',  cls: 'bg-miami-violet/15 text-miami-text/50' },
+  straight: { label: 'Straight set', short: '-',  cls: 'bg-miami-violet/15 text-miami-text/50' },
   superset: { label: 'Superset',     short: 'SS', cls: 'bg-miami/20 text-miami' },
   dropset:  { label: 'Drop set',     short: 'DS', cls: 'bg-yellow-tier-bg text-yellow-tier' },
   myorep:   { label: 'Myo-reps',     short: 'MR', cls: 'bg-miami-violet/25 text-miami-violet' },
@@ -631,7 +631,7 @@ export function WorkoutLogger() {
               {s < 120 ? `${s}s` : `${s/60}m`}
             </button>
           ))}
-          <span className="text-miami-text/40 ml-2 inline-flex items-center gap-1"><TrendingUp size={12} /> volume {totalSets > 0 ? `${Math.round(unit === 'lb' ? totalVolume / 0.453592 : totalVolume).toLocaleString()} ${unit}` : '—'}</span>
+          <span className="text-miami-text/40 ml-2 inline-flex items-center gap-1"><TrendingUp size={12} /> volume {totalSets > 0 ? `${Math.round(unit === 'lb' ? totalVolume / 0.453592 : totalVolume).toLocaleString()} ${unit}` : '-'}</span>
         </div>
       )}
     </div>
