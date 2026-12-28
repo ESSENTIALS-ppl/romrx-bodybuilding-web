@@ -22,6 +22,7 @@ import {
   EXERCISE_DEVELOPING_PCT,
   EXERCISE_READY_PCT,
   exerciseReadinessLabel,
+  exerciseStatusLabel,
   isExerciseAtRisk,
 } from '../lib/readiness'
 import {
@@ -470,8 +471,21 @@ function SessionCard({
                   <p className="text-[10px] text-miami-text/55 mt-0.5">
                     {e.primary_muscle} · {e.reps_min}–{e.reps_max} reps
                     {e.readiness != null && (
-                      <span className={cn('ml-1 font-semibold', e.readiness >= EXERCISE_READY_PCT ? 'text-green-tier' : e.readiness >= EXERCISE_DEVELOPING_PCT ? 'text-yellow-tier' : 'text-red-tier')}>
+                      <span
+                        className={cn('ml-1 font-semibold', e.readiness >= EXERCISE_READY_PCT ? 'text-green-tier' : e.readiness >= EXERCISE_DEVELOPING_PCT ? 'text-yellow-tier' : 'text-red-tier')}
+                        data-readiness-status={e.status ?? undefined}
+                      >
                         · {e.readiness}% · {exerciseReadinessLabel(e.readiness)}
+                      </span>
+                    )}
+                    {e.readiness == null && e.status === 'unrated' && (
+                      <span className="ml-1 font-semibold text-slate-300" data-readiness-status="unrated">
+                        · {exerciseStatusLabel('unrated')}
+                      </span>
+                    )}
+                    {e.readiness == null && e.status === 'ready' && (
+                      <span className="ml-1 font-semibold text-[#4ade80]" data-readiness-status="ready">
+                        · Ready
                       </span>
                     )}
                   </p>

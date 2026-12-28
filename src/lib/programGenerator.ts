@@ -23,6 +23,8 @@
 import type { Assessment } from '../hooks/useProfile'
 import {
   computeExerciseReadiness,
+  exerciseStatus,
+  type ExerciseStatus,
   isExerciseAtRisk,
   isExerciseReady,
 } from './readiness'
@@ -87,7 +89,8 @@ export interface PlannedExercise {
   rest_min: number
   rest_max: number
   stretch_emphasis: string | null
-  readiness: number | null      // computed ROM readiness pct (null = no ROM req)
+  readiness: number | null      // computed ROM readiness pct (null = no ROM req, or a required joint skipped)
+  status?: ExerciseStatus | null // Decision 2 status: ready / developing / at_risk / unrated (null = no assessment measurements)
   swapped_from: string | null   // original exercise name if ROM-swapped
   rom_note: string | null
   note: string | null           // human-readable selection note
@@ -299,6 +302,7 @@ function pickExercisesForMuscle(
       rest_max: rr.restMax,
       stretch_emphasis: chosen.stretch_emphasis,
       readiness: computeReadiness(chosen, assessment),
+      status: exerciseStatus(chosen, assessment),
       swapped_from: swappedFrom,
       rom_note: chosen.rom_note,
       note,

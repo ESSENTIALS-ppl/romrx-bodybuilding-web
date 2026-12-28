@@ -188,29 +188,47 @@ export function exerciseHasRomRequirements(tech: ExerciseRomMins): boolean {
 }
 
 /**
+ * True when the exercise has at least one positive *_min requirement AND at least one
+ * of those required joints has no measurement on this assessment (null, missing or skipped).
+ * A bilateral joint counts as measured when at least one side is measured (stiffer side rule).
+ */
+export function exerciseHasSkippedRequiredJoint(tech: ExerciseRomMins, a: object | null | undefined): boolean {
+  if (!a) return exerciseHasRomRequirements(tech)
+  const rec = a as Record<string, unknown>
+  for (const { pick, minKey } of EXERCISE_JOINT_MAP) {
+    const required = toFiniteNum(tech[minKey])
+    if (required == null || required <= 0) continue
+    if (pick(rec) == null) return true
+  }
+  return false
+}
+
+/**
  * Compute per-exercise readiness % using the stiffer side (Math.min) across all
- * MEASURED required joints.
- * - Null/unmeasured required joints are ignored cleanly (never scored as 0% RED).
+ * required joints.
+ * - Decision 2 (Jim, Dec 27 2026): if ANY required joint is null/unmeasured/skipped,
+ *   returns null (the lift is Unrated, never Ready). A skipped joint is never ignored
+ *   and never scored as 0% RED.
  * - Uses Math.floor so 89.6% stays 89 (At Risk) and 99.6% stays 99 (Developing),
  *   matching backend compute-tiers and recompute_user_eligibility ratio cutoffs.
- * - Returns null when the assessment is missing, has 0 measurements (skip-all guard),
- *   the exercise has no ROM requirements, or none of its required joints were measured.
+ * - Returns null when the assessment is missing, the exercise has no ROM requirements,
+ *   or any of its required joints was not measured.
  */
 export function computeExerciseReadiness(tech: ExerciseRomMins, a: object | null | undefined): number | null {
   if (!a) return null
   const rec = a as Record<string, unknown>
   let worst = 100
-  let hadMeasuredRequired = false
+  let requiredCount = 0
   for (const { pick, minKey } of EXERCISE_JOINT_MAP) {
     const required = toFiniteNum(tech[minKey])
     if (required == null || required <= 0) continue
+    requiredCount++
     const userValue = pick(rec)
-    if (userValue == null) continue
-    hadMeasuredRequired = true
+    if (userValue == null) return null
     const pct = Math.max(0, Math.min(100, Math.floor((userValue / required) * 100)))
     if (pct < worst) worst = pct
   }
-  return hadMeasuredRequired ? worst : null
+  return requiredCount > 0 ? worst : null
 }
 
 export function exerciseReadinessTier(pct: number | null): ExerciseReadinessTier | null {
@@ -242,4 +260,63 @@ export function isExerciseReady(tech: ExerciseRomMins, a: object | null | undefi
   const pct = computeExerciseReadiness(tech, a)
   if (pct != null) return pct >= EXERCISE_READY_PCT
   return !exerciseHasRomRequirements(tech)
+}
+
+// ---------------------------------------------------------------------------
+// Decision 2 (Jim approved, Dec 27 2026): per-lift status contract
+// ---------------------------------------------------------------------------
+// Shared by My Game (Exercise Library) and Program Generator so both screens agree.
+//   'unrated'    : the lift has one or more required mobility minimums and at least one
+//                  required joint was not measured (skipped) on this assessment. Never Ready.
+//   'ready'      : every required joint measured and worst ratio >= 100%, OR the lift has
+//                  no mobility minimums at all (the 91 all-null isolation lifts).
+//   'developing' : every required joint measured, worst ratio 90-99%.
+//   'at_risk'    : every required joint measured, worst ratio < 90%.
+//   null         : no assessment, or an assessment with 0 measured joints (skip-all guard).
+// Backend alignment: tier 'unrated' (or null on a lift WITH requirements) maps to 'unrated';
+// null on a lift with NO requirements maps to 'ready' once the assessment has a measurement.
+
+export type ExerciseStatus = 'ready' | 'developing' | 'at_risk' | 'unrated'
+
+export const EXERCISE_STATUS_LABEL: Record<ExerciseStatus, 'Ready' | 'Developing' | 'At Risk' | 'Unrated'> = {
+  ready: 'Ready',
+  developing: 'Developing',
+  at_risk: 'At Risk',
+  unrated: 'Unrated',
+}
+
+export function exerciseStatus(tech: ExerciseRomMins, a: object | null | undefined): ExerciseStatus | null {
+  if (!hasAnyAssessmentMeasurement(a)) return null
+  if (!exerciseHasRomRequirements(tech)) return 'ready'
+  if (exerciseHasSkippedRequiredJoint(tech, a)) return 'unrated'
+  const pct = computeExerciseReadiness(tech, a)
+  if (pct == null) return 'unrated'
+  if (pct >= EXERCISE_READY_PCT) return 'ready'
+  if (pct >= EXERCISE_DEVELOPING_PCT) return 'developing'
+  return 'at_risk'
+}
+
+export function exerciseStatusLabel(status: ExerciseStatus | null): 'Ready' | 'Developing' | 'At Risk' | 'Unrated' | null {
+  return status == null ? null : EXERCISE_STATUS_LABEL[status]
+}
+
+/**
+ * Map a backend tier value (compute-tiers / technique_eligibility, APE-41) to the FE status.
+ * Accepts 'GREEN' | 'YELLOW' | 'RED' | 'unrated' (any case) and null.
+ * null means Unrated when the lift has requirements, and Ready when it has none.
+ * Returns null when the assessment has no measurements (skip-all guard).
+ */
+export function exerciseStatusFromBackendTier(
+  tier: string | null | undefined,
+  tech: ExerciseRomMins,
+  a: object | null | undefined,
+): ExerciseStatus | null {
+  if (!hasAnyAssessmentMeasurement(a)) return null
+  const t = (tier ?? '').trim().toLowerCase()
+  if (t === 'green' || t === 'ready') return 'ready'
+  if (t === 'yellow' || t === 'developing') return 'developing'
+  if (t === 'red' || t === 'at_risk' || t === 'at risk') return 'at_risk'
+  if (t === 'unrated') return 'unrated'
+  // null, empty or unknown backend value: fall back to the lift's own requirements.
+  return exerciseHasRomRequirements(tech) ? 'unrated' : 'ready'
 }

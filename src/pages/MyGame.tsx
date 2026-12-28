@@ -26,8 +26,11 @@ import {
   EXERCISE_DEVELOPING_PCT,
   EXERCISE_READY_PCT,
   exerciseReadinessLabel,
+  exerciseStatus,
+  exerciseStatusLabel,
   isExerciseAtRisk,
   isExerciseReady,
+  type ExerciseStatus,
 } from '../lib/readiness'
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -137,6 +140,17 @@ function readinessTextClass(pct: number | null): string {
   if (pct >= EXERCISE_READY_PCT) return 'text-green-tier'
   if (pct >= EXERCISE_DEVELOPING_PCT) return 'text-yellow-tier'
   return 'text-red-tier'
+}
+
+// Decision 2: status-aware styling. Unrated is neutral slate (never green).
+const UNRATED_BADGE = 'bg-slate-200 text-slate-800'
+const UNRATED_TEXT = 'text-slate-300'
+const UNRATED_BORDER = 'border-l-4 border-slate-400'
+
+function statusBorder(status: ExerciseStatus | null, pct: number | null): string {
+  if (status === 'unrated') return UNRATED_BORDER
+  if (status === 'ready' && pct == null) return 'border-l-4 border-green-tier'
+  return readinessBorder(pct)
 }
 
 function readinessBgClass(pct: number | null): string {
@@ -685,7 +699,7 @@ function ExerciseLibraryPanel({
   // Decorate items with their readiness pct (computed once when items or
   // assessment changes), then filter.
   const decorated = useMemo(
-    () => items.map(it => ({ it, pct: computeReadiness(it, assessment) })),
+    () => items.map(it => ({ it, pct: computeReadiness(it, assessment), status: exerciseStatus(it, assessment) })),
     [items, assessment],
   )
 
@@ -781,6 +795,9 @@ function ExerciseLibraryPanel({
           <span className="flex items-center gap-1.5">
             <span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> At Risk (&lt;90%)
           </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-2.5 h-3 rounded-sm bg-slate-400" /> Unrated (joint skipped)
+          </span>
         </div>
         <button
           onClick={() => setReadyOnly(v => !v)}
@@ -803,7 +820,7 @@ function ExerciseLibraryPanel({
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-        {filtered.map(({ it, pct }) => {
+        {filtered.map(({ it, pct, status }) => {
           const stretch = it.stretch_emphasis ? STRETCH_LABEL[it.stretch_emphasis] : null
           const isRed = isExerciseAtRisk(pct)
           const isExpanded = expandedId === it.id
@@ -815,20 +832,38 @@ function ExerciseLibraryPanel({
               key={it.id}
               className={cn(
                 'rounded-xl bg-miami-ink/70 border border-miami-violet/20 p-3 transition-shadow',
-                readinessBorder(pct),
+                statusBorder(status, pct),
                 isRed && 'cursor-pointer hover:shadow-[0_0_18px_-6px_rgba(255,45,120,0.5)]',
               )}
               onClick={() => { if (isRed) setExpandedId(isExpanded ? null : it.id) }}
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-medium text-miami-text leading-tight">{it.name}</p>
-                {pct != null ? (
+                {status === 'unrated' ? (
+                  <span
+                    className={cn(
+                      'text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded shrink-0',
+                      UNRATED_BADGE,
+                    )}
+                    data-readiness-status="unrated"
+                  >
+                    Unrated
+                  </span>
+                ) : status === 'ready' && pct == null ? (
+                  <span
+                    className="text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded shrink-0 bg-green-tier-bg text-green-tier"
+                    data-readiness-status="ready"
+                  >
+                    Ready
+                  </span>
+                ) : pct != null ? (
                   <span
                     className={cn(
                       'text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded shrink-0',
                       readinessBgClass(pct),
                     )}
                     title={readinessLabel(pct) ?? undefined}
+                    data-readiness-status={status ?? undefined}
                   >
                     {pct}%
                   </span>
@@ -855,9 +890,17 @@ function ExerciseLibraryPanel({
 
               <p className="text-[11px] text-miami-text/60 mt-1">
                 {it.category}{it.subcategory ? ` · ${it.subcategory}` : ''}
-                {pct != null && (
+                {status === 'unrated' ? (
+                  <span className={cn('ml-1.5 font-semibold', UNRATED_TEXT)}>
+                    · {exerciseStatusLabel(status)}
+                  </span>
+                ) : pct != null ? (
                   <span className={cn('ml-1.5 font-semibold', readinessTextClass(pct))}>
                     · {readinessLabel(pct)}
+                  </span>
+                ) : status === 'ready' && (
+                  <span className="ml-1.5 font-semibold text-green-tier">
+                    · Ready
                   </span>
                 )}
               </p>

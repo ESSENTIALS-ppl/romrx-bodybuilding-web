@@ -75,15 +75,19 @@ ok('2. unified cutoffs (100 Ready / 90-99 Developing / <90 At Risk) and floor bo
   assert.equal(rd.isExerciseReady(tech, { hip_flex_l: 100, hip_flex_r: 120 }), true);
 });
 
-ok('3. null/unmeasured required joints are ignored cleanly (never 0% RED)', () => {
+ok('3. Decision 2: unmeasured/skipped required joints make the lift Unrated (never Ready, never 0% RED)', () => {
   const squat = { hip_flex_min: 100, ankle_df_min: 6 };
-  // ankle_df measured at 6.5 (>=100%), hip_flex unmeasured (null) -> 100% Ready, NOT 0% RED
+  // ankle_df measured at 6.5 (>=100%), hip_flex unmeasured (null) -> null pct, status Unrated (NOT 100% Ready, NOT 0% RED)
   const partial = { ankle_df_l: 6.5, ankle_df_r: 6.5, hip_flex_l: null, hip_flex_r: null };
-  assert.equal(rd.computeExerciseReadiness(squat, partial), 100);
-  assert.equal(rd.exerciseReadinessLabel(100), 'Ready');
+  assert.equal(rd.computeExerciseReadiness(squat, partial), null);
+  assert.equal(pg.computeReadiness(squat, partial), null);
+  assert.equal(rd.exerciseStatus(squat, partial), 'unrated');
+  assert.equal(rd.isExerciseReady(squat, partial), false);
+  assert.equal(rd.isExerciseAtRisk(rd.computeExerciseReadiness(squat, partial)), false);
   // If none of the exercise required joints were measured, returns null (not 0% RED and not Ready)
   const otherOnly = { shoulder_er_l: 85, shoulder_er_r: 85 };
   assert.equal(rd.computeExerciseReadiness(squat, otherOnly), null);
+  assert.equal(rd.exerciseStatus(squat, otherOnly), 'unrated');
   assert.equal(rd.isExerciseAtRisk(null), false);
   assert.equal(rd.isExerciseReady(squat, otherOnly), false);
 });
