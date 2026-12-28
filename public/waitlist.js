@@ -1,4 +1,4 @@
-/* ROMRxBodyBuilding waitlist sign-up (static pages).
+/* ROMRx +Bodybuilding waitlist sign-up (static pages).
  * ONE config for every static page on this site. The React app has its own copy in src/lib/waitlist.ts.
  * Contract (Avery, final): POST JSON {name, email, site, role, consent:true, hp_website} to WAITLIST_URL
  * (CONTRACT.md). hp_website is the hidden honeypot field: always sent, '' for real people. 429 = rate limited.

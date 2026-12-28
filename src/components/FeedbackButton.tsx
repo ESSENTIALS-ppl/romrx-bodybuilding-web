@@ -7,6 +7,7 @@ export function FeedbackButton() {
   const launcherRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wasOpen = useRef(false)
 
   // Focus management: trap focus inside the modal, ESC to close, return focus on close.
   useEffect(() => {
@@ -43,7 +44,8 @@ export function FeedbackButton() {
 
   // Return focus to the launcher when the modal closes.
   useEffect(() => {
-    if (!open) launcherRef.current?.focus()
+    if (wasOpen.current && !open) launcherRef.current?.focus({ preventScroll: true })
+    wasOpen.current = open
   }, [open])
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export function FeedbackButton() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#C81255] px-4 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(255,45,120,0.7)] hover:bg-miami/90 focus:outline-none focus:ring-2 focus:ring-miami focus:ring-offset-2 transition-colors min-h-[44px]"
+        className="relative inline-flex items-center justify-center gap-2 rounded-full border border-miami-violet/30 bg-miami-ink px-4 py-2 text-sm font-semibold text-miami-text hover:bg-miami/15 focus:outline-none focus:ring-2 focus:ring-miami focus:ring-offset-2 transition-colors min-h-[44px]"
       >
         <MessageSquarePlus size={18} />
         Feedback

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { goToBaseAssessment } from '../lib/baseAssessment'
 import { useNavigate } from 'react-router-dom'
+import { hasSportAccess } from '../lib/access'
+import type { Profile, SportEntitlement } from '../hooks/useProfile'
 import { useAuth } from '../hooks/useAuth'
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from '../lib/supabase'
 import { Spinner } from '../components/Spinner'
-import { AlertTriangle, CheckCircle, Unlock, TrendingUp } from 'lucide-react'
+import { AlertTriangle, CheckCircle, Unlock, TrendingUp, LogOut } from 'lucide-react'
+import { markOnboardingSignOut } from '../components/OnboardingGuard'
 import { startBaseCheckout } from '../lib/baseCheckout'
 import { cn } from '../lib/utils'
 import { useHipFlexCutover } from '../lib/hipFlexCutover'
@@ -23,7 +26,7 @@ function getPRSTier(a: object): { label: string; color: string; bg: string; desc
   return { label: BAND_FULL[1],     color: 'text-red-400',   bg: 'bg-red-500/20',    desc: BAND_DESC[1] }
 }
 
-export function ResultsPreview() {
+function ResultsPreviewContent() {
   useHipFlexCutover() // re-render when the FG-36 cutover is read
   const { user, session } = useAuth()
   const navigate = useNavigate()
@@ -32,23 +35,40 @@ export function ResultsPreview() {
   const [loading, setLoading]       = useState(true)
   const [paying, setPaying]         = useState(false)
   const [error, setError]           = useState('')
+  const [baseActive, setBaseActive] = useState(false)
+  const [membershipUnknown, setMembershipUnknown] = useState(false)
 
   useEffect(() => {
     if (!user) return
     ;(async () => {
-      // Check if already paid
-      const { data: userRow } = await supabase
-        .from('users')
-        .select('subscription_status')
-        .eq('id', user.id)
-        .maybeSingle()
+      // Check membership and this sport's entitlement using the same rules as ProtectedRoute.
+      const { data: myProfile, error: profileError } = await supabase.rpc('get_my_profile')
+      const result = myProfile as {
+        profile: Profile | null
+        sport_entitlements?: SportEntitlement[]
+      } | null
+      let profile = !profileError ? result?.profile ?? null : null
+      let entitlements = !profileError ? result?.sport_entitlements ?? [] : []
+      let unknown = false
+      if (!profile) {
+        const { data: userRow, error: userError } = await supabase
+          .from('users')
+          .select('subscription_status, base_status, grandfathered_at')
+          .eq('id', user.id)
+          .maybeSingle()
+        profile = (userRow as Profile | null) ?? null
+        entitlements = []
+        unknown = Boolean(userError || !userRow)
+      }
 
-      if (userRow?.subscription_status === 'active' || userRow?.subscription_status === 'trialing') {
-        // Entitled user: hand off to /dashboard so ProtectedRoute lands them on
-        // the athlete dashboard, not the legacy /dashboard/my-body stub.
+      if (profile && (profile.grandfathered_at || hasSportAccess(profile, entitlements, 'bodybuilding'))) {
+        // Entitled user: hand off to /dashboard so ProtectedRoute lands them on My Training.
         navigate('/dashboard', { replace: true })
         return
       }
+
+      setBaseActive(profile?.base_status === 'active')
+      setMembershipUnknown(unknown)
 
       // Load latest assessment
       const { data } = await supabase
@@ -65,7 +85,7 @@ export function ResultsPreview() {
   }, [user, navigate])
 
   const handleUnlock = async () => {
-    if (!session || !user) return
+    if (!session || !user || baseActive || membershipUnknown) return
     setPaying(true)
     setError('')
     try {
@@ -89,6 +109,12 @@ export function ResultsPreview() {
   if (!assessment) return (
     <div className="min-h-screen bg-surface flex items-center justify-center px-4">
       <div className="text-center max-w-sm space-y-4">
+        {baseActive && (
+          <section className="space-y-2">
+            <h2 className="font-semibold text-charcoal">Your ROMRx Base membership is already active</h2>
+            <p className="text-sm text-charcoal">ROMRx +Bodybuilding is a separate product from ROMRx Base and launches Spring 2027.</p>
+          </section>
+        )}
         <p className="text-charcoal font-semibold">No assessment found.</p>
         <button onClick={goToBaseAssessment} className="btn-primary">Take Assessment</button>
       </div>
@@ -109,6 +135,24 @@ export function ResultsPreview() {
           <p className="text-sm text-miami-text/60 mt-1">See how your range matches your lifts. By ROMRx +Bodybuilding</p>
         </div>
 
+        {/* Membership / CTA */}
+        {baseActive && (
+          <section className="bg-miami-ink rounded-2xl border border-miami/30 p-5 space-y-3 text-center" aria-label="Membership status">
+            <h2 className="font-display font-bold text-miami-text text-lg">Your ROMRx Base membership is already active</h2>
+            <p className="text-sm text-miami-text/80 leading-relaxed">
+              ROMRx +Bodybuilding is a separate product from ROMRx Base and launches Spring 2027.
+              You do not need to buy ROMRx Base again.
+            </p>
+            <a href="https://romrx.io/app/" className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gold px-5 py-3 font-bold !text-[#070711]">
+              Open ROMRx Base
+            </a>
+          </section>
+        )}
+        {membershipUnknown && !baseActive && (
+          <p role="alert" className="text-sm text-center text-miami-text/80">
+            We could not check your membership. Please refresh the page to try again.
+          </p>
+        )}
         {/* PRS Score Card */}
         <div className="bg-miami-ink rounded-2xl border border-miami/30 p-6 text-center">
           <p className="text-xs font-bold text-miami uppercase tracking-widest mb-4">ROM Readiness Score</p>
@@ -149,12 +193,12 @@ export function ResultsPreview() {
           </div>
         )}
 
-        {/* Teaser — locked content */}
+        {/* Teaser - locked content */}
         <div className="bg-miami-ink rounded-2xl border border-miami/20 p-5 space-y-3 relative overflow-hidden">
           <div className="absolute inset-0 bg-miami-bg/60 backdrop-blur-sm flex items-center justify-center z-10 rounded-2xl">
             <div className="text-center space-y-2">
               <Unlock size={28} className="text-gold mx-auto" />
-              <p className="text-sm font-bold text-miami-text">Unlock Your Full Dashboard</p>
+              <p className="text-sm font-bold text-miami-text">{baseActive ? 'ROMRx +Bodybuilding launches Spring 2027' : 'Unlock Your Full Dashboard'}</p>
               <p className="text-xs text-miami-text/60">lift ratings, full protocol, ROMBot</p>
             </div>
           </div>
@@ -175,8 +219,8 @@ export function ResultsPreview() {
           </div>
         </div>
 
-        {/* CTA */}
         {error && <p className="text-xs text-center text-red-400 bg-red-500/20 rounded-xl px-3 py-2">{error}</p>}
+        {!baseActive && !membershipUnknown && (<>
         <button
           onClick={handleUnlock}
           disabled={paying}
@@ -190,10 +234,63 @@ export function ResultsPreview() {
         <p className="text-center text-xs text-miami-text/75">
           Base is required. ROMRx Base is free until March 1, 2027, our beta launch trial period. Then $60, billed annually starting March 1, 2027, until you cancel. The Bodybuilding Sport Pack is coming Spring 2027 for $149/year.
         </p>
+        </>)}
         <p className="text-center text-xs text-miami-text/75">
           Canceling ends your access right away. ROMRx is for adults 18 and older.
         </p>
       </div>
+    </div>
+  )
+}
+
+export function ResultsPreview() {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+  const [signOutError, setSignOutError] = useState('')
+  const [signingOut, setSigningOut] = useState(false)
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    setSignOutError('')
+    markOnboardingSignOut(true)
+    try {
+      const { error } = await signOut()
+      if (error) throw error
+      navigate('/login', { replace: true })
+    } catch {
+      markOnboardingSignOut(false)
+      setSignOutError('Could not sign out. Please try again.')
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-miami-bg">
+      <header className="sticky top-0 z-[45] bg-miami-ink border-b border-miami-violet/20">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 h-[63px] flex flex-nowrap items-center justify-between gap-2">
+          <a href="/" className="font-display tracking-normal sm:tracking-wider text-base sm:text-xl text-miami-text whitespace-nowrap shrink-0">
+            ROMRx <span className="text-miami">+Bodybuilding</span>
+          </a>
+          <nav aria-label="Results navigation" className="flex items-center gap-1 sm:gap-3 shrink-0">
+            <a href="/" className="hidden sm:inline-flex min-h-[44px] items-center px-2 text-sm text-miami-text/80 hover:text-white">Home</a>
+            <a href="https://romrx.io/app/" className="inline-flex min-h-[44px] items-center px-2 text-xs sm:text-sm text-miami-text/80 hover:text-white whitespace-nowrap">ROMRx Base</a>
+            {user && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-miami-violet/30 px-2.5 text-xs sm:text-sm text-miami-text whitespace-nowrap hover:bg-miami/15 disabled:opacity-50"
+              >
+                <LogOut size={15} aria-hidden="true" className="hidden sm:block" />
+                {signingOut ? 'Signing out...' : 'Sign out'}
+              </button>
+            )}
+          </nav>
+        </div>
+      </header>
+      {signOutError && <p role="alert" className="px-4 pt-3 text-center text-sm text-red-400">{signOutError}</p>}
+      <ResultsPreviewContent />
     </div>
   )
 }

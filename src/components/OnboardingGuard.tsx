@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { BASE_ASSESSMENT_URL } from '../lib/utils'
 
@@ -15,6 +15,11 @@ import { BASE_ASSESSMENT_URL } from '../lib/utils'
 // static 301/302 on /onboarding/* would also bounce authenticated retests. The
 // Netlify config keeps /onboarding/* as a 200 SPA rewrite so this guard can make
 // the auth-aware decision.
+let signedOut = false
+export function markOnboardingSignOut(value: boolean): void {
+  signedOut = value
+}
+
 export function OnboardingGuard() {
   const { session, loading } = useAuth()
 
@@ -27,8 +32,11 @@ export function OnboardingGuard() {
 
   useEffect(() => {
     if (loading || hasAuthToken) return
-    if (!session) window.location.replace(BASE_ASSESSMENT_URL)
+    if (!session && !signedOut) window.location.replace(BASE_ASSESSMENT_URL)
+    if (session) signedOut = false
   }, [loading, hasAuthToken, session])
+
+  if (!loading && !hasAuthToken && !session && signedOut) return <Navigate to="/login" replace />
 
   if (loading || hasAuthToken || !session) {
     return (

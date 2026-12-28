@@ -134,6 +134,46 @@ const PULL_MUSCLES = ['Back', 'Biceps', 'Rear Delts', 'Traps']
 const LOWER_MUSCLES = ['Quads', 'Hamstrings', 'Glutes', 'Calves']
 const CORE_MUSCLES = ['Abs']
 
+// Canonical name key: catches reordered names such as "Face Pull (Cable, Rope)"
+// and "Cable Face Pull (Rope)", while keeping directional movements distinct.
+export function exerciseNameKey(name: string | null | undefined): string {
+  let s = (name ?? '').toLowerCase().trim()
+  if (/\bface[\s-]*pulls?\b|\bfacepulls?\b/.test(s)) return 'face pull'
+  s = s.replace(/\b(high|low|mid|middle)\s*[- ]?\s*to\s*[- ]?\s*(high|low|mid|middle)\b/g, '$1to$2')
+  return s.replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean)
+    .map(t => t.length > 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t)
+    .sort().join(' ')
+}
+
+const KNOWN_MUSCLES = [...PUSH_MUSCLES, ...PULL_MUSCLES, ...LOWER_MUSCLES, ...CORE_MUSCLES, 'Forearms']
+
+export function canonicalMuscle(e: Pick<GenExercise, 'primary_muscle' | 'name'>): string | null {
+  const raw = (e.primary_muscle ?? '').trim()
+  const key = raw.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
+  if (['trap', 'traps', 'trapezius', 'upper trap', 'upper traps', 'upper trapezius', 'mid traps', 'middle traps', 'lower traps'].includes(key)) return 'Traps'
+  const known = KNOWN_MUSCLES.find(m => m.toLowerCase() === key)
+  if (known) return known
+  if (/\bshrugs?\b/i.test(e.name ?? '')) return 'Traps'
+  return raw || null
+}
+
+function isUsed(e: GenExercise, used: Set<string>): boolean {
+  return used.has(e.id) || used.has('name:' + exerciseNameKey(e.name))
+}
+
+function markUsed(e: GenExercise, used: Set<string>): void {
+  used.add(e.id)
+  used.add('name:' + exerciseNameKey(e.name))
+}
+
+// Upper-body pressing that also trains the front delts.
+export function isPressingExercise(name: string, muscle: string | null, includeFrontDelts = true): boolean {
+  if (muscle === 'Front Delts' && !includeFrontDelts) return false
+  if (muscle !== 'Chest' && muscle !== 'Front Delts' && muscle !== 'Triceps') return false
+  if (/pullover|press[\s-]*around/i.test(name)) return false
+  return /\bpress(es)?\b|push[\s-]*ups?|\bdips?\b/i.test(name)
+}
+
 // ROM readiness (shared with MyGame and backend compute-tiers via ./readiness)
 
 export function computeReadiness(tech: GenExercise, a: Assessment | null): number | null {
@@ -234,17 +274,21 @@ function pickExercisesForMuscle(
   assessment: Assessment | null,
   count: number,
   usedIds: Set<string>,
+  weekUsed: Set<string> = new Set(),
 ): PlannedExercise[] {
   const candidates = library
-    .filter(e => e.primary_muscle === muscle)
+    .filter(e => canonicalMuscle(e) === muscle)
     .map(e => ({ e, readiness: computeReadiness(e, assessment) }))
 
   // Rank: prefer Ready (100% or no ROM requirements on a measured assessment), then higher stretch emphasis,
   // then unused. At Risk (<90%) are deprioritized but kept as last resort if needed.
   const ranked = candidates.sort((a, b) => {
+    const aWeek = isUsed(a.e, weekUsed) ? 1 : 0
+    const bWeek = isUsed(b.e, weekUsed) ? 1 : 0
     const aGreen = isExerciseReady(a.e, assessment) ? 1 : 0
     const bGreen = isExerciseReady(b.e, assessment) ? 1 : 0
     if (aGreen !== bGreen) return bGreen - aGreen
+    if (aWeek !== bWeek) return aWeek - bWeek
     const aStretch = STRETCH_RANK[a.e.stretch_emphasis ?? 'medium'] ?? 2
     const bStretch = STRETCH_RANK[b.e.stretch_emphasis ?? 'medium'] ?? 2
     if (aStretch !== bStretch) return bStretch - aStretch
@@ -256,10 +300,10 @@ function pickExercisesForMuscle(
     return library
       .filter(c =>
         c.id !== target.id &&
-        c.primary_muscle === target.primary_muscle &&
+        canonicalMuscle(c) === canonicalMuscle(target) &&
         (STRETCH_RANK[c.stretch_emphasis ?? 'medium'] ?? 2) < targetStretch &&
         isExerciseReady(c, assessment) &&
-        !usedIds.has(c.id),
+        !isUsed(c, usedIds),
       )
       .sort((a, b) => (STRETCH_RANK[b.stretch_emphasis ?? 'low'] ?? 1) - (STRETCH_RANK[a.stretch_emphasis ?? 'low'] ?? 1))[0] ?? null
   }
@@ -267,7 +311,7 @@ function pickExercisesForMuscle(
   const picks: PlannedExercise[] = []
   for (const { e, readiness } of ranked) {
     if (picks.length >= count) break
-    if (usedIds.has(e.id)) continue
+    if (isUsed(e, usedIds)) continue
 
     let chosen = e
     let swappedFrom: string | null = null
@@ -287,14 +331,15 @@ function pickExercisesForMuscle(
       note = 'High-stretch pick: drives growth through the lengthened position.'
     }
 
-    if (usedIds.has(chosen.id)) continue
-    usedIds.add(chosen.id)
+    if (isUsed(chosen, usedIds)) continue
+    markUsed(chosen, usedIds)
+    markUsed(chosen, weekUsed)
 
     const rr = repRange(chosen.category)
     picks.push({
       technique_id: chosen.id,
       exercise_name: chosen.name,
-      primary_muscle: chosen.primary_muscle,
+      primary_muscle: canonicalMuscle(chosen),
       sets: 0, // filled by volume allocation
       reps_min: rr.min,
       reps_max: rr.max,
@@ -352,59 +397,145 @@ export function generateProgram(
     }
   })
 
-  // 3) Build each session: choose anchor muscles, pick exercises, allocate sets.
-  const usedIds = new Set<string>()
-  const sessions: PlannedSession[] = schedule.map(slot => ({
-    day_index: 0, day_label: slot.label, split_type: slot.split_type,
+  // 3) Build bounded sessions: 5-8 unique lifts and 16-24 working sets each.
+  const weekUsed = new Set<string>()
+  const sessions: PlannedSession[] = schedule.map((slot, idx) => ({
+    day_index: idx, day_label: slot.label, split_type: slot.split_type,
     focus_muscles: [], exercises: [],
   }))
-  schedule.forEach((_, i) => { sessions[i].day_index = i })
 
-  // Order muscles so anchors get exercises first within each session.
-  const musclePriority = (m: string) =>
-    [...PUSH_MUSCLES, ...PULL_MUSCLES, ...LOWER_MUSCLES, ...CORE_MUSCLES].indexOf(m)
+  const deload = prefs.mesoWeeks >= 2 && prefs.mesoWeek === prefs.mesoWeeks
+  const liftTarget = deload || prefs.experience === 'beginner' ? 5 : prefs.experience === 'intermediate' ? 6 : 7
+  const hasPressing = library.some(e => isPressingExercise(e.name, canonicalMuscle(e), false))
 
-  for (const muscle of allMuscles) {
-    const target = weeklyTarget[muscle]
-    if (!target) continue
-    const sess = sessionsForMuscle[muscle] ?? []
-    if (sess.length === 0) continue
+  schedule.forEach((slot, sIdx) => {
+    const session = sessions[sIdx]
+    const used = new Set<string>()
+    let order: string[]
+    if (slot.split_type === 'full_body') {
+      order = sIdx % 2 === 0
+        ? ['Quads', 'Chest', 'Back', 'Hamstrings', 'Side Delts', 'Biceps', 'Triceps', 'Glutes', 'Rear Delts', 'Calves', 'Traps', 'Abs', 'Front Delts']
+        : ['Hamstrings', 'Back', 'Chest', 'Glutes', 'Quads', 'Triceps', 'Biceps', 'Rear Delts', 'Side Delts', 'Calves', 'Traps', 'Abs', 'Front Delts']
+    } else if (slot.split_type === 'upper_lower' && slot.label === 'Upper Body') {
+      order = (Math.floor(sIdx / 2) % 2 === 0)
+        ? ['Chest', 'Back', 'Side Delts', 'Biceps', 'Triceps', 'Rear Delts', 'Traps', 'Abs', 'Front Delts']
+        : ['Back', 'Chest', 'Rear Delts', 'Triceps', 'Biceps', 'Traps', 'Side Delts', 'Abs', 'Front Delts']
+    } else if (slot.label === 'Lower Body' || slot.label === 'Legs') {
+      order = ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Abs']
+    } else if (slot.label === 'Push') {
+      order = ['Chest', 'Side Delts', 'Triceps', 'Rear Delts', 'Front Delts']
+    } else if (slot.label === 'Pull') {
+      order = ['Back', 'Biceps', 'Rear Delts', 'Traps']
+    } else {
+      order = [...allMuscles]
+    }
 
-    // Sets per session for this muscle (spread evenly, remainder to early days).
-    const base = Math.floor(target / sess.length)
-    let rem = target - base * sess.length
+    const available = (muscle: string) =>
+      Boolean(weeklyTarget[muscle]) && slot.categories.includes(MUSCLE_CATEGORY[muscle])
+    order = [...new Set([...prefs.emphasis, ...order])].filter(available)
+    order = order.filter(m => !(m === 'Front Delts' && hasPressing && !prefs.emphasis.includes('Front Delts')))
 
-    for (const sIdx of sess) {
-      let sessionSets = base + (rem > 0 ? 1 : 0)
-      if (rem > 0) rem--
-      if (sessionSets <= 0) continue
+    const add = (muscle: string): boolean => {
+      const picks = pickExercisesForMuscle(muscle, library, assessment, 1, used, weekUsed)
+      if (picks.length === 0) return false
+      picks[0].sets = deload ? 2 : 3
+      session.exercises.push(picks[0])
+      return true
+    }
 
-      // # of exercises for this muscle this session: 1 exercise per ~3-4 sets,
-      // min 1, max 2 (keeps sessions tight; isolation muscles get 1).
-      const exCount = Math.min(2, Math.max(1, Math.round(sessionSets / 3.5)))
-      const picks = pickExercisesForMuscle(muscle, library, assessment, exCount, usedIds)
-      if (picks.length === 0) {
-        notes.push(`No unlocked ${muscle} exercises available: skipped in ${sessions[sIdx].day_label}.`)
-        continue
+    for (let pass = 0; pass < 8 && session.exercises.length < liftTarget; pass++) {
+      let added = false
+      for (const muscle of order) {
+        if (session.exercises.length >= liftTarget) break
+        if (add(muscle)) added = true
       }
+      if (!added) break
+    }
 
-      // Allocate sets across the chosen exercises (3-4 each, balance remainder).
-      const perEx = Math.max(2, Math.floor(sessionSets / picks.length))
-      let setRem = sessionSets - perEx * picks.length
-      picks.forEach(p => {
-        p.sets = perEx + (setRem > 0 ? 1 : 0)
-        if (setRem > 0) setRem--
+    // Small libraries: fill from any other unlocked muscle in this session.
+    for (const muscle of [...allMuscles, 'Forearms']) {
+      if (session.exercises.length >= 5) break
+      if (!slot.categories.includes(MUSCLE_CATEGORY[muscle])) continue
+      if (muscle === 'Front Delts' && hasPressing) continue
+      while (session.exercises.length < 5 && add(muscle)) { /* fill */ }
+    }
+
+    if (!deload) {
+      if (prefs.experience === 'advanced') {
+        session.exercises.slice(0, 2).forEach(e => { e.sets = 4 })
+      }
+      for (const e of session.exercises) {
+        if (e.primary_muscle && prefs.emphasis.includes(e.primary_muscle) && e.sets < 4) e.sets += 1
+      }
+    }
+  })
+
+  // Cap direct front delt work at 4 sets per week when pressing reaches 8 sets.
+  const isPress = (e: PlannedExercise) => isPressingExercise(e.exercise_name, e.primary_muscle, false)
+  const pressing = sessions.flatMap(s => s.exercises).filter(isPress).reduce((n, e) => n + e.sets, 0)
+  if (pressing >= 8) {
+    let remaining = 4
+    for (const s of sessions) {
+      s.exercises = s.exercises.filter(e => {
+        if (e.primary_muscle !== 'Front Delts') return true
+        if (remaining <= 0) return false
+        e.sets = Math.min(e.sets, remaining)
+        remaining -= e.sets
+        return true
       })
-
-      sessions[sIdx].exercises.push(...picks)
-      if (!sessions[sIdx].focus_muscles.includes(muscle)) sessions[sIdx].focus_muscles.push(muscle)
     }
   }
 
-  // Order exercises within each session: compounds/anchors first.
+  for (const s of sessions) {
+    const slot = schedule[s.day_index]
+    const used = new Set<string>()
+    for (const e of s.exercises) {
+      used.add(e.technique_id)
+      used.add('name:' + exerciseNameKey(e.exercise_name))
+    }
+    for (const muscle of [...allMuscles, 'Forearms']) {
+      if (s.exercises.length === 0 || s.exercises.length >= 5) break
+      if (!slot.categories.includes(MUSCLE_CATEGORY[muscle])) continue
+      if (muscle === 'Front Delts' && pressing >= 8) continue
+      while (s.exercises.length < 5) {
+        const picks = pickExercisesForMuscle(muscle, library, assessment, 1, used, weekUsed)
+        if (!picks.length) break
+        picks[0].sets = 2
+        s.exercises.push(picks[0])
+      }
+    }
+
+    let total = s.exercises.reduce((n, e) => n + e.sets, 0)
+    for (let i = s.exercises.length - 1; total > 24 && i >= 0; i--) {
+      while (total > 24 && s.exercises[i].sets > 2) { s.exercises[i].sets--; total-- }
+    }
+    let changed = true
+    while (total < 16 && changed) {
+      changed = false
+      for (const e of s.exercises) {
+        if (total >= 16) break
+        if (e.primary_muscle === 'Front Delts' && pressing >= 8) continue
+        if (e.sets < 4) { e.sets++; total++; changed = true }
+      }
+    }
+  }
+
+  // Only warn when the unlocked library truly has no exercise for a muscle.
+  // Exercises may repeat on different days, but never within the same session.
+  for (const muscle of allMuscles) {
+    if (!weeklyTarget[muscle]) continue
+    if (library.some(e => canonicalMuscle(e) === muscle)) continue
+    const labels = [...new Set(schedule
+      .filter(slot => slot.categories.includes(MUSCLE_CATEGORY[muscle]))
+      .map(slot => slot.label))]
+    notes.push('No unlocked ' + muscle + ' exercises available: skipped in ' + labels.join(', ') + '.')
+  }
+
+  const displayPriority = ['Quads', 'Chest', 'Back', 'Hamstrings', 'Glutes', 'Front Delts', 'Side Delts', 'Rear Delts', 'Triceps', 'Biceps', 'Traps', 'Calves', 'Abs', 'Forearms']
   for (const s of sessions) {
     s.exercises.sort((a, b) =>
-      musclePriority(a.primary_muscle ?? '') - musclePriority(b.primary_muscle ?? ''))
+      displayPriority.indexOf(a.primary_muscle ?? '') - displayPriority.indexOf(b.primary_muscle ?? ''))
+    s.focus_muscles = [...new Set(s.exercises.map(e => e.primary_muscle).filter(Boolean) as string[])]
   }
 
   // 4) Roll up planned weekly volume per muscle for the editor tally.

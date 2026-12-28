@@ -456,7 +456,7 @@ export function Assessment() {
             <CheckCircle2 size={32} className="text-miami" fill="currentColor" strokeWidth={0} />
           </div>
           <h2 className="font-display font-bold text-xl text-miami-text">Assessment complete!</h2>
-          <p className="text-sm text-miami-text/60">Computing your technique tiers...</p>
+          <p className="text-sm text-miami-text/60">Computing your exercise readiness...</p>
           <div className="w-6 h-6 border-[3px] border-miami/30 border-t-miami rounded-full animate-spin mx-auto" />
         </div>
       </div>

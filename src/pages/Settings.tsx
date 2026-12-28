@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { CANCELLATION_COPY } from '../lib/cancellation'
 import { BASE_ASSESSMENT_HREF } from '../lib/baseAssessment'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -626,12 +627,12 @@ function AthleteSettings() {
         {/* ── GYM CONNECTION ── */}
         <Section title="My Gym" icon={<School size={14} />}>
           <p className="text-xs text-charcoal-light -mt-2">
-            Enter your gym or academy name. This is independent of your coach.
+            Enter your gym name. This is independent of your coach.
           </p>
 
           <div>
             <label className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block mb-1">
-              Gym / Academy Name
+              Gym Name
             </label>
             <input
               type="text"
@@ -691,7 +692,7 @@ function AthleteSettings() {
           {pendingCoach && (
             <div className="space-y-3 bg-miami-light border border-miami/20 rounded-xl px-4 py-3">
               <p className="text-sm text-charcoal leading-snug">
-                Connecting to <span className="font-semibold">{pendingCoach.full_name ?? pendingCoach.email}</span> will allow them to view your full ROM data, technique readiness, and training history. Continue?
+                Connecting to <span className="font-semibold">{pendingCoach.full_name ?? pendingCoach.email}</span> will allow them to view your full ROM data, exercise readiness, and training history. Continue?
               </p>
               <div className="flex gap-2">
                 <button
@@ -767,12 +768,13 @@ function AthleteSettings() {
             <div className="flex items-center justify-between">
               <p className="text-sm text-charcoal-light">Plan</p>
               <span className="text-xs bg-miami-light text-miami font-semibold px-3 py-1 rounded-xl text-right capitalize">
-                {!profile?.subscription_tier || profile.subscription_tier === 'free' ? 'Free until March 1, 2027, our beta launch trial period. Then $60, billed annually starting March 1, 2027, until you cancel. Canceling ends your access right away.' : profile.subscription_tier}
+                {!profile?.subscription_tier || profile.subscription_tier === 'free' ? 'Free until March 1, 2027, our beta launch trial period. Then $60, billed annually starting March 1, 2027, until you cancel.' : profile.subscription_tier}
               </span>
             </div>
             {(profile?.sports_enabled ?? []).includes('bodybuilding') && (
-              <p className="text-xs text-charcoal-light">ROMRx +Bodybuilding add-on: $149/yr, renews yearly. Canceling Base also cancels it.</p>
+              <p className="text-xs text-charcoal-light">ROMRx +Bodybuilding is a separate product: $149/yr, renews yearly. Canceling Base also cancels it.</p>
             )}
+            <p className="text-xs text-charcoal-light">{CANCELLATION_COPY}</p>
 
             <div className="flex items-center justify-between">
               <p className="text-sm text-charcoal-light">Status</p>

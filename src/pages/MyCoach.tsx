@@ -141,7 +141,7 @@ function CoachConnectionSection({
   return (
     <SectionCard title="My Coach">
       <p className="text-sm text-charcoal-light mb-4">
-        Connect to your coach by email. They will be able to see your ROM data, assign drills, and track your training.
+        Connect to your coach by email. They will be able to see your ROM data, assign exercises, and track your training.
       </p>
 
       {/* Search form */}
@@ -244,7 +244,7 @@ function AssignmentsSection({ userId }: { userId: string }) {
         <EmptyState
           icon={CheckCircle2}
           title="No assignments yet"
-          description="Your coach has not assigned any drills yet. Check back after your next session."
+          description="Your coach has not assigned any exercises yet. Check back after your next session."
         />
       </SectionCard>
     )

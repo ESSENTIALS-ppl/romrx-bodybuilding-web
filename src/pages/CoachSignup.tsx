@@ -30,7 +30,7 @@ export function CoachSignup() {
     if (!COACH_CHECKOUT_OPEN) return
     setError('')
     if (!fullName.trim()) { setError('Full name is required.'); return }
-    if (!gym.trim()) { setError('Gym / Academy name is required.'); return }
+    if (!gym.trim()) { setError('Gym Name is required.'); return }
     if (password.length < 8) { setError('Password must be at least 8 characters.'); return }
     if (password !== confirm) { setError('Passwords do not match.'); return }
     if (!agreedToTerms)   { setError('You must agree to the Terms of Service to continue.'); return }
@@ -224,7 +224,7 @@ export function CoachSignup() {
               <a href="https://romrx.io/legal" target="_blank" rel="noopener noreferrer" className="text-teal underline font-medium">
                 ROMRx LLC Terms of Service, Privacy Policy &amp; Refund Policy
               </a>
-              , a company-wide agreement with ROMRx LLC (parent of ROMRxBodyBuilding, ROMRxBJJ, and other ROMRx products). Cancel anytime in Settings. Canceling ends your access right away and stops future charges. After a charge, all sales are final, except where the law requires a refund.
+              , a company-wide agreement with ROMRx LLC (parent of ROMRx +Bodybuilding, ROMRx +BJJ, and other ROMRx products). Cancel anytime in Settings. Canceling ends your access right away and stops future charges. After a charge, all sales are final, except where the law requires a refund.
             </span>
           </label>
 

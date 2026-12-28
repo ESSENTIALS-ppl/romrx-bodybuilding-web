@@ -4,7 +4,7 @@
 //   2) Unified color cutoffs: Ready (>=100%), Developing (90-99%), At Risk (<90%), floored not rounded.
 //   3) Null/unmeasured required joints are ignored cleanly (never scored 0% RED).
 //   4) Skip-all guard: 0 measurements NEVER scores 100, Steady, or Ready.
-//   5) getTopAsymmetries normalizes cm (ankle_df) vs degrees by % of Oct 21 Base target.
+//   5) getTopAsymmetries compares cm (ankle_df) and degrees by the actual percentage difference between sides.
 //   6) Hip flexion 120-deg target and Oct 21 Base targets match across FE and BE.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -104,10 +104,9 @@ ok('4. skip-all guard: 0 measurements NEVER scores 100, Steady, or Ready', () =>
   assert.equal(rd.isExerciseReady({}, empty), false);
 });
 
-ok('5. getTopAsymmetries normalizes cm (ankle_df) vs degrees by % of Oct 21 Base target', () => {
-  // Ankle gap: 3 cm on a 6.1 cm target = 49% gap.
-  // Shoulder flex gap: 8 deg on a 141 deg target = 6% gap.
-  // Normalized ranking must put Ankle Dorsiflexion (#1, 49%) ahead of Shoulder Flexion (#2, 6%).
+ok('5. getTopAsymmetries compares cm (ankle_df) and degrees by the actual difference between sides', () => {
+  // Ankle gap: 3 cm on 7 cm = 42.9%. Hip flex gap: 12 deg on 112 deg = 10.7%.
+  // Shoulder flex gap: 8 deg on 148 deg = 5.4%, below the flag threshold.
   const row = {
     assessed_at: '2026-11-05T12:00:00Z',
     ankle_df_l: 4.0, ankle_df_r: 7.0,
@@ -115,14 +114,13 @@ ok('5. getTopAsymmetries normalizes cm (ankle_df) vs degrees by % of Oct 21 Base
     hip_flex_l: 100, hip_flex_r: 112,
   };
   const top = rd.getTopAsymmetries(row, 3);
+  assert.equal(top.length, 2);
   assert.equal(top[0].key, 'ankle_df');
   assert.equal(top[0].unit, 'cm');
   assert.equal(top[0].gap, 3);
-  assert.equal(top[0].gapPct, 49);
+  assert.equal(top[0].gapPct, 42.9);
   assert.equal(top[1].key, 'hip_flex');
-  assert.equal(top[1].gapPct, 17);
-  assert.equal(top[2].key, 'shoulder_flex');
-  assert.equal(top[2].gapPct, 6);
+  assert.equal(top[1].gapPct, 10.7);
 });
 
 ok('6. Oct 21 Base targets and 70-deg SLR hip flexion scale align across readiness, hipFlex, and mobilityBands', () => {

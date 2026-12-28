@@ -164,7 +164,7 @@ export function Chat() {
       {isCoach && (
         <div className="flex items-center gap-2 bg-miami-light border border-miami/20 rounded-xl px-3 py-2 mb-2">
           <span className="text-xs font-medium text-miami flex-1">
-            Team mode - ROMBot has full access to all your athletes' ROM profiles and technique readiness
+            Team mode - ROMBot has full access to all your athletes' ROM profiles and exercise readiness
           </span>
         </div>
       )}
@@ -214,7 +214,7 @@ export function Chat() {
         <textarea
           value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
-          placeholder="Ask about your mobility, techniques, or protocol..."
+          placeholder="Ask about your exercises, volume, or mobility..."
           rows={1} className="flex-1 px-4 py-2.5 rounded-xl border border-miami-light bg-surface text-sm resize-none focus:outline-none focus:border-miami focus:bg-white transition-colors"
           style={{ minHeight: 44, maxHeight: 120 }}
         />

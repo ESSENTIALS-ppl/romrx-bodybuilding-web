@@ -64,30 +64,50 @@ function toFiniteNum(v: unknown): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+// Current knee-to-wall readings are in cm. Some stored readings are on the
+// older angle scale (for example 48 and 47); values above 30 are not plausible cm.
+export function ankleAsymmetryUnit(assessment: Record<string, unknown>, left: number, right: number): '°' | 'cm' {
+  const explicit = assessment.ankle_df_unit
+  if (explicit === 'cm') return 'cm'
+  if (explicit === '°' || explicit === 'deg' || explicit === 'degrees') return '°'
+  return Math.max(left, right) > 30 ? '°' : 'cm'
+}
+
+/** Difference between the two readings as a percentage of the larger reading. */
+export function asymmetryPercent(left: number, right: number): number {
+  const larger = Math.max(Math.abs(left), Math.abs(right))
+  if (larger === 0) return 0
+  return (Math.abs(left - right) / larger) * 100
+}
+
 /**
- * Top left/right asymmetries ranked by normalized % of Oct 21 Base target so
- * cm measurements (ankle_df) and degree measurements compare on one fair scale.
+ * Top left/right asymmetries. Only flag differences of at least 10% that also
+ * exceed normal measurement variation (5 degrees, or 2 cm for ankle distance).
  */
 export function getTopAsymmetries(assessment: object | null | undefined, max = 3): AsymmetryFlag[] {
   if (!assessment) return []
   const rec = scoredView(assessment) as Record<string, unknown>
   const flags: AsymmetryFlag[] = []
   for (const j of PRS_BILATERAL) {
-    const l = toFiniteNum(rec[j.l])
-    const r = toFiniteNum(rec[j.r])
-    if (l == null || r == null) continue
-    const rawGap = Math.abs(l - r)
-    if (rawGap <= 0) continue
-    const gap = Math.round(rawGap * 10) / 10
-    const gapPct = j.target > 0 ? Math.round((rawGap / j.target) * 100) : 0
+    const l0 = toFiniteNum(rec[j.l])
+    const r0 = toFiniteNum(rec[j.r])
+    if (l0 == null || r0 == null) continue
+    const l = Math.round(l0 * 10) / 10
+    const r = Math.round(r0 * 10) / 10
+    const gap = Math.round(Math.abs(l - r) * 10) / 10
+    if (gap <= 0) continue
+    const unit = j.key === 'ankle_df' ? ankleAsymmetryUnit(rec, l, r) : j.unit
+    const pct = asymmetryPercent(l, r)
+    const minGap = unit === 'cm' ? 2 : 5
+    if (gap < minGap || pct < 10) continue
     flags.push({
       key: j.key,
       joint: ASYMMETRY_JOINT_LABELS[j.key] ?? j.key,
       gap,
-      gapPct,
-      unit: j.unit,
-      left: Math.round(l * 10) / 10,
-      right: Math.round(r * 10) / 10,
+      gapPct: Math.round(pct * 10) / 10,
+      unit,
+      left: l,
+      right: r,
     })
   }
   return flags

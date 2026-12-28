@@ -1,3 +1,4 @@
+import { CANCELLATION_COPY } from '../lib/cancellation'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -292,7 +293,7 @@ export function CoachSettings() {
           </button>
         </div>
         <p className="text-[11px] text-charcoal-light">
-          Billing is managed securely through Stripe. Cancellation takes effect at the end of your current period.
+          Billing is managed securely through Stripe. {CANCELLATION_COPY}
         </p>
       </Section>
 

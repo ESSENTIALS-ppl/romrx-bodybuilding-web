@@ -21,7 +21,7 @@ export function MySchool() {
               School features are coming soon
             </h2>
             <p className="text-sm text-charcoal-light leading-relaxed">
-              Connect to your gym, see your team's training data, access class schedules,
+              Connect to your gym, see your team's training data, access training schedules,
               and stay in sync with your school's program. Check back soon.
             </p>
           </div>

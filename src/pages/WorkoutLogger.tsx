@@ -1,4 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useAuth } from '../hooks/useAuth'
+import { cleanTemplateText } from '../lib/templateDisplay'
+import { workoutSetSync } from '../lib/workoutSetSync'
+import { newLocalId, type QueuedSet } from '../lib/offlineSetQueue'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { localShortDate } from '../lib/dates'
@@ -31,6 +35,8 @@ interface LoggedSet {
   set_type: SetType
   is_warmup: boolean
   saved: boolean
+  pending?: boolean
+  queueId?: string
   pr?: boolean
   e1rm?: number | null
 }
@@ -116,13 +122,21 @@ function RestTimer({ seconds, onDone }: { seconds: number; onDone: () => void })
 export function WorkoutLogger() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const { user } = useAuth()
+  const userId = user?.id
+  const scope = params.get('w') || 'manual'
 
   const [loading, setLoading] = useState(true)
   // F-04: the old default 'manual-<ts>' is not a uuid, so every log_set failed with 22P02. A real
   // workouts row is created lazily on the first save (see ensureWorkout) when no ?w= id was passed.
-  const [workoutId, setWorkoutId] = useState<string | null>(params.get('w'))
+  const workoutIdRef = useRef<string | null>(params.get('w'))
+  const createWorkoutRef = useRef<boolean>(!params.get('w'))
+  const savingRef = useRef(false)
+  const restoredRef = useRef<string | null>(null)
+  const [pendingCount, setPendingCount] = useState(0)
+  const [syncMessage, setSyncMessage] = useState('')
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [workoutName] = useState<string>(params.get('name') || `Workout ${localShortDate()}`)
+  const [workoutName] = useState<string>(cleanTemplateText(params.get('name')) || `Workout ${localShortDate()}`)
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [blocks, setBlocks] = useState<ExerciseBlock[]>([])
   const [showExercisePicker, setShowExercisePicker] = useState(false)
@@ -153,7 +167,15 @@ export function WorkoutLogger() {
           .limit(1),
       ])
       if (!alive) return
-      setExercises((techs ?? []) as Exercise[])
+      if (techs) {
+        setExercises(techs as Exercise[])
+        try { localStorage.setItem('romrx.bb.workoutExercises.v1', JSON.stringify(techs)) } catch { /* cache is optional */ }
+      } else {
+        try {
+          const cached = localStorage.getItem('romrx.bb.workoutExercises.v1')
+          if (cached) setExercises(JSON.parse(cached) as Exercise[])
+        } catch { /* cache is optional */ }
+      }
       setMeso((mesoRows?.[0] as { name: string; current_week: number; weeks: number }) ?? null)
       setLoading(false)
     })()
@@ -173,10 +195,16 @@ export function WorkoutLogger() {
 
   const addExercise = async (ex: Exercise) => {
     // Load last 5 sessions for this exercise
-    const { data: history } = await supabase.rpc('get_exercise_history', {
-      p_exercise_name: ex.name,
-      p_limit: 30,
-    })
+    let history: unknown = null
+    if (navigator.onLine !== false) {
+      try {
+        const response = await supabase.rpc('get_exercise_history', {
+          p_exercise_name: ex.name,
+          p_limit: 30,
+        })
+        history = response.data
+      } catch { /* history is optional when offline */ }
+    }
     setBlocks(b => [
       ...b,
       {
@@ -229,67 +257,149 @@ export function WorkoutLogger() {
     })
   }
 
-  // Create (once) the real workouts row that sets hang off. RLS allows the owner to insert non-template rows.
-  const ensureWorkout = async (): Promise<string | null> => {
-    if (workoutId) return workoutId
-    const { data: auth } = await supabase.auth.getUser()
-    const uid = auth.user?.id
-    if (!uid) return null
-    const { data, error } = await supabase
-      .from('workouts')
-      .insert({ user_id: uid, sport: 'bodybuilding', name: workoutName, is_template: false, source_program: 'manual' })
-      .select('id')
-      .single()
-    if (error || !data) {
-      console.error('create workout error', error)
-      return null
+  useEffect(() => {
+    if (!userId) return
+    const refresh = (confirmed: Record<string, { set_id: string; pr?: boolean; estimated_1rm_kg?: number | null }> = {}) => {
+      let pending: QueuedSet[] = []
+      try { pending = workoutSetSync.list(userId) } catch { return }
+      setPendingCount(pending.length)
+      setBlocks(prev => prev.map(b => ({
+        ...b,
+        sets: b.sets.map(st => {
+          if (!st.queueId) return st
+          const done = confirmed[st.queueId]
+          if (done) return { ...st, pending: false, id: done.set_id, pr: done.pr, e1rm: done.estimated_1rm_kg }
+          if (st.pending && !pending.some(q => q.id === st.queueId) && !savingRef.current) {
+            return { ...st, pending: false }
+          }
+          return st
+        }),
+      })))
+      if (pending.length > 0) {
+        if (!savingRef.current) setSyncMessage('Saved offline - will sync when back online')
+      } else {
+        setSyncMessage(prev => prev.startsWith('Saved offline') || prev.startsWith('Some sets') ? 'All sets synced.' : prev)
+      }
     }
-    setWorkoutId(data.id as string)
-    return data.id as string
-  }
+
+    if (restoredRef.current !== userId) {
+      restoredRef.current = userId
+      try {
+        const pending = workoutSetSync.list(userId).filter(q =>
+          scope === 'manual' ? q.scope === 'manual' : q.workoutId === scope)
+        if (pending.length > 0) {
+          const wid = pending[0].workoutId
+          const restored = pending.filter(q => q.workoutId === wid)
+          workoutIdRef.current = wid
+          createWorkoutRef.current = restored[0].createWorkout
+          const groups: ExerciseBlock[] = []
+          for (const q of restored) {
+            let group = groups.find(g => g.exercise.id === q.exercise.id)
+            if (!group) {
+              group = { exercise: q.exercise, sets: [] }
+              groups.push(group)
+            }
+            group.sets.push({
+              set_index: q.payload.p_set_index,
+              weight_kg: q.payload.p_weight_kg / 0.453592,
+              reps: q.payload.p_reps,
+              rpe: q.payload.p_rpe,
+              rir: q.payload.p_rir,
+              set_type: q.payload.p_set_type,
+              is_warmup: q.payload.p_is_warmup,
+              saved: true,
+              pending: true,
+              queueId: q.id,
+            })
+          }
+          setBlocks(prev => prev.length === 0 ? groups : prev)
+        }
+      } catch {
+        setSaveError('Could not read sets saved on this device.')
+      }
+    }
+
+    refresh()
+    const unsubscribe = workoutSetSync.subscribe((uid, result) => {
+      if (uid !== userId) return
+      refresh(result?.confirmed)
+      if (result?.error && !result.networkError) {
+        setSyncMessage('Some sets are saved on this device but could not sync yet. We will try again.')
+      }
+    })
+    const stop = workoutSetSync.startAutoSync(userId)
+    return () => { unsubscribe(); stop() }
+  }, [userId, scope])
 
   const saveSet = async (bi: number, si: number) => {
     const block = blocks[bi]
     const set = block.sets[si]
+    if (set.saved || savingRef.current) return
     if (set.weight_kg == null || set.reps == null) {
       setSaveError('Enter weight and reps before saving this set.')
       return
     }
+    if (!userId) {
+      setSaveError('Please sign in again before saving this set.')
+      return
+    }
     setSaveError(null)
+    savingRef.current = true
+    try {
+      if (!workoutIdRef.current) {
+        workoutIdRef.current = newLocalId()
+        createWorkoutRef.current = true
+      }
+      const wid = workoutIdRef.current
+      const weightKg = unit === 'lb' ? set.weight_kg * 0.453592 : set.weight_kg
+      const item: QueuedSet = {
+        id: newLocalId(),
+        userId,
+        workoutId: wid,
+        createWorkout: createWorkoutRef.current,
+        workoutName,
+        scope,
+        exercise: block.exercise,
+        payload: {
+          // exercise_id references workout_exercises (a template row), not techniques; the lift is identified by technique + name.
+          p_exercise_id: null,
+          p_exercise_name: block.exercise.name,
+          p_set_index: set.set_index,
+          p_weight_kg: weightKg,
+          p_reps: set.reps,
+          p_rpe: set.rpe,
+          p_rir: set.rir,
+          p_is_warmup: set.is_warmup,
+          p_notes: null,
+          p_technique_id: block.exercise.id,
+          p_set_type: set.set_type,
+        },
+        queuedAt: new Date().toISOString(),
+        attempted: false,
+      }
 
-    const wid = await ensureWorkout()
-    if (!wid) {
-      setSaveError('Could not start this workout, so the set was not saved. Check your connection and try again.')
-      return
-    }
-
-    const weightKg = unit === 'lb' ? set.weight_kg * 0.453592 : set.weight_kg
-
-    const { data, error } = await supabase.rpc('log_set', {
-      p_workout_id: wid,
-      // exercise_id references workout_exercises (a template row), not techniques; the lift is identified by technique + name.
-      p_exercise_id: null,
-      p_exercise_name: block.exercise.name,
-      p_set_index: set.set_index,
-      p_weight_kg: weightKg,
-      p_reps: set.reps,
-      p_rpe: set.rpe,
-      p_rir: set.rir,
-      p_is_warmup: set.is_warmup,
-      p_notes: null,
-      p_technique_id: block.exercise.id,
-      p_set_type: set.set_type,
-    })
-    if (error || !data) {
-      console.error('log_set error', error)
-      setSaveError('Your set was not saved. Please try again. If it keeps happening, email hello@romrx.io.')
-      return
-    }
-    const result = data as { set_id: string; pr: boolean; estimated_1rm_kg: number }
-    updateSet(bi, si, { saved: true, id: result.set_id, pr: result.pr, e1rm: result.estimated_1rm_kg })
-    // Start rest timer if not warmup
-    if (!set.is_warmup) {
-      setRestRunning(true)
+      const result = await workoutSetSync.save(item)
+      if (result.status === 'failed') {
+        setSaveError('Your set was not saved. Please try again. If it keeps happening, email hello@romrx.io.')
+        return
+      }
+      if (result.status === 'saved' && result.confirmation) {
+        updateSet(bi, si, {
+          saved: true, pending: false, queueId: item.id,
+          id: result.confirmation.set_id, pr: result.confirmation.pr,
+          e1rm: result.confirmation.estimated_1rm_kg,
+        })
+      } else {
+        updateSet(bi, si, { saved: true, pending: true, queueId: item.id })
+        setPendingCount(workoutSetSync.list(userId).length)
+        setSyncMessage('Saved offline - will sync when back online')
+      }
+      // Start rest timer if not warmup
+      if (!set.is_warmup) setRestRunning(true)
+    } catch {
+      setSaveError('Could not save this set on this device. Please try again.')
+    } finally {
+      savingRef.current = false
     }
   }
 
@@ -341,6 +451,18 @@ export function WorkoutLogger() {
         <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-red-tier/40 bg-red-tier-bg px-3 py-2 text-sm text-red-tier">
           <span>{saveError}</span>
           <button onClick={() => setSaveError(null)} className="text-xs font-bold uppercase tracking-wide" aria-label="Dismiss">Dismiss</button>
+        </div>
+      )}
+
+      {syncMessage && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-miami-violet/30 bg-miami-ink px-3 py-3 text-sm text-miami-text">
+          <span>{syncMessage}{pendingCount > 0 ? ' (' + pendingCount + ' pending)' : ''}</span>
+          {pendingCount > 0 && userId && (
+            <button type="button" className="min-h-[44px] px-2 text-xs font-bold underline"
+              onClick={() => { void workoutSetSync.flush(userId).catch(() => undefined) }}>
+              Sync now
+            </button>
+          )}
         </div>
       )}
 
@@ -403,7 +525,7 @@ export function WorkoutLogger() {
               )}
             </div>
 
-            <table className="w-full text-sm">
+            <table className="workout-sets w-full text-sm">
               <thead>
                 <tr className="text-[10px] uppercase tracking-wide text-miami-text/50">
                   <th className="text-left pb-2 w-8">#</th>
@@ -419,7 +541,7 @@ export function WorkoutLogger() {
               <tbody>
                 {block.sets.map((s, si) => (
                   <tr key={si} className={cn('border-t border-miami-violet/10', s.saved && 'bg-green-tier-bg/30')}>
-                    <td className="py-2">
+                    <td className="py-2" data-label="Set">
                       <button
                         onClick={() => updateSet(bi, si, { is_warmup: !s.is_warmup })}
                         className={cn(
@@ -431,7 +553,7 @@ export function WorkoutLogger() {
                         {s.is_warmup ? 'W' : s.set_index}
                       </button>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2" data-label="Type">
                       <button
                         onClick={() => {
                           const idx = SET_TYPE_ORDER.indexOf(s.set_type)
@@ -449,7 +571,7 @@ export function WorkoutLogger() {
                         {SET_TYPE_META[s.set_type].short}
                       </button>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2" data-label="Weight">
                       <input
                         type="number"
                         inputMode="decimal"
@@ -460,7 +582,7 @@ export function WorkoutLogger() {
                         className="w-20 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
                       />
                     </td>
-                    <td className="py-2">
+                    <td className="py-2" data-label="Reps">
                       <input
                         type="number"
                         inputMode="numeric"
@@ -470,7 +592,7 @@ export function WorkoutLogger() {
                         className="w-16 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
                       />
                     </td>
-                    <td className="py-2">
+                    <td className="py-2" data-label="RIR">
                       <input
                         type="number"
                         inputMode="numeric"
@@ -484,7 +606,7 @@ export function WorkoutLogger() {
                         className="w-14 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
                       />
                     </td>
-                    <td className="py-2">
+                    <td className="py-2" data-label="RPE">
                       <input
                         type="number"
                         inputMode="decimal"
@@ -500,7 +622,9 @@ export function WorkoutLogger() {
                     <td className="py-2">
                       {s.saved ? (
                         <div className="flex items-center gap-1">
-                          <Check size={14} className="text-green-tier" />
+                          {s.pending
+                            ? <span className="text-xs font-bold text-miami-text" title="Saved offline - will sync when back online">Offline</span>
+                            : <Check size={14} className="text-green-tier" />}
                           {s.pr && (
                             <span className="text-[10px] font-bold text-miami-gold uppercase tracking-wide">PR</span>
                           )}

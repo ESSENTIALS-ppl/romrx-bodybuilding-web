@@ -16,6 +16,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import type { Assessment } from '../hooks/useProfile'
 import { SectionCard } from './SectionCard'
+import { VolumeLegend } from './VolumeLegend'
+import { classifyVolume } from '../lib/volume'
 import { Spinner } from './Spinner'
 import { cn } from '../lib/utils'
 import {
@@ -42,14 +44,6 @@ const SPLIT_OPTIONS: Array<{ key: SplitType; label: string; blurb: string }> = [
 ]
 
 const EMPHASIS_MUSCLES = ['Chest', 'Back', 'Side Delts', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Abs']
-
-function classifyPlanned(sets: number, lm: VolumeLandmark): { label: string; cls: string; bar: string } {
-  if (sets < lm.mev) return { label: 'Below growth', cls: 'text-miami-text/50', bar: 'bg-miami-text/30' }
-  if (sets < lm.mav_low) return { label: 'Maintenance', cls: 'text-yellow-tier', bar: 'bg-yellow-tier' }
-  if (sets <= lm.mav_high) return { label: 'Productive', cls: 'text-green-tier', bar: 'bg-green-tier' }
-  if (sets <= lm.mrv) return { label: 'High', cls: 'text-miami', bar: 'bg-miami' }
-  return { label: 'Over MRV', cls: 'text-red-tier', bar: 'bg-red-tier' }
-}
 
 export function ProgramGenerator({
   assessment, onSaved,
@@ -269,7 +263,7 @@ export function ProgramGenerator({
           </div>
 
           {/* Days */}
-          <p className="text-[11px] font-bold uppercase tracking-wide text-miami-text/50 mb-1.5">Days per week</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-miami-text/50 mb-1.5">Training days per week</p>
           <div className="flex items-center gap-1.5 mb-4">
             {[2, 3, 4, 5, 6].map(d => (
               <button
@@ -376,8 +370,33 @@ export function ProgramGenerator({
         </div>
       )}
 
-      {/* Live weekly volume tally */}
-      <WeeklyVolumeTally program={program} />
+      {/* Training days control */}
+      <SectionCard title="Training days">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Training days per week">
+          {[2, 3, 4, 5, 6].map(d => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={program.days === d}
+              disabled={saving}
+              onClick={() => {
+                if (program.days === d || !assessment) return
+                setDays(d)
+                setProgram(generateProgram({ split, days: d, emphasis, mesoWeek, mesoWeeks, experience: tier }, library, landmarks, assessment))
+                setSaved(false)
+                setError(null)
+              }}
+              className={cn(
+                'min-w-[44px] min-h-[44px] rounded-lg text-sm font-bold transition-colors disabled:opacity-50',
+                program.days === d ? 'bg-[#C81255] text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+              )}
+            >
+              {d}
+            </button>
+          ))}
+          <span className="text-xs text-miami-text/60">Changing days rebuilds this draft.</span>
+        </div>
+      </SectionCard>
 
       {/* Sessions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -390,6 +409,9 @@ export function ProgramGenerator({
           />
         ))}
       </div>
+      {/* Live weekly volume tally */}
+      <WeeklyVolumeTally program={program} />
+
     </div>
   )
 }
@@ -402,15 +424,10 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
     <SectionCard
       title={<span className="flex items-center gap-2 text-sm"><Activity size={14} className="text-miami" /> Planned weekly volume</span>}
     >
-      <div className="flex flex-wrap items-center gap-3 text-[10px] text-miami-text/70 mb-3">
-        <span className="flex items-center gap-1"><span className="inline-block w-2 h-2.5 rounded-sm bg-yellow-tier" /> Maintenance</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2 h-2.5 rounded-sm bg-green-tier" /> Productive (MAV)</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2 h-2.5 rounded-sm bg-miami" /> High (→MRV)</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2 h-2.5 rounded-sm bg-red-tier" /> Over MRV</span>
-      </div>
+      <VolumeLegend />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
         {rows.map(({ muscle, planned, lm }) => {
-          const c = classifyPlanned(planned, lm)
+          const c = classifyVolume(planned, lm)
           const scaleMax = Math.max(lm.mrv * 1.1, planned)
           const pct = scaleMax > 0 ? Math.min(100, (planned / scaleMax) * 100) : 0
           const mavLowPct = scaleMax > 0 ? (lm.mav_low / scaleMax) * 100 : 0

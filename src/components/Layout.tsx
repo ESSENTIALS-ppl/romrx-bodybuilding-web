@@ -5,6 +5,7 @@ import { useProfile } from '../hooks/useProfile'
 import { useSport } from '../sports/SportProvider'
 import { cn } from '../lib/utils'
 import { FeedbackButton } from './FeedbackButton'
+import { workoutSetSync } from '../lib/workoutSetSync'
 import {
   Layers,
   MessageSquare,
@@ -152,6 +153,12 @@ export function Layout() {
     }
   }, [isCoach, location.pathname, navigate])
 
+  // Sync sets saved offline from any signed-in screen.
+  useEffect(() => {
+    if (!user?.id) return
+    return workoutSetSync.startAutoSync(user.id)
+  }, [user?.id])
+
   const [menuLocation, setMenuLocation] = useState<string | null>(null)
   const menuOpen = menuLocation === location.key
   const setMenuOpen = (open: boolean) => setMenuLocation(open ? location.key : null)
@@ -261,8 +268,12 @@ export function Layout() {
         <Outlet />
       </main>
 
-      {/* App-wide floating feedback launcher (authenticated screens only) */}
-      <FeedbackButton />
+      {/* In-flow footer keeps Feedback clear of page content and ROMBot controls. */}
+      <footer className="border-t border-miami-violet/20 bg-miami-bg pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex justify-end">
+          <FeedbackButton />
+        </div>
+      </footer>
     </div>
   )
 }

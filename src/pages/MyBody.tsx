@@ -91,7 +91,7 @@ export function MyBody() {
     <EmptyState
       icon={Activity}
       title="No assessment on file"
-      description="Complete your ROM self-assessment to see your body map, joint breakdown, and technique readiness."
+      description="Complete your ROM self-assessment to see your body map, joint breakdown, and exercise readiness."
       action={<a href="/dashboard/settings" className="btn-primary text-sm">Get started</a>}
     />
   )

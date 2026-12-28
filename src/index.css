@@ -303,3 +303,65 @@
 .training-tabs::-webkit-scrollbar-track {
   background: rgba(180, 79, 232, 0.15);
 }
+
+/* Keep every set control reachable on narrow phones. */
+@media (max-width: 639px) {
+  .workout-sets,
+  .workout-sets tbody {
+    display: block;
+    width: 100%;
+  }
+  .workout-sets thead {
+    display: none;
+  }
+  .workout-sets tbody tr {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    align-items: center;
+    padding: 12px 0;
+  }
+  .workout-sets td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .workout-sets td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .workout-sets td:nth-child(1) { grid-row: 1; grid-column: 1; }
+  .workout-sets td:nth-child(2) { grid-row: 1; grid-column: 2; }
+  .workout-sets td:nth-child(3) { grid-row: 2; grid-column: 1; }
+  .workout-sets td:nth-child(4) { grid-row: 2; grid-column: 2; }
+  .workout-sets td:nth-child(5) { grid-row: 2; grid-column: 3; }
+  .workout-sets td:nth-child(6) { grid-row: 2; grid-column: 4; }
+  .workout-sets td:nth-child(1)::before,
+  .workout-sets td:nth-child(2)::before {
+    display: inline;
+    margin-right: 4px;
+  }
+  .workout-sets td:nth-child(1) > button,
+  .workout-sets td:nth-child(2) > button {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  .workout-sets td:nth-child(7) { grid-row: 1; grid-column: 3; }
+  .workout-sets td:nth-child(8) { grid-row: 1; grid-column: 4; text-align: right; }
+  .workout-sets td input {
+    width: 100%;
+    min-height: 40px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .workout-sets td:nth-child(7) > button {
+    width: 100%;
+    min-height: 36px;
+  }
+}

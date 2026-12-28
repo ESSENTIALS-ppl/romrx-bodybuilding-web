@@ -11,6 +11,9 @@ import { useProfile, type Assessment } from '../hooks/useProfile'
 import { PageHeader } from '../components/PageHeader'
 import { ColorMovement } from '../components/ColorMovement'
 import { SectionCard } from '../components/SectionCard'
+import { VolumeLegend } from '../components/VolumeLegend'
+import { classifyVolume } from '../lib/volume'
+import { cleanTemplateText } from '../lib/templateDisplay'
 import { EmptyState } from '../components/EmptyState'
 import { Spinner } from '../components/Spinner'
 import { cn, bbTierLabel, bbTierColor } from '../lib/utils'
@@ -37,10 +40,8 @@ import {
 //  Types
 // ────────────────────────────────────────────────────────────────────────────
 
-// Seed rows carry an import note like "Template workout from Beginner_Hypertrophy.md". Not user copy: hide it.
 function cleanDescription(d: string | null): string | null {
-  if (!d) return null
-  return /^Template workout from .+\.md$/i.test(d.trim()) ? null : d
+  return cleanTemplateText(d)
 }
 
 interface WorkoutTemplate {
@@ -412,7 +413,7 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                       )}
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-miami-text truncate">{t.day_label}</p>
+                        <p className="text-sm font-semibold text-miami-text truncate">{cleanTemplateText(t.day_label)}</p>
                         {cleanDescription(t.description) && (
                           <p className="text-xs text-miami-text/60 mt-0.5 truncate">{cleanDescription(t.description)}</p>
                         )}
@@ -441,7 +442,7 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                                     {e.rest_seconds_min && e.rest_seconds_max
                                       ? ` · ${e.rest_seconds_min}–${e.rest_seconds_max}s rest`
                                       : ''}
-                                    {e.target_notes ? ` · ${e.target_notes}` : ''}
+                                    {e.target_notes ? ` · ${cleanTemplateText(e.target_notes)}` : ''}
                                   </p>
                                 </div>
                               </li>
@@ -591,7 +592,7 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
           className="w-full text-left p-4 flex items-start justify-between gap-2 hover:bg-miami-violet/10 transition-colors"
         >
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-miami-text text-sm">{w.name}</p>
+            <p className="font-semibold text-miami-text text-sm">{cleanTemplateText(w.name)}</p>
             {cleanDescription(w.description) && <p className="text-xs text-miami-text/60 mt-1 line-clamp-2">{cleanDescription(w.description)}</p>}
             {logged[w.id] && (
               <p className="text-xs text-miami-text/60 mt-1 tabular-nums">
@@ -619,7 +620,7 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
                       <p className="text-xs text-miami-text/60">
                         {e.sets ?? '?'} × {e.reps_min ?? '?'}–{e.reps_max ?? '?'}
                         {e.rest_seconds_min && e.rest_seconds_max ? ` · ${e.rest_seconds_min}–${e.rest_seconds_max}s rest` : ''}
-                        {e.target_notes ? ` · ${e.target_notes}` : ''}
+                        {e.target_notes ? ` · ${cleanTemplateText(e.target_notes)}` : ''}
                       </p>
                     </div>
                   </li>
@@ -628,7 +629,7 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
             )}
             <div className="pt-2 flex justify-end">
               <a
-                href={`/dashboard/workout?w=${w.id}&name=${encodeURIComponent(w.name)}`}
+                href={`/dashboard/workout?w=${w.id}&name=${encodeURIComponent(cleanTemplateText(w.name) ?? w.name)}`}
                 className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-miami text-white hover:bg-miami-dark transition-colors"
               >
                 <Dumbbell size={12} /> Log this workout
@@ -965,26 +966,6 @@ interface VolumeLandmark {
   mav_low: number
   mav_high: number
   mrv: number
-}
-
-type VolumeZone = 'under' | 'maintenance' | 'productive' | 'high' | 'overreaching'
-
-function classifyVolume(sets: number, lm: VolumeLandmark): { zone: VolumeZone; label: string; cls: string } {
-  if (sets < lm.mev)        return { zone: 'under',        label: 'Below growth',  cls: 'text-miami-text/50' }
-  if (sets < lm.mav_low)    return { zone: 'maintenance',  label: 'Maintenance',   cls: 'text-yellow-tier' }
-  if (sets <= lm.mav_high)  return { zone: 'productive',   label: 'Productive',    cls: 'text-green-tier' }
-  if (sets <= lm.mrv)       return { zone: 'high',         label: 'High',          cls: 'text-miami' }
-  return { zone: 'overreaching', label: 'Over MRV', cls: 'text-red-tier' }
-}
-
-function zoneBarColor(zone: VolumeZone): string {
-  switch (zone) {
-    case 'under':        return 'bg-miami-text/30'
-    case 'maintenance':  return 'bg-yellow-tier'
-    case 'productive':   return 'bg-green-tier'
-    case 'high':         return 'bg-miami'
-    case 'overreaching': return 'bg-red-tier'
-  }
 }
 
 type VolumeMode = 'logged' | 'planned'
@@ -1328,12 +1309,7 @@ function VolumeBoard({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] text-miami-text/70">
-        <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-3 rounded-sm bg-yellow-tier" /> Maintenance (MEV→MAV)</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-3 rounded-sm bg-green-tier" /> Productive (MAV)</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-3 rounded-sm bg-miami" /> High (→MRV)</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> Over MRV</span>
-      </div>
+      <VolumeLegend />
 
       {totalSets === 0 && mode === 'logged' && (
         <div className="rounded-lg bg-miami-violet/10 border border-miami-violet/20 px-3 py-2 text-xs text-miami-text/70">
@@ -1374,13 +1350,14 @@ function VolumeBoard({
                     style={{ left: `${mavLowPct}%`, width: `${Math.max(0, mavHighPct - mavLowPct)}%` }}
                   />
                   {/* Actual volume fill */}
-                  <div className={cn('absolute inset-y-0 left-0 rounded-full', zoneBarColor(c.zone))} style={{ width: `${pct}%` }} />
+                  <div className={cn('absolute inset-y-0 left-0 rounded-full', c.bar)} style={{ width: `${pct}%` }} />
                   {/* Landmark tick marks */}
                   {[mevPct, mavLowPct, mavHighPct, mrvPct].map((p, i) => (
                     <div key={i} className="absolute inset-y-0 w-px bg-miami-text/30" style={{ left: `${p}%` }} />
                   ))}
                 </div>
                 <div className="flex justify-between text-[9px] text-miami-text/40 mt-0.5 tabular-nums">
+                  <span>MV {lm.mv}</span>
                   <span>MEV {lm.mev}</span>
                   <span>MAV {lm.mav_low}–{lm.mav_high}</span>
                   <span>MRV {lm.mrv}</span>

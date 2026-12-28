@@ -24,21 +24,21 @@ const COACH_ROSTER_URL  = `${SUPABASE_URL}/functions/v1/get-coach-roster`
 const COACH_ACTIONS_URL = `${SUPABASE_URL}/functions/v1/coach-actions`
 
 const TYPE_LABEL: Record<string, string> = {
-  T: 'Takedowns', P: 'Passes', G: 'Guards', S: 'Sweeps', C: 'Controls', X: 'Submissions',
+  T: 'Push', P: 'Pull', G: 'Lower Body', S: 'Core', C: 'Mobility', X: 'Other',
 }
 
 const RAMP_STEPS = [
-  { key: 'raise',      label: 'R — Raise',      minutes: '3 min', field: 'raise_drills',      bg: 'bg-miami',      text: 'text-white' },
-  { key: 'activate',   label: 'A — Activate',   minutes: '5 min', field: 'activate_drills',   bg: 'bg-gold',      text: 'text-charcoal' },
-  { key: 'mobilize',   label: 'M — Mobilize',   minutes: '5 min', field: 'mobilize_drills',   bg: 'bg-charcoal',  text: 'text-white' },
-  { key: 'potentiate', label: 'P — Potentiate', minutes: '7 min', field: 'potentiate_drills', bg: 'bg-teal-dark', text: 'text-white' },
+  { key: 'raise',      label: 'R - Raise',      minutes: '3 min', field: 'raise_drills',      bg: 'bg-miami',      text: 'text-white' },
+  { key: 'activate',   label: 'A - Activate',   minutes: '5 min', field: 'activate_drills',   bg: 'bg-gold',      text: 'text-charcoal' },
+  { key: 'mobilize',   label: 'M - Mobilize',   minutes: '5 min', field: 'mobilize_drills',   bg: 'bg-charcoal',  text: 'text-white' },
+  { key: 'potentiate', label: 'P - Potentiate', minutes: '7 min', field: 'potentiate_drills', bg: 'bg-teal-dark', text: 'text-white' },
 ] as const
 
 const BELT_ORDER = ['white', 'blue', 'purple', 'brown', 'black']
-const CATEGORIES = ['Takedowns', 'Guards', 'Passes', 'Sweeps', 'Controls', 'Submissions']
+const CATEGORIES = ['Push', 'Pull', 'Lower Body', 'Core', 'Mobility', 'Other']
 
 const BODY_PARTS = ['Shoulder', 'Knee', 'Ankle', 'Wrist', 'Neck', 'Hip', 'Elbow', 'Finger/Hand', 'Rib', 'Back', 'Other']
-const MECHANISMS = ['Tap late', 'Hard landing', 'Drilling', 'Overuse', 'Unknown']
+const MECHANISMS = ['Lifting', 'Hard landing', 'Training session', 'Overuse', 'Unknown']
 const SIDES = ['Left', 'Right', 'Both', 'N/A']
 
 const CUE_SECTION_META = [
@@ -106,7 +106,7 @@ function groupTechniques(techniques: TechniqueItem[]): Record<string, Record<str
   for (const t of techniques) {
     const belt = t.belt ? (t.belt.charAt(0).toUpperCase() + t.belt.slice(1)) : 'White'
     const typeFull = t.technique_type === 'X' && t.submission_type
-      ? `Submissions - ${t.submission_type}`
+      ? `Other - ${t.submission_type}`
       : (TYPE_LABEL[t.technique_type] ?? t.technique_type)
     if (!result[belt]) result[belt] = {}
     if (!result[belt][typeFull]) result[belt][typeFull] = []
@@ -160,10 +160,19 @@ function ReadinessPill({ t }: { t: { green: number; yellow: number; red: number;
     </span>
   )
 }
+function trainingLevelLabel(belt: string | null | undefined): string {
+  const key = (belt ?? '').toLowerCase()
+  const labels: Record<string, string> = {
+    white: 'Level 1', blue: 'Level 2', purple: 'Level 3', brown: 'Level 4', black: 'Level 5',
+    beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced',
+  }
+  return labels[key] ?? 'Training level'
+}
+
 function BeltBadge({ belt }: { belt: string }) {
   return (
     <span className={cn('text-[11px] px-2 py-0.5 rounded-full font-semibold capitalize', beltColor(belt.toLowerCase()))}>
-      {belt}
+      {trainingLevelLabel(belt)}
     </span>
   )
 }
@@ -258,7 +267,7 @@ function PromoteDialog({ athlete, onPromote, onClose }: {
     setSaving(true)
     try {
       await onPromote(selected)
-      setMsg({ type: 'ok', text: `Promoted to ${selected}!` })
+      setMsg({ type: 'ok', text: `Promoted to ${trainingLevelLabel(selected)}!` })
       setTimeout(onClose, 1500)
     } catch (e) {
       setMsg({ type: 'err', text: e instanceof Error ? e.message : 'Promotion failed' })
@@ -267,7 +276,7 @@ function PromoteDialog({ athlete, onPromote, onClose }: {
 
   if (options.length === 0) return (
     <div className="mt-3 border-t border-miami-light pt-3 text-xs text-charcoal-light">
-      {athlete.name} is already at the highest belt rank.
+      {athlete.name} is already at the highest training level.
       <button onClick={onClose} className="ml-2 text-miami hover:underline">Close</button>
     </div>
   )
@@ -278,7 +287,7 @@ function PromoteDialog({ athlete, onPromote, onClose }: {
         {options.map(b => (
           <button key={b} onClick={() => setSelected(b)}
             className={cn('px-3 py-1 rounded-full text-xs font-bold uppercase transition-all', beltColor(b), selected === b ? 'ring-2 ring-offset-1 ring-miami' : 'opacity-60 hover:opacity-90')}>
-            {b}
+            {trainingLevelLabel(b)}
           </button>
         ))}
       </div>
@@ -293,17 +302,17 @@ function PromoteDialog({ athlete, onPromote, onClose }: {
   )
 }
 
-// ── Assign Drill Form ──────────────────────────────────────────────────────────
+// ── Assign Exercise Form ──────────────────────────────────────────────────────────
 function AssignDrillForm({ athlete, coachId, onClose }: { athlete: AthleteRosterItem; coachId: string; onClose: () => void }) {
   const [techniqueName, setTechniqueName] = useState('')
-  const [category, setCategory] = useState('Takedowns')
+  const [category, setCategory] = useState('Push')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
   async function handleSubmit() {
-    if (!techniqueName.trim()) { setErr('Technique name is required.'); return }
+    if (!techniqueName.trim()) { setErr('Exercise name is required.'); return }
     if (!athlete.user_id) { setErr('Athlete user ID not found.'); return }
     setSaving(true); setErr(null)
     const { error } = await supabase.from('coach_assignments').insert({
@@ -316,8 +325,8 @@ function AssignDrillForm({ athlete, coachId, onClose }: { athlete: AthleteRoster
 
   return (
     <div className="mt-3 border-t border-miami-light pt-3 space-y-2">
-      <p className="text-xs font-semibold text-charcoal">Assign Drill to {athlete.name}</p>
-      <input type="text" value={techniqueName} onChange={e => setTechniqueName(e.target.value)} placeholder="Technique name (required)"
+      <p className="text-xs font-semibold text-charcoal">Assign Exercise to {athlete.name}</p>
+      <input type="text" value={techniqueName} onChange={e => setTechniqueName(e.target.value)} placeholder="Exercise name (required)"
         className="w-full text-sm rounded-xl border border-miami-light bg-surface px-3 py-2 focus:outline-none focus:border-miami transition-colors" />
       <select value={category} onChange={e => setCategory(e.target.value)}
         className="w-full text-sm rounded-xl border border-miami-light bg-surface px-3 py-2 focus:outline-none focus:border-miami transition-colors">
@@ -329,7 +338,7 @@ function AssignDrillForm({ athlete, coachId, onClose }: { athlete: AthleteRoster
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-xs text-charcoal-light hover:text-charcoal px-3 py-1.5 rounded-lg transition-colors">Cancel</button>
         <button onClick={handleSubmit} disabled={saving || saved} className="btn-primary text-xs px-3 py-1.5 flex items-center gap-1.5 disabled:opacity-50">
-          {saved ? '✓ Assigned!' : saving ? 'Saving...' : <><Dumbbell size={12} /> Assign Drill</>}
+          {saved ? '✓ Assigned!' : saving ? 'Saving...' : <><Dumbbell size={12} /> Assign Exercise</>}
         </button>
       </div>
     </div>
@@ -437,7 +446,7 @@ function InjuryForm({ athlete, session, onClose }: {
       <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder="Optional notes..."
         className="w-full text-sm rounded-xl border border-miami-light bg-surface px-3 py-2 focus:outline-none focus:border-miami transition-colors resize-none" />
       {err && <p className="text-xs text-red-tier">{err}</p>}
-      {saved && <p className="text-xs text-green-tier flex items-center gap-1"><CheckCircle2 size={12} /> Injury logged. Stage 0 — Off Mat assigned.</p>}
+      {saved && <p className="text-xs text-green-tier flex items-center gap-1"><CheckCircle2 size={12} /> Injury logged. Stage 0 - Rest assigned.</p>}
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-xs text-charcoal-light hover:text-charcoal px-3 py-1.5 rounded-lg transition-colors">Cancel</button>
         <button onClick={handleSubmit} disabled={saving || saved} className="btn-primary text-xs px-3 py-1.5 flex items-center gap-1.5 disabled:opacity-50 bg-red-tier hover:bg-red-tier/90">
@@ -546,7 +555,7 @@ function AthleteCard({ athlete, session, coachId, drillCount, protocolCount, onB
         ) : (
           <span className="text-xs font-semibold text-gold bg-gold/10 px-2 py-0.5 rounded-full">Not yet assessed</span>
         )}
-        {drillCount > 0 && <span className="text-[10px] bg-miami-light text-miami px-2 py-0.5 rounded-full font-medium">{drillCount} drill{drillCount !== 1 ? 's' : ''}</span>}
+        {drillCount > 0 && <span className="text-[10px] bg-miami-light text-miami px-2 py-0.5 rounded-full font-medium">{drillCount} exercise session{drillCount !== 1 ? 's' : ''}</span>}
         <span className={cn('text-[10px] px-2 py-0.5 rounded-full font-medium',
           protocolCount >= 5 ? 'bg-green-tier-bg text-green-tier' : protocolCount >= 3 ? 'bg-yellow-tier-bg text-yellow-tier' : 'bg-surface text-charcoal-light')}>
           {protocolCount}/7 ROM this wk
@@ -590,7 +599,7 @@ function AthleteCard({ athlete, session, coachId, drillCount, protocolCount, onB
           <button onClick={() => { closeAll(); setAssignDrillOpen(o => !o) }}
             className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
               assignDrillOpen ? 'bg-miami text-white' : 'bg-surface text-charcoal-light hover:text-charcoal hover:bg-gray-100')}>
-            <Dumbbell size={12} /> Assign Drill
+            <Dumbbell size={12} /> Assign Exercise
           </button>
           <button onClick={() => { closeAll(); setAddVideoOpen(o => !o) }}
             className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
@@ -810,7 +819,7 @@ function RosterTab({ roster, setRoster, loading, session, coachId, drillCounts, 
         </div>
       )}
       <p className="text-xs text-charcoal-light text-center pt-2">
-        Athletes are informed that their full ROM data is visible to their connected coach per the ROMRxBodyBuilding Terms of Service.
+        Athletes are informed that their full ROM data is visible to their connected coach per the ROMRx +Bodybuilding Terms of Service.
       </p>
     </div>
   )
@@ -858,28 +867,28 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
   return (
     <div className="space-y-4">
       {/* Dropdown */}
-      <SectionCard title="Select Technique">
+      <SectionCard title="Select Exercise">
         <div className="relative">
           <button
             onClick={() => setDropdownOpen(o => !o)}
             className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
               selectedCode ? 'border-miami bg-miami/5' : 'border-miami-light bg-white hover:border-miami/30')}>
             <span className={cn('text-sm', selectedCode ? 'text-charcoal font-semibold' : 'text-charcoal-light')}>
-              {selectedCode ? (selectedTech?.technique_name ?? selectedCode) : 'Choose a technique...'}
+              {selectedCode ? (selectedTech?.technique_name ?? selectedCode) : 'Choose an exercise...'}
             </span>
             <ChevronDown size={14} className={cn('text-charcoal-light transition-transform shrink-0', dropdownOpen && 'rotate-180')} />
           </button>
 
           {dropdownOpen && (
             <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-white rounded-2xl border border-miami-light shadow-lg overflow-hidden max-h-72 overflow-y-auto">
-              {techniques.length === 0 ? <div className="px-4 py-3 text-xs text-charcoal-light">No techniques available.</div> : (
+              {techniques.length === 0 ? <div className="px-4 py-3 text-xs text-charcoal-light">No exercises available.</div> : (
                 beltOrder.map(belt => {
                   const types = grouped[belt]
                   if (!types) return null
                   return (
                     <div key={belt}>
                       <div className="px-4 py-2 bg-surface border-b border-miami-light/50 sticky top-0">
-                        <span className={cn('text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', beltColor(belt.toLowerCase()))}>{belt} Belt</span>
+                        <span className={cn('text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', beltColor(belt.toLowerCase()))}>{trainingLevelLabel(belt)}</span>
                       </div>
                       {Object.entries(types).map(([typeName, items]) => (
                         <div key={typeName}>
@@ -950,7 +959,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
               value={sessionNotes}
               onChange={e => setSessionNotes(e.target.value)}
               rows={3}
-              placeholder="e.g. 8 athletes, 20 min drilling. Blue belts struggled with the entry timing..."
+              placeholder="e.g. 8 athletes, 20 min of upper body work. Newer lifters needed help with bench press setup..."
               className="w-full text-sm rounded-xl border border-miami-light bg-surface px-3 py-2 focus:outline-none focus:border-miami focus:bg-white transition-colors resize-none"
             />
           </div>
@@ -979,17 +988,17 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
       )}
 
       {!loadingWarmup && !warmup && selectedCode && (
-        <EmptyState icon={Flame} title="No warmup found" description="No RAMP warmup data available for this technique yet." />
+        <EmptyState icon={Flame} title="No warmup found" description="No RAMP warmup data available for this exercise yet." />
       )}
       {!selectedCode && (
-        <EmptyState icon={Zap} title="Select a technique" description="Choose a technique above to generate its RAMP warmup protocol." />
+        <EmptyState icon={Zap} title="Select an exercise" description="Choose an exercise above to generate its RAMP warmup protocol." />
       )}
     </div>
   )
 }
 
 // ── TAB: JOURNAL ──────────────────────────────────────────────────────────────
-const TYPE_FULL: Record<string, string> = { T: 'Takedowns', P: 'Passes', G: 'Guards', S: 'Sweeps', C: 'Controls', X: 'Submissions' }
+const TYPE_FULL: Record<string, string> = { T: 'Push', P: 'Pull', G: 'Lower Body', S: 'Core', C: 'Mobility', X: 'Other' }
 
 function JournalTab({ session, pendingLog }: { session: { access_token: string } | null; pendingLog: { code: string; name: string; type: string; notes: string } | null }) {
   const [techniques, setTechniques]   = useState<TechniqueItem[]>([])
@@ -1072,12 +1081,12 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
   }
 
   const radarData = [
-    { category: 'Takedowns',   value: counts['T'] ?? 0 },
-    { category: 'Guards',      value: counts['G'] ?? 0 },
-    { category: 'Passes',      value: counts['P'] ?? 0 },
-    { category: 'Sweeps',      value: counts['S'] ?? 0 },
-    { category: 'Controls',    value: counts['C'] ?? 0 },
-    { category: 'Submissions', value: counts['X'] ?? 0 },
+    { category: 'Push',   value: counts['T'] ?? 0 },
+    { category: 'Lower Body',      value: counts['G'] ?? 0 },
+    { category: 'Pull',      value: counts['P'] ?? 0 },
+    { category: 'Core',      value: counts['S'] ?? 0 },
+    { category: 'Mobility',    value: counts['C'] ?? 0 },
+    { category: 'Other', value: counts['X'] ?? 0 },
   ]
   const totalTaught = Object.values(counts).reduce((a, b) => a + b, 0)
   const grouped = groupTechniques(techniques)
@@ -1094,13 +1103,13 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
         </div>
       )}
 
-      <SectionCard title="Log Technique Taught">
+      <SectionCard title="Log Exercise Taught">
         <div className="space-y-3">
           <div className="relative">
             <button onClick={() => setDropOpen(o => !o)} className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
               selectedCode ? 'border-miami bg-miami/5' : 'border-miami-light bg-white hover:border-miami/30')}>
               <span className={cn('text-sm', selectedCode ? 'text-charcoal font-semibold' : 'text-charcoal-light')}>
-                {selectedCode ? (selectedTech?.technique_name ?? selectedCode) : 'Select a technique you taught...'}
+                {selectedCode ? (selectedTech?.technique_name ?? selectedCode) : 'Select an exercise you taught...'}
               </span>
               <ChevronDown size={14} className={cn('text-charcoal-light shrink-0 transition-transform', dropOpen && 'rotate-180')} />
             </button>
@@ -1111,7 +1120,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
                   return (
                     <div key={belt}>
                       <div className="px-4 py-2 bg-surface border-b border-miami-light/50 sticky top-0">
-                        <span className={cn('text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', beltColor(belt.toLowerCase()))}>{belt} Belt</span>
+                        <span className={cn('text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', beltColor(belt.toLowerCase()))}>{trainingLevelLabel(belt)}</span>
                       </div>
                       {Object.entries(types).map(([typeName, items]) => (
                         <div key={typeName}>
@@ -1142,14 +1151,14 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
 
       <SectionCard title={`Teaching Balance${totalTaught > 0 ? ` (${totalTaught} total)` : ''}`}>
         {totalTaught === 0 ? (
-          <p className="text-xs text-charcoal-light py-4 text-center">Log techniques to see your category balance. A well-rounded coach teaches across all areas.</p>
+          <p className="text-xs text-charcoal-light py-4 text-center">Log exercises to see your category balance. A well-rounded coach teaches across all areas.</p>
         ) : (
           <div className="space-y-3">
             <ResponsiveContainer width="100%" height={240}>
               <RadarChart data={radarData} margin={{ top: 10, right: 30, bottom: 10, left: 30 }}>
                 <PolarGrid stroke="#e2f0ee" />
                 <PolarAngleAxis dataKey="category" tick={{ fontSize: 11, fill: '#4a5568', fontWeight: 600 }} />
-                <Radar name="Techniques Taught" dataKey="value" stroke="#0d9488" fill="#0d9488" fillOpacity={0.25} strokeWidth={2} />
+                <Radar name="Exercises Taught" dataKey="value" stroke="#0d9488" fill="#0d9488" fillOpacity={0.25} strokeWidth={2} />
               </RadarChart>
             </ResponsiveContainer>
             <div className="flex flex-wrap gap-2 justify-center">
@@ -1185,7 +1194,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
       <SectionCard title="Coach Notes">
         <div className="space-y-3">
           <textarea value={journalNote} onChange={e => setJournalNote(e.target.value)} rows={5}
-            placeholder="Personal coaching notes, class plans, observations, goals..."
+            placeholder="Personal coaching notes, session plans, observations, goals..."
             className="w-full text-sm rounded-xl border border-miami-light bg-surface px-3 py-2 focus:outline-none focus:border-miami focus:bg-white transition-colors resize-none" />
           <div className="flex justify-end">
             <button onClick={handleSaveNote} disabled={savingNote || noteSaved} className="btn-primary text-xs px-4 py-2 flex items-center gap-1.5">
@@ -1291,16 +1300,16 @@ function InDevelopmentTab({ title, description, features }: {
 
 // ── My Injury Tab ─────────────────────────────────────────────────────────────
 const STAGE_LABELS: Record<number, { name: string; description: string; color: string }> = {
-  0: { name: 'Off Mat',            description: 'Complete rest — no physical activity affecting injury.', color: 'text-red-tier' },
-  1: { name: 'Cardio Only',        description: 'Bike, swim, walk — no grappling contact.',              color: 'text-red-tier' },
-  2: { name: 'Solo Movement',      description: 'Individual movement patterns, no contact.',             color: 'text-gold' },
-  3: { name: 'Technical Solo',     description: 'Solo drilling of non-affected techniques only.',       color: 'text-gold' },
-  4: { name: 'Technical Drilling', description: 'Compliant partner, zero resistance.',                  color: 'text-gold' },
-  5: { name: 'Positional (Protected)', description: 'Sparring avoiding the injury area.',             color: 'text-miami' },
-  6: { name: 'Flow Rolling',       description: 'Light intensity, injury-aware partner only.',         color: 'text-miami' },
-  7: { name: 'Modified Training',  description: 'Full class with specific technique restrictions.',    color: 'text-miami' },
-  8: { name: 'Full Training',      description: 'No modifications — full intensity.',                  color: 'text-green-tier' },
-  9: { name: 'Competition Ready',  description: 'Competition cleared — coach sign-off required.',     color: 'text-green-tier' },
+  0: { name: 'Rest',                   description: 'Complete rest: no physical activity affecting injury.', color: 'text-red-tier' },
+  1: { name: 'Cardio Only',            description: 'Bike, swim, or walk, with no resistance training.', color: 'text-red-tier' },
+  2: { name: 'Basic Movement',         description: 'Individual movement patterns without added load.', color: 'text-gold' },
+  3: { name: 'Unaffected Areas',       description: 'Train only exercises that do not involve the affected area.', color: 'text-gold' },
+  4: { name: 'Light Resistance',       description: 'Light resistance with a focus on controlled form.', color: 'text-gold' },
+  5: { name: 'Modified Lifting',       description: 'Modified lifting that avoids the affected area.', color: 'text-miami' },
+  6: { name: 'Progressive Lifting',    description: 'Gradually increase training intensity.', color: 'text-miami' },
+  7: { name: 'Modified Training',      description: 'Full training session with specific exercise restrictions.', color: 'text-miami' },
+  8: { name: 'Full Training',          description: 'No modifications: full intensity.', color: 'text-green-tier' },
+  9: { name: 'Competition Ready',      description: 'Competition cleared: coach sign-off required.', color: 'text-green-tier' },
 }
 
 interface InjuryRecord {
@@ -1473,7 +1482,7 @@ function MyInjuryTab({ session, roster }: { session: { access_token: string } | 
   return (
     <div className="space-y-5">
       {/* Stage reference */}
-      <SectionCard title="Return-to-Mat Protocol">
+      <SectionCard title="Return-to-Training Protocol">
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {Object.entries(STAGE_LABELS).map(([stage, info]) => (
             <div key={stage} className="text-center">
@@ -1669,7 +1678,7 @@ export function CoachDashboard({ defaultSection = 'team' }: { defaultSection?: T
               <button key={s} onClick={() => setCoachSubTab(s)}
                 className={cn('px-4 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all',
                   coachSubTab === s ? 'bg-white text-charcoal shadow-sm' : 'text-charcoal-light hover:text-charcoal')}>
-                {s === 'technique' ? 'Technique' : 'Journal'}
+                {s === 'technique' ? 'Exercises' : 'Journal'}
               </button>
             ))}
           </div>
