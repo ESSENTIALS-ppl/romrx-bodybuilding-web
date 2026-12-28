@@ -86,7 +86,7 @@
     .lead { font-size: 1.15rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 36px; }
     .lead strong { color: var(--text); }
 
-    .pitch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 40px 0; }
+    .pitch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 40px auto; max-width: 760px; }
     .pitch {
       padding: 20px;
       border: 1px solid rgba(180,79,232,0.2); border-radius: 6px;
@@ -158,7 +158,7 @@
   </div>
 
   <header class="top-bar">
-    <a href="/" class="top-logo">ROMRx<span>BB</span></a>
+    <a href="/" class="top-logo">ROMRx <span>+Bodybuilding</span></a>
     <nav class="top-nav-links">
       <a href="/athletes">Athletes</a>
       <a href="/trainers">Trainers</a>
@@ -186,8 +186,6 @@
       <div class="pitch">
         <h3>Member Profiles</h3>
         <p>Every member gets a tiered exercise library tied to their actual ROM, not a guess.</p>
-      </div>
-      <div class="pitch">
       </div>
       <div class="pitch">
         <h3>Retention Metric</h3>

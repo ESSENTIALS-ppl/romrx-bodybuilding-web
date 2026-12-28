@@ -97,7 +97,7 @@ export function Login() {
         {/* Wordmark */}
         <div className="text-center mb-8">
           <h1 className="miami-wordmark text-4xl">
-            ROMRx<span className="accent">BB</span>
+            ROMRx<span className="accent"> +Bodybuilding</span>
           </h1>
           <p className="miami-sublabel text-xs mt-2">Bodybuilding Dashboard</p>
         </div>

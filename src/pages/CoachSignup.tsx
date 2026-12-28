@@ -123,7 +123,7 @@ export function CoachSignup() {
           </div>
           <h1 className="font-display font-bold text-teal text-2xl">Create Coach Account</h1>
           <p className="text-sm text-charcoal-light mt-1">
-            ROMRxBB Coach Dashboard · $349/year
+            ROMRx +Bodybuilding Coach Dashboard · $349/year
           </p>
         </div>
 

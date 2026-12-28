@@ -161,7 +161,7 @@ export function Layout() {
       <header className="sticky top-0 z-10 bg-miami-ink/95 backdrop-blur border-b border-miami-violet/20">
         <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center min-h-[3.5rem] gap-x-2 gap-y-1.5">
           <span className="font-display tracking-wider mr-4 text-lg text-miami-text">
-            ROMRx<span className="opacity-60">·</span>{activeSport.short_name}
+            ROMRx <span className="text-miami">+Bodybuilding</span>
           </span>
           <nav aria-label="Primary" className="flex flex-wrap gap-1 flex-1 min-w-0">
             {nav.map(({ to, icon: Icon, label, end: isEnd }) => (
