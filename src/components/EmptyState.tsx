@@ -11,12 +11,12 @@ interface Props {
 
 export function EmptyState({ icon: Icon, title, description, action, className }: Props) {
   return (
-    <div className={cn('flex flex-col items-center justify-center py-16 text-center px-4', className)}>
-      <div className="w-14 h-14 bg-miami-light rounded-2xl flex items-center justify-center mb-4">
-        <Icon size={24} className="text-miami" />
+    <div className={cn('flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-miami-ink py-10 text-center px-5', className)}>
+      <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center mb-4">
+        <Icon size={22} className="text-miami-text/75" aria-hidden="true" />
       </div>
-      <h3 className="font-display font-bold text-base text-charcoal mb-1">{title}</h3>
-      <p className="text-sm text-charcoal-light max-w-xs leading-relaxed">{description}</p>
+      <h3 className="font-sans font-semibold text-lg text-miami-text mb-1">{title}</h3>
+      <p className="text-sm text-miami-text/70 max-w-sm leading-relaxed">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import { PageHeader } from '../components/PageHeader'
@@ -10,15 +10,59 @@ import { supabase, SUPABASE_URL, SUPABASE_ANON } from '../lib/supabase'
 
 const AI_CHAT_URL = `${SUPABASE_URL}/functions/v1/ai-chat`
 
-interface Message { role: 'user' | 'assistant'; content: string }
+interface Message { role: 'user' | 'assistant'; content: string; created_at?: string | null }
 
+function chronological(messages: Message[]): Message[] {
+  // Keep original order for ties or messages without timestamps.
+  return messages
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => {
+      const at = a.m.created_at ? Date.parse(a.m.created_at) : NaN
+      const bt = b.m.created_at ? Date.parse(b.m.created_at) : NaN
+      if (Number.isFinite(at) && Number.isFinite(bt) && at !== bt) return at - bt
+      return a.i - b.i
+    })
+    .map(({ m }) => m)
+}
 
+function inlineText(text: string): React.ReactNode[] {
+  return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4
+      ? <strong key={i}>{part.slice(2, -2)}</strong>
+      : part,
+  )
+}
 
-function formatLines(text: string) {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/^- (.+)$/gm, '- $1')
-    .split('\n').filter(Boolean)
+function MessageContent({ text }: { text: string }) {
+  const lines = (text ?? '').split('\n').map(l => l.trim()).filter(Boolean)
+  const blocks: React.ReactNode[] = []
+  let i = 0
+  while (i < lines.length) {
+    const bullet = /^(?:[-*•])\s+(.+)$/
+    const numbered = /^\d+[.)]\s+(.+)$/
+    const kind = bullet.test(lines[i]) ? 'ul' : numbered.test(lines[i]) ? 'ol' : null
+    if (kind) {
+      const pattern = kind === 'ul' ? bullet : numbered
+      const items: string[] = []
+      while (i < lines.length) {
+        const match = lines[i].match(pattern)
+        if (!match) break
+        items.push(match[1])
+        i++
+      }
+      const children = items.map((item, j) => <li key={j} className="pl-1">{inlineText(item)}</li>)
+      blocks.push(kind === 'ul'
+        ? <ul key={blocks.length} className="list-disc pl-5 space-y-1.5">{children}</ul>
+        : <ol key={blocks.length} className="list-decimal pl-5 space-y-1.5">{children}</ol>)
+    } else {
+      const heading = lines[i].match(/^#{1,6}\s+(.+)$/)
+      blocks.push(heading
+        ? <p key={blocks.length} className="font-semibold">{inlineText(heading[1])}</p>
+        : <p key={blocks.length}>{inlineText(lines[i])}</p>)
+      i++
+    }
+  }
+  return <div className="space-y-2 break-words">{blocks}</div>
 }
 
 export function Chat() {
@@ -30,6 +74,29 @@ export function Chat() {
   const [convId, setConvId]                 = useState<string | undefined>()
   const [error, setError]                   = useState('')
   const endRef = useRef<HTMLDivElement>(null)
+  const chatRef = useRef<HTMLDivElement>(null)
+  const messagesRef = useRef<HTMLDivElement>(null)
+  const [chatHeight, setChatHeight] = useState<number | null>(null)
+  const [failedMessage, setFailedMessage] = useState<string | null>(null)
+  const orderedMessages = useMemo(() => chronological(messages), [messages])
+
+  useEffect(() => {
+    const update = () => {
+      const el = chatRef.current
+      if (!el) return
+      const viewport = window.visualViewport
+      const visibleHeight = viewport?.height ?? window.innerHeight
+      const top = el.getBoundingClientRect().top + window.scrollY
+      setChatHeight(Math.max(320, Math.floor(visibleHeight - top - 12)))
+    }
+    update()
+    window.addEventListener('resize', update)
+    window.visualViewport?.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.visualViewport?.removeEventListener('resize', update)
+    }
+  }, [profileLoading])
 
   const isCoach = profile?.portal_role === 'coach'
 
@@ -88,9 +155,9 @@ export function Chat() {
             .limit(50)
           if (!cancelled && rows && rows.length > 0) {
             setConvId(convo.id)
-            setMessages(rows.reverse()
+            setMessages(chronological(rows.reverse()
               .filter(r => r.role === 'user' || r.role === 'assistant')
-              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.content as string })))
+              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.content as string, created_at: r.created_at as string }))))
           }
         }
       } catch { /* fall back to a fresh chat */ }
@@ -109,13 +176,21 @@ export function Chat() {
     }
   }, [user, profile, profileLoading, messages.length, isCoach, restoreDone])
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  useEffect(() => {
+    const el = messagesRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'auto' })
+  }, [messages, busy, error])
 
-  const send = async () => {
-    if (!input.trim() || busy || !session) return
-    const msg = input.trim()
-    setInput(''); setError('')
-    setMessages(p => [...p, { role: 'user', content: msg }])
+  const send = async (retry = false) => {
+    if ((!retry && !input.trim()) || busy || !session) return
+    if (retry && !failedMessage) return
+    const msg = retry ? failedMessage! : input.trim()
+    if (!retry) {
+      setInput('')
+      setMessages(p => [...p, { role: 'user', content: msg, created_at: new Date().toISOString() }])
+    }
+    setError('')
+    setFailedMessage(null)
     setBusy(true)
     try {
       const body: Record<string, unknown> = {
@@ -136,9 +211,10 @@ export function Chat() {
       const data = await res.json()
       if (data.error) throw new Error(data.error)
       setConvId(data.conversation_id)
-      setMessages(p => [...p, { role: 'assistant', content: data.reply }])
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong')
+      setMessages(p => [...p, { role: 'assistant', content: data.reply, created_at: new Date().toISOString() }])
+    } catch {
+      setError('Your message could not be sent. Please try again.')
+      setFailedMessage(msg)
     } finally { setBusy(false) }
   }
 
@@ -146,14 +222,15 @@ export function Chat() {
 
 
   return (
-    <div className="flex flex-col" style={{ height: 'calc(100vh - 7rem)' }}>
+    <div ref={chatRef} className="chat-shell flex flex-col min-h-0" style={{ height: chatHeight ? chatHeight + 'px' : 'calc(100dvh - 10rem)' }}>
       <PageHeader
         title="ROMBot"
         action={
           <div className="flex gap-1">
-            <RecentChats accessToken={session?.access_token} onOpen={c => { setConvId(c.id); setMessages(c.messages) }} />
-            <button onClick={() => { setMessages([]); setConvId(undefined); if (freshKey) localStorage.setItem(freshKey, String(Date.now())) }}
-              className="p-2 rounded-xl hover:bg-red-tier-bg text-charcoal-light hover:text-red-tier transition-colors" title="Clear chat">
+            <RecentChats accessToken={session?.access_token} onOpen={c => { setConvId(c.id); setMessages(chronological(c.messages)); setError(''); setFailedMessage(null) }} />
+            <button onClick={() => { setMessages([]); setConvId(undefined); setError(''); setFailedMessage(null); if (freshKey) localStorage.setItem(freshKey, String(Date.now())) }}
+              aria-label="Clear chat"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-xl hover:bg-white/5 text-miami-text/75 hover:text-white transition-colors" title="Clear chat">
               <Trash2 size={15} />
             </button>
           </div>
@@ -171,25 +248,24 @@ export function Chat() {
 
 
       {/* Disclaimer banner */}
-      <div className="flex items-start gap-2 bg-surface border border-miami-light rounded-xl px-3 py-2 mb-2">
+      <div className="relative z-10 shrink-0 flex items-start gap-2 bg-miami-ink border border-white/10 rounded-xl px-4 py-3 mb-3">
         <span className="text-xs text-charcoal-light leading-relaxed">
           <span className="font-semibold text-charcoal">Educational use only.</span> ROMBot is not medical advice. Consult a healthcare professional for pain or injury, and a qualified coach before attempting new lifts.
         </span>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto space-y-3 pb-3 min-h-0">
-        {messages.map((m, i) => (
-          <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
+      <div className="relative flex-1 min-h-0 overflow-hidden">
+      <div ref={messagesRef} data-testid="chat-messages" className="chat-messages h-full overflow-y-auto flex flex-col gap-4 px-1 pt-4 pb-6">
+        {orderedMessages.map((m, i) => (
+          <div key={i} data-message-role={m.role} className={cn('flex shrink-0', m.role === 'user' ? 'justify-end' : 'justify-start')}>
             <div className={cn(
-              'max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed',
+              'max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed',
               m.role === 'user'
-                ? 'bg-miami text-white rounded-br-sm'
-                : 'bg-white border border-miami-light text-charcoal rounded-bl-sm'
+                ? 'bg-zinc-200 text-zinc-950 rounded-br-sm'
+                : 'bg-white border border-white/10 text-charcoal rounded-bl-sm'
             )}>
-              {formatLines(m.content).map((line, j) => (
-                <p key={j} dangerouslySetInnerHTML={{ __html: line }} className={j > 0 ? 'mt-1' : ''} />
-              ))}
+              <MessageContent text={m.content} />
             </div>
           </div>
         ))}
@@ -205,20 +281,28 @@ export function Chat() {
             </div>
           </div>
         )}
-        {error && <p className="text-xs text-center text-red-tier bg-red-tier-bg rounded-xl px-3 py-2">{error}</p>}
-        <div ref={endRef} />
+        {error && (
+          <div role="alert" className="shrink-0 flex flex-wrap items-center justify-center gap-3 text-sm text-center text-red-300 bg-red-400/10 rounded-xl px-3 py-2">
+            <p>{error}</p>
+            {failedMessage && <button type="button" onClick={() => { void send(true) }} disabled={busy} className="btn-secondary">Retry</button>}
+          </div>
+        )}
+        <div ref={endRef} className="shrink-0" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-miami-bg to-transparent" />
       </div>
 
       {/* Input */}
-      <div className="flex gap-2 pt-3 border-t border-miami-light mt-2">
+      <div className="chat-composer shrink-0 flex gap-2 pt-3 border-t border-white/10 mt-2">
         <textarea
           value={input} onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
-          placeholder="Ask about your exercises, volume, or mobility..."
-          rows={1} className="flex-1 px-4 py-2.5 rounded-xl border border-miami-light bg-surface text-sm resize-none focus:outline-none focus:border-miami focus:bg-white transition-colors"
+          aria-label="Message ROMBot"
+          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }}
+          placeholder="Ask about your ROM, lifts, or program..."
+          rows={1} className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-white/15 bg-surface text-base resize-none focus:outline-none transition-colors"
           style={{ minHeight: 44, maxHeight: 120 }}
         />
-        <button onClick={send} disabled={busy || !input.trim()} aria-label="Send message" className="btn-primary px-4 min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 shrink-0">
+        <button onClick={() => { void send() }} disabled={busy || !input.trim()} aria-label="Send message" className="btn-primary px-4 min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 shrink-0">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
         </button>
       </div>

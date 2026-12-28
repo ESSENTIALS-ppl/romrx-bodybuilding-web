@@ -102,15 +102,15 @@ function RestTimer({ seconds, onDone }: { seconds: number; onDone: () => void })
   const pct = Math.max(0, (remaining / seconds) * 100)
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 bg-miami-ink/95 backdrop-blur border border-miami-violet/40 rounded-2xl p-4 shadow-[0_0_32px_-8px_rgba(180,79,232,0.6)] min-w-[180px]">
-      <div className="flex items-center gap-2 text-miami-text/70 text-xs uppercase tracking-wide mb-1">
-        <Timer size={14} /> Rest
+    <div role="timer" aria-label="Rest timer" className="flex items-center gap-4 bg-miami-ink border border-white/15 rounded-xl px-4 py-3">
+      <div className="flex items-center gap-2 text-miami-text/75 text-sm shrink-0">
+        <Timer size={16} /> Rest
       </div>
-      <div className="font-display font-bold text-3xl text-miami-text tabular-nums">{mm}:{ss}</div>
-      <div className="h-1.5 bg-miami-bg rounded-full mt-2 overflow-hidden">
-        <div className="h-full bg-gradient-to-r from-miami to-miami-violet transition-all duration-1000" style={{ width: `${pct}%` }} />
+      <div className="font-display font-bold text-2xl text-miami-text tabular-nums">{mm}:{ss}</div>
+      <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+        <div className="h-full bg-white/60 transition-all duration-1000" style={{ width: pct + '%' }} />
       </div>
-      <button onClick={onDone} className="text-xs text-miami-violet hover:text-miami mt-2">Skip</button>
+      <button onClick={onDone} className="btn-secondary shrink-0">Skip</button>
     </div>
   )
 }
@@ -426,21 +426,23 @@ export function WorkoutLogger() {
   )
 
   return (
-    <div className="space-y-4 max-w-4xl">
+    <div className="space-y-5 max-w-4xl">
       <PageHeader
         title={workoutName}
         subtitle={`${blocks.length} ${blocks.length === 1 ? 'exercise' : 'exercises'} · ${totalSets} working sets · ${Math.round(unit === 'lb' ? totalVolume / 0.453592 : totalVolume).toLocaleString()} ${unit} volume`}
         action={
           <div className="flex gap-2">
             <button
+              type="button"
+              aria-label={'Weight unit: ' + unit + '. Switch units'}
               onClick={() => setUnit(u => u === 'kg' ? 'lb' : 'kg')}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-miami-violet/15 text-miami-violet border border-miami-violet/30 hover:bg-miami-violet/25"
+              className="btn-secondary min-w-[44px] uppercase"
             >
               {unit.toUpperCase()}
             </button>
             <button
               onClick={() => navigate('/dashboard/my-game')}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-green-tier-bg text-green-tier border border-green-tier/40 hover:bg-green-tier/20"
+              className="btn-secondary"
             >
               Finish
             </button>
@@ -450,7 +452,7 @@ export function WorkoutLogger() {
       {saveError && (
         <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-red-tier/40 bg-red-tier-bg px-3 py-2 text-sm text-red-tier">
           <span>{saveError}</span>
-          <button onClick={() => setSaveError(null)} className="text-xs font-bold uppercase tracking-wide" aria-label="Dismiss">Dismiss</button>
+          <button onClick={() => setSaveError(null)} className="min-h-[44px] px-2 text-xs font-bold uppercase tracking-wide" aria-label="Dismiss">Dismiss</button>
         </div>
       )}
 
@@ -468,7 +470,7 @@ export function WorkoutLogger() {
 
       {meso && targetRir != null && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-miami-violet/25 bg-miami-violet/10 px-3 py-2 text-xs">
-          <span className="font-semibold text-miami">{meso.name}</span>
+          <span className="font-semibold text-miami-text">{meso.name}</span>
           <span className="text-miami-text/60">Week {meso.current_week}/{meso.weeks}</span>
           <span className="ml-auto inline-flex items-center gap-1.5">
             <span className="text-miami-text/60">Target RIR</span>
@@ -482,11 +484,11 @@ export function WorkoutLogger() {
 
       {blocks.length === 0 && (
         <SectionCard>
-          <div className="text-center py-12">
-            <div className="text-miami-text/60 mb-4">No exercises logged yet</div>
+          <div className="text-center py-8">
+            <div className="text-sm text-miami-text/75 mb-4">No exercises logged yet</div>
             <button
               onClick={() => setShowExercisePicker(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-miami to-miami-violet text-white font-bold shadow-[0_0_20px_-4px_rgba(255,45,120,0.6)]"
+              className="btn-primary inline-flex items-center gap-2 min-h-[44px]"
             >
               <Plus size={18} /> Add Exercise
             </button>
@@ -507,18 +509,18 @@ export function WorkoutLogger() {
           <SectionCard key={bi}>
             <div className="flex items-start justify-between mb-3">
               <div>
-                <div className="font-bold text-miami-text">{block.exercise.name}</div>
+                <div className="text-base font-semibold text-miami-text">{block.exercise.name}</div>
                 <div className="text-xs text-miami-text/60 mt-0.5">{block.exercise.subcategory ?? 'General'}</div>
                 {lastSession && (
-                  <div className="text-[11px] text-miami-violet mt-1 inline-flex items-center gap-1">
+                  <div className="text-xs text-miami-text/75 mt-1 inline-flex items-center gap-1">
                     <TrendingUp size={11} /> Last time: {fmtW(lastSession.weight_kg)} {unit} × {lastSession.reps}
                   </div>
                 )}
               </div>
               {lastBest != null && (
                 <div className="text-right">
-                  <div className="text-[10px] uppercase tracking-wide text-miami-text/50">Best e1RM</div>
-                  <div className="text-sm font-bold text-miami-gold tabular-nums">
+                  <div className="text-xs text-miami-text/70">Best e1RM</div>
+                  <div className="text-sm font-bold text-miami-text tabular-nums">
                     {Math.round(unit === 'lb' ? lastBest / 0.453592 : lastBest)} {unit}
                   </div>
                 </div>
@@ -527,7 +529,7 @@ export function WorkoutLogger() {
 
             <table className="workout-sets w-full text-sm">
               <thead>
-                <tr className="text-[10px] uppercase tracking-wide text-miami-text/50">
+                <tr className="text-xs font-medium text-miami-text/75">
                   <th className="text-left pb-2 w-8">#</th>
                   <th className="text-left pb-2 w-12">Type</th>
                   <th className="text-left pb-2">Weight ({unit})</th>
@@ -540,14 +542,15 @@ export function WorkoutLogger() {
               </thead>
               <tbody>
                 {block.sets.map((s, si) => (
-                  <tr key={si} className={cn('border-t border-miami-violet/10', s.saved && 'bg-green-tier-bg/30')}>
+                  <tr key={si} className={cn('border-t border-miami-violet/10', s.saved && 'bg-emerald-400/5')}>
                     <td className="py-2" data-label="Set">
                       <button
                         onClick={() => updateSet(bi, si, { is_warmup: !s.is_warmup })}
                         className={cn(
-                          'w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center',
-                          s.is_warmup ? 'bg-yellow-tier-bg text-yellow-tier' : 'bg-miami-violet/15 text-miami-violet'
+                          'w-11 h-11 rounded-full text-xs font-bold flex items-center justify-center',
+                          s.is_warmup ? 'bg-amber-400/15 text-amber-300' : 'bg-white/10 text-miami-text'
                         )}
+                        aria-label={'Set ' + s.set_index + (s.is_warmup ? ', warmup' : ', working set') + '. Toggle warmup'}
                         title={s.is_warmup ? 'Warmup' : 'Working set'}
                       >
                         {s.is_warmup ? 'W' : s.set_index}
@@ -563,12 +566,13 @@ export function WorkoutLogger() {
                         disabled={s.saved}
                         title={SET_TYPE_META[s.set_type].label + ': tap to change'}
                         className={cn(
-                          'px-1.5 py-1 rounded text-[10px] font-bold uppercase tracking-wide min-w-[28px]',
+                          'min-h-[44px] px-1.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wide min-w-[44px]',
                           SET_TYPE_META[s.set_type].cls,
                           s.saved && 'opacity-70',
                         )}
                       >
-                        {SET_TYPE_META[s.set_type].short}
+                        <span className="sm:hidden">{SET_TYPE_META[s.set_type].label}</span>
+                        <span className="hidden sm:inline">{SET_TYPE_META[s.set_type].short}</span>
                       </button>
                     </td>
                     <td className="py-2" data-label="Weight">
@@ -579,7 +583,7 @@ export function WorkoutLogger() {
                         value={s.weight_kg ?? ''}
                         onChange={e => updateSet(bi, si, { weight_kg: e.target.value === '' ? null : Number(e.target.value), saved: false })}
                         disabled={s.saved}
-                        className="w-20 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
+                        aria-label={'Weight' + ", set " + s.set_index} className="w-20 min-h-[44px] bg-miami-bg border border-white/15 rounded-lg px-2 py-1 text-miami-text tabular-nums outline-none disabled:opacity-60"
                       />
                     </td>
                     <td className="py-2" data-label="Reps">
@@ -589,7 +593,7 @@ export function WorkoutLogger() {
                         value={s.reps ?? ''}
                         onChange={e => updateSet(bi, si, { reps: e.target.value === '' ? null : Number(e.target.value), saved: false })}
                         disabled={s.saved}
-                        className="w-16 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
+                        aria-label={'Reps' + ", set " + s.set_index} className="w-16 min-h-[44px] bg-miami-bg border border-white/15 rounded-lg px-2 py-1 text-miami-text tabular-nums outline-none disabled:opacity-60"
                       />
                     </td>
                     <td className="py-2" data-label="RIR">
@@ -603,7 +607,7 @@ export function WorkoutLogger() {
                         value={s.rir ?? ''}
                         onChange={e => updateSet(bi, si, { rir: e.target.value === '' ? null : Number(e.target.value), saved: false })}
                         disabled={s.saved}
-                        className="w-14 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
+                        aria-label={'RIR' + ", set " + s.set_index} className="w-16 min-h-[44px] bg-miami-bg border border-white/15 rounded-lg px-2 py-1 text-miami-text tabular-nums outline-none disabled:opacity-60"
                       />
                     </td>
                     <td className="py-2" data-label="RPE">
@@ -616,7 +620,7 @@ export function WorkoutLogger() {
                         value={s.rpe ?? ''}
                         onChange={e => updateSet(bi, si, { rpe: e.target.value === '' ? null : Number(e.target.value), saved: false })}
                         disabled={s.saved}
-                        className="w-14 bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1 text-miami-text tabular-nums focus:border-miami-violet outline-none disabled:opacity-60"
+                        aria-label={'RPE' + ", set " + s.set_index} className="w-16 min-h-[44px] bg-miami-bg border border-white/15 rounded-lg px-2 py-1 text-miami-text tabular-nums outline-none disabled:opacity-60"
                       />
                     </td>
                     <td className="py-2">
@@ -633,7 +637,7 @@ export function WorkoutLogger() {
                         <button
                           onClick={() => saveSet(bi, si)}
                           disabled={s.weight_kg == null || s.reps == null}
-                          className="px-2 py-1 rounded-md bg-gradient-to-r from-miami to-miami-violet text-white text-xs font-bold disabled:opacity-40"
+                          className="min-h-[44px] min-w-[44px] px-3 py-1 rounded-lg bg-[#C81255] hover:bg-[#A80E47] text-white text-xs font-semibold disabled:opacity-40"
                         >
                           Save
                         </button>
@@ -641,7 +645,7 @@ export function WorkoutLogger() {
                     </td>
                     <td className="py-2">
                       {!s.saved && (
-                        <button onClick={() => removeSet(bi, si)} className="text-miami-text/40 hover:text-red-tier">
+                        <button onClick={() => removeSet(bi, si)} aria-label={"Remove set " + s.set_index} className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-miami-text/65 hover:text-red-300 hover:bg-white/5">
                           <Trash2 size={14} />
                         </button>
                       )}
@@ -654,13 +658,13 @@ export function WorkoutLogger() {
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => addSet(bi)}
-                className="text-xs px-3 py-1.5 rounded-lg bg-miami-violet/15 text-miami-violet hover:bg-miami-violet/25 inline-flex items-center gap-1"
+                className="btn-secondary inline-flex items-center gap-1.5"
               >
                 <Plus size={12} /> Add set
               </button>
               <button
                 onClick={() => setShowCalc(showCalc === bi ? null : bi)}
-                className="text-xs px-3 py-1.5 rounded-lg bg-miami-violet/15 text-miami-violet hover:bg-miami-violet/25 inline-flex items-center gap-1"
+                className="btn-secondary inline-flex items-center gap-1.5"
               >
                 <Calculator size={12} /> Plates
               </button>
@@ -695,7 +699,7 @@ export function WorkoutLogger() {
       {blocks.length > 0 && (
         <button
           onClick={() => setShowExercisePicker(true)}
-          className="w-full py-3 rounded-xl border-2 border-dashed border-miami-violet/30 text-miami-violet hover:border-miami-violet/60 hover:bg-miami-violet/5 transition-colors inline-flex items-center justify-center gap-2"
+          className="w-full min-h-[48px] py-3 rounded-xl border border-dashed border-white/25 text-miami-text/85 hover:border-white/40 hover:bg-white/5 transition-colors inline-flex items-center justify-center gap-2"
         >
           <Plus size={16} /> Add another exercise
         </button>
@@ -707,7 +711,7 @@ export function WorkoutLogger() {
             <div className="p-4 border-b border-miami-violet/20">
               <input
                 autoFocus
-                placeholder="Search exercises..."
+                placeholder="Search exercises..." aria-label="Search exercises"
                 value={pickerSearch}
                 onChange={e => setPickerSearch(e.target.value)}
                 className="w-full bg-miami-bg border border-miami-violet/20 rounded-lg px-3 py-2 text-miami-text focus:border-miami-violet outline-none"
@@ -724,7 +728,7 @@ export function WorkoutLogger() {
                     <div className="text-miami-text font-medium">{ex.name}</div>
                     <div className="text-xs text-miami-text/50">{ex.subcategory ?? 'General'}</div>
                   </div>
-                  <ChevronRight size={16} className="text-miami-violet" />
+                  <ChevronRight size={16} className="text-miami-text/65" />
                 </button>
               ))}
               {filteredExercises.length === 0 && (
@@ -741,21 +745,21 @@ export function WorkoutLogger() {
 
       {/* Rest preset bar */}
       {blocks.length > 0 && (
-        <div className="flex gap-2 items-center text-xs text-miami-text/60 pt-2">
+        <div className="flex flex-wrap gap-2 items-center text-sm text-miami-text/75 pt-2">
           <span>Rest preset:</span>
           {[60, 90, 120, 180, 240].map(s => (
             <button
               key={s}
               onClick={() => { setRestSeconds(s); setRestRunning(true) }}
               className={cn(
-                'px-2 py-1 rounded',
-                restSeconds === s ? 'bg-miami-violet text-white' : 'bg-miami-violet/15 text-miami-violet hover:bg-miami-violet/25'
+                'min-h-[44px] min-w-[44px] px-2 rounded-lg border',
+                restSeconds === s ? 'bg-white/15 border-white/30 text-white' : 'border-white/10 text-miami-text/80 hover:bg-white/5'
               )}
             >
               {s < 120 ? `${s}s` : `${s/60}m`}
             </button>
           ))}
-          <span className="text-miami-text/40 ml-2 inline-flex items-center gap-1"><TrendingUp size={12} /> volume {totalSets > 0 ? `${Math.round(unit === 'lb' ? totalVolume / 0.453592 : totalVolume).toLocaleString()} ${unit}` : '-'}</span>
+          <span className="text-miami-text/70 sm:ml-2 inline-flex items-center gap-1"><TrendingUp size={12} /> volume {totalSets > 0 ? `${Math.round(unit === 'lb' ? totalVolume / 0.453592 : totalVolume).toLocaleString()} ${unit}` : '-'}</span>
         </div>
       )}
     </div>

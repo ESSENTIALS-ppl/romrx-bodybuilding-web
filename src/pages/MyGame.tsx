@@ -4,7 +4,8 @@
 // romrxbodybuilding.com build.
 
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { BASE_ASSESSMENT_HREF } from '../lib/baseAssessment'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile, type Assessment } from '../hooks/useProfile'
@@ -16,19 +17,16 @@ import { classifyVolume } from '../lib/volume'
 import { cleanTemplateText } from '../lib/templateDisplay'
 import { EmptyState } from '../components/EmptyState'
 import { Spinner } from '../components/Spinner'
-import { cn, bbTierLabel, bbTierColor } from '../lib/utils'
+import { cn, bbTierLabel } from '../lib/utils'
 import {
   Dumbbell, Layers, BookOpen, Copy, Check, ChevronRight,
-  Plus, Search, Filter, Sparkles, AlertTriangle, BarChart3, ArrowRightLeft, Activity, Wand2,
+  Plus, Search, Sparkles, AlertTriangle, BarChart3, ArrowRightLeft, Activity, Wand2,
 } from 'lucide-react'
 import { ProgramGenerator } from '../components/ProgramGenerator'
 import { BbTierPicker } from '../components/BbTierPicker'
 import { needsBbTierPick } from '../lib/bbTier'
 import {
   computeExerciseReadiness,
-  EXERCISE_DEVELOPING_PCT,
-  EXERCISE_READY_PCT,
-  exerciseReadinessLabel,
   exerciseStatus,
   exerciseStatusLabel,
   isExerciseAtRisk,
@@ -114,51 +112,36 @@ const JOINT_LABEL: Record<string, string> = {
   lumbar_ext: 'lumbar extension',
 }
 
-const STRETCH_LABEL: Record<string, { label: string; cls: string }> = {
-  high:   { label: 'High stretch', cls: 'bg-miami/20 text-miami' },
-  medium: { label: 'Mod stretch',  cls: 'bg-miami-violet/20 text-miami-violet' },
-  low:    { label: 'Peak / short', cls: 'bg-miami-violet/10 text-miami-text/60' },
+const STRETCH_LABEL: Record<string, string> = {
+  high: 'High stretch',
+  medium: 'Moderate stretch',
+  low: 'Peak / short',
 }
 
-// Unified per-exercise readiness helpers (stiffer side Math.min; 100% Ready, 90-99% Developing, <90% At Risk).
 function computeReadiness(tech: UnlockedTechnique, a: Assessment | null): number | null {
   return computeExerciseReadiness(tech, a)
 }
 
-function readinessBorder(pct: number | null): string {
-  if (pct == null) return 'border-l-4 border-miami-violet/40'
-  if (pct >= EXERCISE_READY_PCT) return 'border-l-4 border-green-tier'
-  if (pct >= EXERCISE_DEVELOPING_PCT) return 'border-l-4 border-yellow-tier'
-  return 'border-l-4 border-red-tier'
-}
-
-function readinessLabel(pct: number | null): string | null {
-  return exerciseReadinessLabel(pct)
-}
-
-function readinessTextClass(pct: number | null): string {
-  if (pct == null) return 'text-miami-text/50'
-  if (pct >= EXERCISE_READY_PCT) return 'text-green-tier'
-  if (pct >= EXERCISE_DEVELOPING_PCT) return 'text-yellow-tier'
-  return 'text-red-tier'
-}
-
 // Decision 2: status-aware styling. Unrated is neutral slate (never green).
-const UNRATED_BADGE = 'bg-slate-200 text-slate-800'
-const UNRATED_TEXT = 'text-slate-300'
-const UNRATED_BORDER = 'border-l-4 border-slate-400'
-
-function statusBorder(status: ExerciseStatus | null, pct: number | null): string {
-  if (status === 'unrated') return UNRATED_BORDER
-  if (status === 'ready' && pct == null) return 'border-l-4 border-green-tier'
-  return readinessBorder(pct)
+const STATUS_BADGE: Record<ExerciseStatus, string> = {
+  ready: 'bg-emerald-400/10 text-emerald-300',
+  developing: 'bg-amber-400/10 text-amber-300',
+  at_risk: 'bg-red-400/10 text-red-300',
+  unrated: 'bg-slate-400/15 text-slate-300',
 }
 
-function readinessBgClass(pct: number | null): string {
-  if (pct == null) return 'bg-miami-violet/15 text-miami-text/70'
-  if (pct >= EXERCISE_READY_PCT) return 'bg-green-tier-bg text-green-tier'
-  if (pct >= EXERCISE_DEVELOPING_PCT) return 'bg-yellow-tier-bg text-yellow-tier'
-  return 'bg-red-tier-bg text-red-tier'
+function uniqueMetadata(values: Array<string | null | undefined>): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const value of values) {
+    const v = value?.trim()
+    if (!v) continue
+    const key = v.toLowerCase().replace(/[_-]+/g, ' ')
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(v)
+  }
+  return out
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -175,16 +158,40 @@ const TIER_ORDINAL: Record<string, number> = {
   beginner: 1, intermediate: 2, advanced: 3,
 }
 
-// Subtle accent border for *programs* by tier - NOT the same vocabulary as
-// the traffic-light readiness used for exercise cards. Single brand-aligned
-// color with varying intensity so it can't be confused with red/yellow/green.
-function programTierBorder(tier: string | null | undefined): string {
-  switch ((tier ?? '').toLowerCase()) {
-    case 'beginner':     return 'border-l-4 border-miami-violet/40'
-    case 'intermediate': return 'border-l-4 border-miami-violet/70'
-    case 'advanced':     return 'border-l-4 border-miami'
-    default:             return 'border-l-4 border-miami-violet/20'
+function isImportedTemplate(description: string | null): boolean {
+  return /^Template workout from\s+/i.test(description?.trim() ?? '')
+}
+
+function templateFocus(t: WorkoutTemplate): string {
+  const title = cleanTemplateText(t.day_label ?? t.name) ?? ''
+  const imported = isImportedTemplate(t.description) ? (t.description ?? '') : ''
+  const source = (title + ' ' + imported.replace(/^Template workout from\s+\S+/i, '')).toLowerCase()
+  let focus = SPLIT_LABEL[t.split_type ?? ''] ?? ''
+  if (/full[ _-]?body/.test(source)) focus = 'Full Body'
+  else if (/\bupper\b/.test(source)) focus = 'Upper'
+  else if (/\blower\b/.test(source)) focus = 'Lower'
+  else if (/\bpush\b/.test(source)) focus = 'Push'
+  else if (/\bpull\b/.test(source)) focus = 'Pull'
+  else if (/\blegs\b/.test(source)) focus = 'Legs'
+  if (/heavier/.test(source)) focus = (focus ? focus + ' ' : '') + '(Heavier)'
+  return focus
+}
+
+function workoutMetadata(t: WorkoutTemplate, ex?: WorkoutExercise[]): string {
+  const parts: string[] = []
+  const focus = templateFocus(t)
+  if (focus) parts.push(focus)
+  if (ex && ex.length > 0) {
+    parts.push(ex.length + (ex.length === 1 ? ' lift' : ' lifts'))
+    const seconds = ex.reduce((sum, e) => {
+      const sets = e.sets ?? 3
+      const rest = ((e.rest_seconds_min ?? 60) + (e.rest_seconds_max ?? e.rest_seconds_min ?? 60)) / 2
+      return sum + sets * (45 + rest)
+    }, 0)
+    const minutes = Math.max(5, Math.round((seconds / 60 + 5) / 5) * 5)
+    parts.push('~' + minutes + ' min')
   }
+  return parts.join(' · ')
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -196,7 +203,26 @@ type TabKey = 'generate' | 'mesocycle' | 'templates' | 'mine' | 'library' | 'vol
 export function MyGame() {
   const { user } = useAuth()
   const { profile, assessment, entitlements, loading: profileLoading, reload } = useProfile(user?.id)
-  const [tab, setTab] = useState<TabKey>('generate')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab') as TabKey | null
+  const tab: TabKey = requestedTab && ['generate', 'mesocycle', 'templates', 'mine', 'library', 'volume'].includes(requestedTab)
+    ? requestedTab : 'generate'
+  useEffect(() => {
+    const container = document.querySelector<HTMLElement>('.training-tabs')
+    const active = container?.querySelector<HTMLElement>('button[aria-pressed="true"]')
+    if (!container || !active) return
+    const c = container.getBoundingClientRect()
+    const a = active.getBoundingClientRect()
+    if (a.left < c.left) container.scrollLeft -= c.left - a.left
+    else if (a.right > c.right) container.scrollLeft += a.right - c.right + 16
+  }, [tab, profileLoading])
+
+  const setTab = (next: TabKey) => {
+    const params = new URLSearchParams(searchParams)
+    if (next === 'generate') params.delete('tab')
+    else params.set('tab', next)
+    setSearchParams(params, { replace: true })
+  }
 
   if (profileLoading) return <Spinner />
 
@@ -205,16 +231,16 @@ export function MyGame() {
   const needsTier = needsBbTierPick(profile, entitlements)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
+        stacked
         title="My Training"
-        subtitle="Hypertrophy programs built around your mobility"
-        badge={bbTierLabel(userTier)}
-        badgeColor={bbTierColor(userTier)}
+        subtitle="Programs matched to your range of motion."
+        badge={userTier ? bbTierLabel(userTier) : undefined}
         action={
           <a
             href="/dashboard/workout"
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-miami to-miami-violet text-white font-bold text-sm shadow-[0_0_20px_-4px_rgba(255,45,120,0.6)] hover:shadow-[0_0_28px_-4px_rgba(255,45,120,0.8)] transition-all inline-flex items-center gap-2"
+            className={cn('btn-primary', 'min-h-[44px] px-4 py-2 text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap')}
           >
             <Dumbbell size={14} /> Log Workout
           </a>
@@ -224,7 +250,7 @@ export function MyGame() {
       <ColorMovement />
 
       {/* Tabs */}
-      <div className="training-tabs flex gap-1 w-full min-w-0 border-b border-miami-light overflow-x-auto overflow-y-hidden pb-2 pr-4 scroll-px-1">
+      <div className="training-tabs flex gap-1 w-full min-w-0 border-b border-white/10 overflow-x-auto overflow-y-hidden pb-2 pr-4 scroll-px-1">
         <TabBtn active={tab === 'generate'} onClick={() => setTab('generate')} icon={Wand2}>
           Generate
         </TabBtn>
@@ -250,7 +276,7 @@ export function MyGame() {
         : <ProgramGenerator assessment={assessment} onSaved={() => setTab('mine')} />)}
       {tab === 'mesocycle' && <MesocyclePanel />}
       {tab === 'templates' && <TemplatesPanel userTier={userTier} />}
-      {tab === 'mine' && <MyWorkoutsPanel userId={user?.id} />}
+      {tab === 'mine' && <MyWorkoutsPanel userId={user?.id} onBrowseTemplates={() => setTab('templates')} />}
       {tab === 'library' && <ExerciseLibraryPanel assessment={assessment} needsTier={needsTier} onTierPicked={reload} />}
       {tab === 'volume' && <VolumePanel />}
     </div>
@@ -262,12 +288,14 @@ function TabBtn({
 }: { active: boolean; onClick: () => void; icon: React.ComponentType<{ size?: number }>; children: React.ReactNode }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         'flex items-center justify-center gap-1.5 px-1.5 md:px-3 py-2 min-h-[44px] shrink-0 whitespace-nowrap text-[13px] md:text-sm font-semibold border-b-2 transition-colors focus-visible:-outline-offset-2',
         active
           ? 'border-miami text-miami'
-          : 'border-transparent text-miami-text/60 hover:text-miami',
+          : 'border-transparent text-miami-text/75 hover:text-white',
       )}
     >
       <span className="hidden md:inline-flex shrink-0" aria-hidden="true"><Icon size={14} /></span>
@@ -297,11 +325,29 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
       .select('id, sport, tier, name, description, day_label, split_type, source_program, notes, is_template')
       .eq('sport', 'bodybuilding')
       .eq('is_template', true)
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (!active) return
         if (error) setError(error.message)
-        else setTemplates((data as WorkoutTemplate[]) ?? [])
-        setLoading(false)
+        else {
+          const list = (data as WorkoutTemplate[]) ?? []
+          setTemplates(list)
+          if (list.length > 0) {
+            const { data: rows, error: exError } = await supabase
+              .from('workout_exercises')
+              .select('id, workout_id, position, exercise_name, sets, reps_min, reps_max, rest_seconds_min, rest_seconds_max, target_notes, technique_id')
+              .in('workout_id', list.map(t => t.id))
+              .order('position')
+            if (active && !exError && rows) {
+              const groupedRows: Record<string, WorkoutExercise[]> = {}
+              for (const t of list) groupedRows[t.id] = []
+              for (const row of rows as WorkoutExercise[]) {
+                ;(groupedRows[row.workout_id] ??= []).push(row)
+              }
+              setExercises(prev => ({ ...groupedRows, ...prev }))
+            }
+          }
+        }
+        if (active) setLoading(false)
       })
     return () => { active = false }
   }, [])
@@ -387,10 +433,6 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
             key={tier}
             title={
               <span className="flex items-center gap-2">
-                <span className={cn('inline-block w-2 h-2 rounded-full',
-                  tier === 'beginner' ? 'bg-miami-violet/50'
-                  : tier === 'intermediate' ? 'bg-miami-violet'
-                  : 'bg-miami')} />
                 <span className="capitalize">{tier} hypertrophy</span>
                 <span className="text-xs font-normal text-miami-text/60">
                   · {SPLIT_LABEL[list[0]?.split_type ?? ''] ?? '-'}
@@ -399,33 +441,34 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
               </span>
             }
           >
-            <div className="divide-y divide-miami-violet/15">
+            <div className="divide-y divide-white/10">
               {list.map(t => {
                 const isOpen = expanded === t.id
                 const ex = exercises[t.id]
                 return (
                   <div key={t.id}>
                     <button
+                      type="button"
+                      aria-expanded={isOpen}
                       onClick={() => toggle(t.id)}
-                      className={cn(
-                        'w-full text-left py-3 pl-3 pr-2 flex items-center gap-3 hover:bg-miami-violet/10 transition-colors rounded-lg',
-                        programTierBorder(t.tier),
-                      )}
+                      className="w-full text-left py-3.5 px-2 flex items-center gap-3 hover:bg-white/5 transition-colors rounded-lg"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-miami-text truncate">{cleanTemplateText(t.day_label)}</p>
-                        {cleanDescription(t.description) && (
-                          <p className="text-xs text-miami-text/60 mt-0.5 truncate">{cleanDescription(t.description)}</p>
+                        <p className="text-sm font-semibold text-miami-text">{cleanTemplateText(t.day_label ?? t.name)}</p>
+                        {(isImportedTemplate(t.description) ? workoutMetadata(t, ex) : cleanDescription(t.description)) && (
+                          <p className="text-xs text-miami-text/70 mt-1">{isImportedTemplate(t.description) ? workoutMetadata(t, ex) : cleanDescription(t.description)}</p>
                         )}
                       </div>
-                      <ChevronRight
-                        size={16}
-                        className={cn('text-miami-text/60 transition-transform shrink-0', isOpen && 'rotate-90')}
-                      />
+                      <span className="w-11 h-11 -my-2 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                        <ChevronRight
+                          size={18}
+                          className={cn('text-miami-text/70 transition-transform', isOpen && 'rotate-90')}
+                        />
+                      </span>
                     </button>
 
                     {isOpen && (
-                      <div className="bg-miami-violet/10 px-3 py-3 space-y-2 rounded-lg">
+                      <div className="bg-white/[0.03] px-3 py-4 mb-2 space-y-3 rounded-lg">
                         {!ex && <Spinner />}
                         {ex && ex.length === 0 && (
                           <p className="text-xs text-miami-text/60 italic">No exercises in this template.</p>
@@ -434,7 +477,7 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                           <ol className="space-y-1.5 text-sm">
                             {ex.map(e => (
                               <li key={e.id} className="flex items-start gap-2">
-                                <span className="text-miami font-bold w-5 shrink-0">{e.position}.</span>
+                                <span className="text-miami-text/60 font-medium w-5 shrink-0 tabular-nums">{e.position}.</span>
                                 <div className="flex-1 min-w-0">
                                   <p className="font-medium text-miami-text">{e.exercise_name}</p>
                                   <p className="text-xs text-miami-text/60">
@@ -454,12 +497,12 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                             onClick={() => clone(t.id)}
                             disabled={cloning === t.id || locked}
                             className={cn(
-                              'flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors',
+                              'flex items-center gap-1.5 min-h-[44px] text-sm font-semibold px-4 py-2 rounded-lg transition-colors',
                               locked
-                                ? 'bg-miami-violet/10 text-miami-text/40 cursor-not-allowed'
+                                ? 'bg-white/5 text-miami-text/50 cursor-not-allowed'
                                 : cloned[t.id]
                                 ? 'bg-green-tier-bg text-green-tier'
-                                : 'bg-miami text-white hover:bg-miami-dark',
+                                : 'btn-primary',
                             )}
                           >
                             {locked
@@ -489,14 +532,13 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
 //  My Workouts - user-owned clones
 // ────────────────────────────────────────────────────────────────────────────
 
-function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
+function MyWorkoutsPanel({ userId, onBrowseTemplates }: { userId: string | undefined; onBrowseTemplates: () => void }) {
   const [items, setItems] = useState<WorkoutTemplate[]>([])
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [exercises, setExercises] = useState<Record<string, WorkoutExercise[]>>({})
   // Logged-set totals per workout (sets and volume), so a logged session is not a bare name with a dash.
   const [logged, setLogged] = useState<Record<string, { sets: number; volumeLb: number }>>({})
-  const navigate = useNavigate()
 
   useEffect(() => {
     if (!userId) return
@@ -565,9 +607,9 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
       <EmptyState
         icon={Dumbbell}
         title="No workouts yet"
-        description="Generate a ROM-tuned program in the Generate tab, or add a template from Templates."
+        description="Build a program or pick a template."
         action={
-          <button onClick={() => navigate('?')} className="btn-primary text-sm">
+          <button onClick={onBrowseTemplates} className="btn-primary min-h-[44px] text-sm">
             <Plus size={14} className="inline mr-1" /> Browse templates
           </button>
         }
@@ -582,18 +624,23 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
       <div
         key={w.id}
         className={cn(
-          'rounded-2xl border border-miami-violet/20 bg-miami-ink/70 overflow-hidden transition-shadow',
-          isOpen && 'shadow-[0_0_20px_-6px_rgba(255,45,120,0.45)]',
-          programTierBorder(w.tier),
+          'rounded-2xl border border-white/10 bg-miami-ink overflow-hidden transition-colors',
+          isOpen && 'border-white/25',
         )}
       >
         <button
+          type="button"
+          aria-expanded={isOpen}
           onClick={() => toggle(w.id)}
-          className="w-full text-left p-4 flex items-start justify-between gap-2 hover:bg-miami-violet/10 transition-colors"
+          className="w-full text-left p-5 flex items-start justify-between gap-3 hover:bg-white/5 transition-colors"
         >
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-miami-text text-sm">{cleanTemplateText(w.name)}</p>
-            {cleanDescription(w.description) && <p className="text-xs text-miami-text/60 mt-1 line-clamp-2">{cleanDescription(w.description)}</p>}
+            {(isImportedTemplate(w.description) ? workoutMetadata(w, ex) : cleanDescription(w.description)) && (
+              <p className="text-xs text-miami-text/70 mt-1 line-clamp-2">
+                {isImportedTemplate(w.description) ? workoutMetadata(w, ex) : cleanDescription(w.description)}
+              </p>
+            )}
             {logged[w.id] && (
               <p className="text-xs text-miami-text/60 mt-1 tabular-nums">
                 {logged[w.id].sets} {logged[w.id].sets === 1 ? 'set' : 'sets'} · {Math.round(logged[w.id].volumeLb).toLocaleString()} lb volume
@@ -601,20 +648,20 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {w.tier && <span className="text-[10px] uppercase tracking-wide font-bold text-miami bg-miami/15 px-2 py-0.5 rounded-full">{w.tier}</span>}
+            {w.tier && <span className="text-xs capitalize text-miami-text/70">{w.tier}</span>}
             <ChevronRight size={16} className={cn('text-miami-text/60 transition-transform', isOpen && 'rotate-90')} />
           </div>
         </button>
 
         {isOpen && (
-          <div className="bg-miami-violet/10 px-4 pb-4 pt-1 space-y-2">
+          <div className="bg-white/[0.03] px-5 pb-5 pt-4 space-y-3">
             {!ex && <Spinner />}
             {ex && ex.length === 0 && <p className="text-xs text-miami-text/60 italic">No exercises in this workout.</p>}
             {ex && ex.length > 0 && (
               <ol className="space-y-1.5 text-sm">
                 {ex.map(e => (
                   <li key={e.id} className="flex items-start gap-2">
-                    <span className="text-miami font-bold w-5 shrink-0">{e.position}.</span>
+                    <span className="text-miami-text/60 font-medium w-5 shrink-0 tabular-nums">{e.position}.</span>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-miami-text">{e.exercise_name}</p>
                       <p className="text-xs text-miami-text/60">
@@ -630,7 +677,7 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
             <div className="pt-2 flex justify-end">
               <a
                 href={`/dashboard/workout?w=${w.id}&name=${encodeURIComponent(cleanTemplateText(w.name) ?? w.name)}`}
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-miami text-white hover:bg-miami-dark transition-colors"
+                className="btn-primary flex items-center gap-1.5 min-h-[44px] text-sm"
               >
                 <Dumbbell size={12} /> Log this workout
               </a>
@@ -673,12 +720,17 @@ function ExerciseLibraryPanel({
   const [loading, setLoading] = useState(true)
   const [cat, setCat] = useState<Category>('All')
   const [q, setQ] = useState('')
-  const [readyOnly, setReadyOnly] = useState(false)
+  const [readinessFilter, setReadinessFilter] = useState<ExerciseStatus | 'all'>('all')
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [visibleCount, setVisibleCount] = useState(24)
+  const [loadError, setLoadError] = useState(false)
+  const [showLegend, setShowLegend] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
     setLoading(true)
+    setLoadError(false)
     // unlocked_techniques_v is already filtered server-side by the user's
     // active_sport + active_bb_tier (see fix in PR #1).
     // We also pull *_min columns so we can compute traffic-light readiness
@@ -689,13 +741,22 @@ function ExerciseLibraryPanel({
       .eq('sport', 'bodybuilding')
       .order('category')
       .order('name')
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!active) return
-        setItems((data as UnlockedTechnique[]) ?? [])
+        if (error) setLoadError(true)
+        else setItems((data as UnlockedTechnique[]) ?? [])
+        setLoading(false)
+      }, () => {
+        if (!active) return
+        setLoadError(true)
         setLoading(false)
       })
     return () => { active = false }
-  }, [])
+  }, [attempt])
+
+  useEffect(() => {
+    setVisibleCount(24)
+  }, [cat, q, readinessFilter])
 
   // Decorate items with their readiness pct (computed once when items or
   // assessment changes), then filter.
@@ -732,15 +793,28 @@ function ExerciseLibraryPanel({
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return decorated.filter(({ it }) => {
+    return decorated.filter(({ it, status }) => {
       if (cat !== 'All' && it.category !== cat) return false
-      if (needle && !it.name.toLowerCase().includes(needle)) return false
-      if (readyOnly && !isExerciseReady(it, assessment)) return false
+      if (needle && ![it.name, it.primary_muscle, it.category, it.subcategory].some(v => v?.toLowerCase().includes(needle))) return false
+      if (readinessFilter !== 'all' && (status ?? 'unrated') !== readinessFilter) return false
       return true
     })
-  }, [decorated, cat, q, readyOnly])
+  }, [decorated, cat, q, readinessFilter])
 
   if (loading) return <Spinner />
+
+  if (loadError) {
+    return (
+      <div role="alert">
+        <EmptyState
+          icon={AlertTriangle}
+          title="Could not load exercises"
+          description="Check your connection and try again."
+          action={<button type="button" className="btn-primary min-h-[44px] text-sm" onClick={() => setAttempt(a => a + 1)}>Try again</button>}
+        />
+      </div>
+    )
+  }
 
   if (items.length === 0) {
     // Pack owner with no tier: pick it right here (replaces the "go to Settings" text).
@@ -757,25 +831,28 @@ function ExerciseLibraryPanel({
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[180px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-miami-text/60" />
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="relative flex-1 min-w-0">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-miami-text/70" aria-hidden="true" />
           <input
+            type="search"
+            aria-label="Search exercises"
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder="Search exercises…"
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-miami-violet/30 focus:outline-none focus:border-miami transition-colors bg-miami-ink/60 text-miami-text placeholder:text-miami-text/40"
+            placeholder="Search exercises or muscles"
+            className="w-full min-h-[44px] pl-10 pr-3 py-2 text-base sm:text-sm rounded-xl border border-white/15 focus:outline-none focus:border-white/40 transition-colors bg-miami-ink text-miami-text"
           />
         </div>
-        <div className="flex items-center gap-1">
-          <Filter size={12} className="text-miami-text/60 mr-1" />
+        <div className="grid grid-cols-5 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1" role="group" aria-label="Exercise category">
           {(['All', ...BB_CATEGORIES] as Category[]).map(c => (
             <button
               key={c}
+              type="button"
+              aria-pressed={cat === c}
               onClick={() => setCat(c)}
               className={cn(
-                'text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors',
-                cat === c ? 'bg-miami text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+                'min-h-[44px] min-w-0 px-1 sm:px-3 text-sm font-medium rounded-lg transition-colors',
+                cat === c ? 'bg-white/15 text-white' : 'text-miami-text/75 hover:bg-white/5 hover:text-white',
               )}
             >
               {c}
@@ -784,161 +861,120 @@ function ExerciseLibraryPanel({
         </div>
       </div>
 
-      {/* Readiness legend + filter */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-3 text-miami-text/70">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-green-tier" /> Ready (100%)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-yellow-tier" /> Developing (90-99%)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-red-tier" /> At Risk (&lt;90%)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-3 rounded-sm bg-slate-400" /> Unrated (joint skipped)
-          </span>
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 min-w-0">
+            <p className="text-sm text-miami-text/75 whitespace-nowrap" aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? 'exercise' : 'exercises'}
+            </p>
+            <button type="button" aria-expanded={showLegend} aria-controls="readiness-legend" aria-label="What these readiness labels mean" title="What these readiness labels mean" onClick={() => setShowLegend(v => !v)} className="inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] text-sm text-miami-text/75 hover:text-white cursor-pointer">
+              <span className="w-5 h-5 rounded-full border border-white/25 inline-flex items-center justify-center text-xs" aria-hidden="true">?</span>
+              <span className="hidden sm:inline">What these mean</span>
+            </button>
+          </div>
+          <select
+            aria-label="Readiness"
+            value={readinessFilter}
+            onChange={e => setReadinessFilter(e.target.value as ExerciseStatus | 'all')}
+            className="min-h-[44px] rounded-xl border border-white/15 px-3 text-sm text-miami-text"
+          >
+            <option value="all">Readiness: All</option>
+            <option value="ready">Ready</option>
+            <option value="developing">Developing</option>
+            <option value="at_risk">At Risk</option>
+            <option value="unrated">Unrated</option>
+          </select>
         </div>
-        <button
-          onClick={() => setReadyOnly(v => !v)}
-          className={cn(
-            'text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors',
-            readyOnly
-              ? 'bg-green-tier text-white'
-              : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
-          )}
-        >
-          {readyOnly ? '✓ Ready only' : 'Ready only'}
-        </button>
-      </div>
-
-      <p className="text-xs text-miami-text/60">
-        {filtered.length} of {items.length} exercises shown
-        {!assessment && (
-          <span className="ml-2 text-yellow-tier">· Complete your assessment to unlock readiness colors</span>
+        {showLegend && (
+        <ul id="readiness-legend" className="grid grid-cols-1 sm:grid-cols-2 gap-2 py-3 text-sm text-miami-text/80">
+          <li><span className="font-semibold text-emerald-300">Ready</span>: 100% of the required range, or no mobility minimum</li>
+          <li><span className="font-semibold text-amber-300">Developing</span>: 90-99% of the required range</li>
+          <li><span className="font-semibold text-red-300">At Risk</span>: below 90% of the required range</li>
+          <li><span className="font-semibold text-slate-300">Unrated</span>: a required joint was not measured</li>
+        </ul>
         )}
-      </p>
+      </div>
+      {!assessment && (
+        <p className="text-sm text-amber-300">Complete your assessment to see exercise readiness.</p>
+      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-        {filtered.map(({ it, pct, status }) => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
+        {filtered.slice(0, visibleCount).map(({ it, pct, status }) => {
           const stretch = it.stretch_emphasis ? STRETCH_LABEL[it.stretch_emphasis] : null
-          const isRed = isExerciseAtRisk(pct)
+          const isRed = status === 'at_risk' || isExerciseAtRisk(pct)
           const isExpanded = expandedId === it.id
-          const sub = isRed ? findSubstitution(it) : null
+          const sub = isRed && isExpanded ? findSubstitution(it) : null
           const limiting = it.limiting_joint
           const jointLabel = limiting ? (JOINT_LABEL[limiting] ?? limiting) : null
+          const displayStatus: ExerciseStatus = status ?? 'unrated'
+          const metadata = uniqueMetadata([it.primary_muscle, it.category, it.subcategory])
+          const detailId = 'exercise-detail-' + it.id
           return (
             <div
               key={it.id}
-              className={cn(
-                'rounded-xl bg-miami-ink/70 border border-miami-violet/20 p-3 transition-shadow',
-                statusBorder(status, pct),
-                isRed && 'cursor-pointer hover:shadow-[0_0_18px_-6px_rgba(255,45,120,0.5)]',
-              )}
-              onClick={() => { if (isRed) setExpandedId(isExpanded ? null : it.id) }}
+              data-testid="exercise-card"
+              className="rounded-xl bg-miami-ink border border-white/10 min-w-0"
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-medium text-miami-text leading-tight">{it.name}</p>
-                {status === 'unrated' ? (
+              <button
+                type="button"
+                aria-expanded={isExpanded}
+                aria-controls={isExpanded ? detailId : undefined}
+                aria-label={(isExpanded ? 'Hide details for ' : 'Show details for ') + it.name}
+                onClick={() => setExpandedId(isExpanded ? null : it.id)}
+                className="w-full min-h-[44px] text-left px-4 py-3 rounded-xl hover:bg-white/[0.03] transition-colors"
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-miami-text leading-snug min-w-0">{it.name}</span>
                   <span
-                    className={cn(
-                      'text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded shrink-0',
-                      UNRATED_BADGE,
-                    )}
-                    data-readiness-status="unrated"
+                    className={cn('text-xs font-medium px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap', STATUS_BADGE[displayStatus])}
+                    data-readiness-status={status ?? 'unrated'}
                   >
-                    Unrated
+                    {exerciseStatusLabel(displayStatus)}
                   </span>
-                ) : status === 'ready' && pct == null ? (
-                  <span
-                    className="text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded shrink-0 bg-green-tier-bg text-green-tier"
-                    data-readiness-status="ready"
-                  >
-                    Ready
+                </span>
+                <span className="flex items-center justify-between gap-2 mt-1.5">
+                  <span className="text-xs text-miami-text/70 min-w-0">
+                    {metadata.join(' · ')}
+                    {isRed && <span className="text-red-300"> · Reduced stretch stimulus</span>}
                   </span>
-                ) : pct != null ? (
-                  <span
-                    className={cn(
-                      'text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded shrink-0',
-                      readinessBgClass(pct),
-                    )}
-                    title={readinessLabel(pct) ?? undefined}
-                    data-readiness-status={status ?? undefined}
-                  >
-                    {pct}%
-                  </span>
-                ) : it.tier && (
-                  <span className="text-[10px] uppercase tracking-wide font-bold text-miami bg-miami/15 px-1.5 py-0.5 rounded shrink-0">
-                    {it.tier[0]}
-                  </span>
-                )}
-              </div>
+                  <ChevronRight size={15} aria-hidden="true" className={cn('shrink-0 text-miami-text/70 transition-transform', isExpanded && 'rotate-90')} />
+                </span>
+              </button>
 
-              {/* Muscle + stretch-emphasis badges (the hypertrophy layer) */}
-              <div className="flex flex-wrap items-center gap-1 mt-1.5">
-                {it.primary_muscle && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-miami-violet/15 text-miami-text/80">
-                    {it.primary_muscle}
-                  </span>
-                )}
-                {stretch && (
-                  <span className={cn('text-[10px] font-semibold px-1.5 py-0.5 rounded', stretch.cls)}>
-                    {stretch.label}
-                  </span>
-                )}
-              </div>
-
-              <p className="text-[11px] text-miami-text/60 mt-1">
-                {it.category}{it.subcategory ? ` · ${it.subcategory}` : ''}
-                {status === 'unrated' ? (
-                  <span className={cn('ml-1.5 font-semibold', UNRATED_TEXT)}>
-                    · {exerciseStatusLabel(status)}
-                  </span>
-                ) : pct != null ? (
-                  <span className={cn('ml-1.5 font-semibold', readinessTextClass(pct))}>
-                    · {readinessLabel(pct)}
-                  </span>
-                ) : status === 'ready' && (
-                  <span className="ml-1.5 font-semibold text-green-tier">
-                    · Ready
-                  </span>
-                )}
-              </p>
-
-              {/* ROM differentiator: only when readiness is red */}
-              {isRed && (
-                <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-red-tier">
-                  <AlertTriangle size={12} />
-                  Reduced stretch stimulus
-                  <ChevronRight size={12} className={cn('ml-auto transition-transform', isExpanded && 'rotate-90')} />
-                </div>
-              )}
-
-              {isRed && isExpanded && (
-                <div className="mt-2 pt-2 border-t border-red-tier/20 space-y-2 text-[11px]" onClick={e => e.stopPropagation()}>
-                  <p className="text-miami-text/80 leading-snug">
-                    Your{jointLabel ? ` ${jointLabel}` : ' mobility'} limits the bottom of <span className="font-semibold text-miami-text">{it.name}</span>
-                    {it.stretch_emphasis === 'high' && <>: and this is a <span className="text-miami font-semibold">high-stretch</span> movement, so you lose the most growth-driving part of the rep.</>}
-                    {it.stretch_emphasis !== 'high' && <>, cutting the lengthened-position stimulus.</>}
+              {isExpanded && (
+                <div id={detailId} className="mx-4 pb-4 pt-3 border-t border-white/10 space-y-2 text-sm text-miami-text/80 leading-relaxed">
+                  <p>
+                    {pct != null
+                      ? 'Readiness: ' + pct + '%'
+                      : displayStatus === 'ready'
+                        ? 'No mobility minimum for this exercise.'
+                        : 'Not measured: a required joint has no measurement.'}
+                    {stretch ? ' · ' + stretch : ''}
                   </p>
-                  {it.rom_note && (
-                    <p className="flex items-start gap-1 text-miami-violet">
-                      <Activity size={12} className="mt-0.5 shrink-0" />
-                      <span><span className="font-semibold">Mobility Rx:</span> {it.rom_note}</span>
-                    </p>
+                  {displayStatus === 'unrated' && (
+                    <a href={BASE_ASSESSMENT_HREF} className="inline-flex items-center min-h-[44px] underline underline-offset-4 text-miami-text">
+                      Update your assessment
+                    </a>
                   )}
-                  {sub ? (
-                    <p className="flex items-start gap-1 text-green-tier">
-                      <ArrowRightLeft size={12} className="mt-0.5 shrink-0" />
-                      <span><span className="font-semibold">Swap to:</span> {sub.name}: same {it.primary_muscle} target, hits it without the {jointLabel ?? 'mobility'} demand.</span>
-                    </p>
-                  ) : (
-                    <p className="flex items-start gap-1 text-miami-text/60">
-                      <ArrowRightLeft size={12} className="mt-0.5 shrink-0" />
-                      <span>Reduce range to a pain-free depth and load the partial: or work the mobility Rx first.</span>
-                    </p>
+                  {isRed && (
+                    <>
+                      <p>
+                        Your{jointLabel ? ' ' + jointLabel : ' mobility'} limits the bottom of <span className="font-semibold text-miami-text">{it.name}</span>.
+                      </p>
+                      {sub ? (
+                        <p className="flex items-start gap-1.5 text-emerald-300">
+                          <ArrowRightLeft size={14} className="mt-1 shrink-0" aria-hidden="true" />
+                          <span><span className="font-semibold">Swap to:</span> {sub.name}, which targets the same muscle{it.primary_muscle ? ' (' + it.primary_muscle + ')' : ''}.</span>
+                        </p>
+                      ) : (
+                        <p className="flex items-start gap-1.5 text-miami-text/75">
+                          <ArrowRightLeft size={14} className="mt-1 shrink-0" aria-hidden="true" />
+                          <span>Use a comfortable range or choose another exercise for the same muscle.</span>
+                        </p>
+                      )}
+                    </>
                   )}
+                  {it.rom_note && <p>{it.rom_note}</p>}
                 </div>
               )}
             </div>
@@ -946,8 +982,34 @@ function ExerciseLibraryPanel({
         })}
       </div>
 
+      {filtered.length > visibleCount && (
+        <div className="flex flex-col items-center gap-2 pt-3">
+          <p className="text-xs text-miami-text/70">Showing {visibleCount} of {filtered.length}</p>
+          <button
+            type="button"
+            onClick={() => setVisibleCount(n => n + 24)}
+            className="btn-secondary w-full sm:w-auto"
+          >
+            Show more exercises
+          </button>
+        </div>
+      )}
+
       {filtered.length === 0 && (
-        <p className="text-sm text-miami-text/60 text-center py-8">No exercises match your filters.</p>
+        <EmptyState
+          icon={Search}
+          title="No exercises match your filters"
+          description="Try another search or clear your filters."
+          action={
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => { setQ(''); setCat('All'); setReadinessFilter('all') }}
+            >
+              Clear filters
+            </button>
+          }
+        />
       )}
     </div>
   )
@@ -1076,28 +1138,31 @@ function MesocycleCard() {
 
   if (!meso) {
     return (
-      <SectionCard title={<span className="flex items-center gap-2"><Activity size={15} className="text-miami" /> Start a mesocycle</span>}>
-        <p className="text-xs text-miami-text/70 mb-3">
-          A mesocycle is a progressive training block. You ramp volume from MEV toward MRV week over week and drop RIR (push closer to failure) as you go, then deload on the final week. Your Volume board and ROMBot track you against the plan and set your target RIR automatically when you log.
+      <SectionCard title={<span className="flex items-center gap-2"><Activity size={16} className="text-miami-text/75" aria-hidden="true" /> Start a mesocycle</span>}>
+        <p className="text-sm text-miami-text/75 mb-5 leading-relaxed">
+          Build weekly sets over several weeks, finish each set closer to failure, and deload in the final week.
         </p>
 
-        <label className="block text-[11px] font-semibold text-miami-text/60 mb-1">Block name (optional)</label>
+        <label htmlFor="mesocycle-name" className="block text-sm font-medium text-miami-text/80 mb-2">Block name (optional)</label>
         <input
+          id="mesocycle-name"
           value={name}
           onChange={e => setName(e.target.value)}
           placeholder={`${weeks}-Week Hypertrophy Block`}
-          className="w-full text-sm rounded-lg px-3 py-2 mb-3"
+          className="w-full min-h-[44px] border rounded-lg px-3 py-2 mb-5"
         />
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-miami-text/60">Length:</span>
+          <span className="w-full sm:w-auto text-sm text-miami-text/75">Length</span>
           {[3, 4, 5, 6, 8].map(w => (
             <button
               key={w}
+              type="button"
+              aria-pressed={weeks === w}
               onClick={() => setWeeks(w)}
               className={cn(
-                'text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors',
-                weeks === w ? 'bg-miami text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+                'min-h-[44px] min-w-[44px] text-sm font-medium px-3 rounded-lg border transition-colors',
+                weeks === w ? 'bg-white/15 border-white/30 text-white' : 'bg-transparent border-white/10 text-miami-text/80 hover:bg-white/5',
               )}
             >
               {w} wk
@@ -1106,12 +1171,12 @@ function MesocycleCard() {
           <button
             onClick={start}
             disabled={busy}
-            className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-gradient-to-r from-miami to-miami-violet text-white disabled:opacity-50"
+            className="btn-primary w-full sm:w-auto sm:ml-auto mt-2 sm:mt-0 min-h-[44px] text-sm"
           >
             {busy ? 'Starting…' : 'Start block'}
           </button>
         </div>
-        <p className="text-[11px] text-miami-text/50 mt-2">The last week is always a deload (RIR 4–5, ~50% volume). A {weeks}-week block = {weeks - 1} working weeks + 1 deload.</p>
+        <p className="text-sm text-miami-text/70 mt-4">The last week is always a deload at about half the volume. A {weeks}-week block = {weeks - 1} working weeks + 1 deload.</p>
       </SectionCard>
     )
   }
@@ -1121,7 +1186,7 @@ function MesocycleCard() {
     <SectionCard
       title={
         <span className="flex items-center gap-2">
-          <Activity size={15} className="text-miami" /> {meso.name}
+          <Activity size={16} className="text-miami-text/75" aria-hidden="true" /> {meso.name}
           <span className="text-xs font-normal text-miami-text/60">· Week {meso.current_week} of {meso.weeks}</span>
         </span>
       }
@@ -1136,9 +1201,9 @@ function MesocycleCard() {
               key={wk}
               className={cn(
                 'flex-1 h-2 rounded-full',
-                wk < meso.current_week ? 'bg-green-tier'
-                : wk === meso.current_week ? (isDeload ? 'bg-yellow-tier' : 'bg-miami')
-                : isDeload ? 'bg-yellow-tier/25' : 'bg-miami-violet/20',
+                wk < meso.current_week ? 'bg-emerald-400/70'
+                : wk === meso.current_week ? (isDeload ? 'bg-amber-300' : 'bg-miami-text')
+                : isDeload ? 'bg-amber-300/25' : 'bg-white/10',
               )}
               title={isDeload ? `Week ${wk} · Deload` : `Week ${wk}`}
             />
@@ -1148,27 +1213,27 @@ function MesocycleCard() {
 
       <div className={cn(
         'rounded-lg px-3 py-2 mb-3 border',
-        plan.deload ? 'bg-yellow-tier-bg border-yellow-tier/30' : 'bg-miami-violet/10 border-miami-violet/20',
+        plan.deload ? 'bg-amber-400/10 border-amber-300/20' : 'bg-white/[0.03] border-white/10',
       )}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <span className="text-miami-text/60">Target RIR <span className="font-bold text-miami-text">{plan.rir}</span></span>
           <span className="text-miami-text/60">Volume <span className="font-bold text-miami-text">{plan.volume}</span></span>
         </div>
-        <p className={cn('text-xs mt-1 font-medium', plan.deload ? 'text-yellow-tier' : 'text-miami-text/80')}>{plan.note}</p>
+        <p className={cn('text-xs mt-1 font-medium', plan.deload ? 'text-amber-300' : 'text-miami-text/80')}>{plan.note}</p>
       </div>
 
       <div className="flex items-center gap-2">
         <button
           onClick={() => advance(-1)}
           disabled={meso.current_week <= 1}
-          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30 disabled:opacity-40"
+          className="btn-secondary disabled:opacity-40"
         >
           ← Prev week
         </button>
         {meso.current_week < meso.weeks ? (
           <button
             onClick={() => advance(1)}
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-miami text-white hover:bg-miami-dark"
+            className="btn-primary min-h-[44px] text-sm"
           >
             Next week →
           </button>
@@ -1176,14 +1241,14 @@ function MesocycleCard() {
           <button
             onClick={complete}
             disabled={busy}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-tier-bg text-green-tier border border-green-tier/40 hover:bg-green-tier/20 disabled:opacity-50"
+            className="btn-primary min-h-[44px] text-sm"
           >
             {busy ? 'Finishing…' : 'Complete block'}
           </button>
         )}
         <button
           onClick={complete}
-          className="ml-auto text-xs text-miami-text/40 hover:text-red-tier"
+          className="ml-auto min-h-[44px] px-2 text-sm text-miami-text/70 hover:text-red-300"
         >
           End early
         </button>
@@ -1195,30 +1260,32 @@ function MesocycleCard() {
 // Mesocycle tab content: the block manager + a short explainer of how the
 // phases drive RIR and volume across the program.
 function MesocyclePanel() {
+  const phases = [
+    ['Early weeks', 'Leave 3-4 reps in reserve. Add 1-2 sets per muscle each week.'],
+    ['Middle weeks', 'Leave 2-3 reps in reserve. Build toward your target weekly sets.'],
+    ['Late weeks', 'Leave 1-2 reps in reserve. This is the hardest phase before the deload.'],
+    ['Final week', 'Leave 4-5 reps in reserve and cut volume by about half.'],
+  ]
   return (
     <div className="space-y-4">
       <MesocycleCard />
-      <SectionCard title="How your block progresses">
-        <div className="space-y-2 text-xs text-miami-text/80">
-          <div className="flex items-start gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-miami mt-1 shrink-0" />
-            <p><span className="font-semibold text-miami-text">Accumulation (early weeks)</span>: RIR 3–4, volume MEV → low MAV. Add 1–2 sets per muscle each week.</p>
-          </div>
-          <div className="flex items-start gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-miami mt-1 shrink-0" />
-            <p><span className="font-semibold text-miami-text">Build (mid)</span>: RIR 2–3, volume mid-MAV. Push sets toward your MAV ceiling.</p>
-          </div>
-          <div className="flex items-start gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-miami mt-1 shrink-0" />
-            <p><span className="font-semibold text-miami-text">Overreach (late)</span>: RIR 1–2, volume high-MAV → MRV. Hardest week before the deload.</p>
-          </div>
-          <div className="flex items-start gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-yellow-tier mt-1 shrink-0" />
-            <p><span className="font-semibold text-miami-text">Deload (final week)</span>: RIR 4–5, ~50% volume. Recover, then start the next block.</p>
-          </div>
-          <p className="pt-1 text-miami-text/60">When you log a workout, the set’s target RIR is filled in from your current week automatically. ROMBot reads your block and tailors its coaching to the phase.</p>
+      <details className="disclosure rounded-2xl border border-white/10 bg-miami-ink px-5">
+        <summary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-semibold text-miami-text">
+          How your block progresses
+          <ChevronRight size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
+        </summary>
+        <div className="pb-5 space-y-4 text-sm text-miami-text/80">
+          <dl className="divide-y divide-white/10">
+            {phases.map(([name, text]) => (
+              <div key={name} className="py-3 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-4">
+                <dt className="font-semibold text-miami-text">{name}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-miami-text/70">When you log a workout, the target reps in reserve (RIR) are filled in from your current week.</p>
         </div>
-      </SectionCard>
+      </details>
     </div>
   )
 }
@@ -1270,14 +1337,16 @@ function VolumeBoard({
   return (
     <div className="space-y-4">
       {/* Logged vs Planned toggle */}
-      <div className="flex items-center gap-1 p-0.5 rounded-lg bg-miami-violet/10 w-fit">
+      <div className="flex items-center gap-1 p-1 rounded-xl border border-white/10 bg-white/[0.03] w-fit" role="group" aria-label="Volume view">
         {(['logged', 'planned'] as VolumeMode[]).map(m => (
           <button
             key={m}
+            type="button"
+            aria-pressed={mode === m}
             onClick={() => setMode(m)}
             className={cn(
-              'text-xs font-semibold px-3 py-1.5 rounded-md transition-colors capitalize',
-              mode === m ? 'bg-miami text-white' : 'text-miami-text/70 hover:text-miami',
+              'min-h-[44px] text-sm font-medium px-4 rounded-lg transition-colors capitalize',
+              mode === m ? 'bg-white/15 text-white' : 'text-miami-text/75 hover:text-white',
             )}
           >
             {m === 'logged' ? 'Logged' : 'Planned (program)'}
@@ -1295,35 +1364,44 @@ function VolumeBoard({
             {[7, 14].map(d => (
               <button
                 key={d}
+                type="button"
+                aria-pressed={days === d}
                 onClick={() => setDays(d)}
                 className={cn(
-                  'text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors',
-                  days === d ? 'bg-miami text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+                  'min-h-[44px] text-sm font-medium px-3 rounded-lg border transition-colors',
+                  days === d ? 'bg-white/15 border-white/30 text-white' : 'border-white/10 text-miami-text/75 hover:bg-white/5',
                 )}
               >
-                {d}d
+                {d} days
               </button>
             ))}
           </div>
         )}
       </div>
 
+      {totalSets === 0 ? (
+        mode === 'logged' ? (
+          <EmptyState
+            icon={BarChart3}
+            title="No sets logged yet."
+            description="Log a workout to see your weekly sets per muscle."
+            action={<a href="/dashboard/workout" className="btn-primary inline-flex items-center justify-center min-h-[44px] text-sm">Log Workout</a>}
+          />
+        ) : (
+          <EmptyState
+            icon={BarChart3}
+            title="No planned program yet"
+            description="Generate a program to see your planned weekly sets per muscle."
+            action={<a href="/dashboard/my-game" className="btn-primary inline-flex items-center justify-center min-h-[44px] text-sm">Generate a program</a>}
+          />
+        )
+      ) : (
+        <>
       {/* Legend */}
       <VolumeLegend />
 
-      {totalSets === 0 && mode === 'logged' && (
-        <div className="rounded-lg bg-miami-violet/10 border border-miami-violet/20 px-3 py-2 text-xs text-miami-text/70">
-          No working sets logged yet in this window. Log a workout and your weekly volume per muscle will populate here vs scientific MEV/MAV/MRV landmarks.
-        </div>
-      )}
-      {totalSets === 0 && mode === 'planned' && (
-        <div className="rounded-lg bg-miami-violet/10 border border-miami-violet/20 px-3 py-2 text-xs text-miami-text/70">
-          No generated program yet. Head to the Generate tab to auto-build a ROM-tuned program: its planned weekly volume per muscle will show here vs your MEV/MAV/MRV landmarks.
-        </div>
-      )}
-
       <SectionCard>
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
           {rows.map(({ lm, sets }) => {
             const c = classifyVolume(sets, lm)
             // Scale the bar to MRV (with a little headroom).
@@ -1334,12 +1412,12 @@ function VolumeBoard({
             const mavHighPct = scaleMax > 0 ? (lm.mav_high / scaleMax) * 100 : 0
             const mrvPct = scaleMax > 0 ? (lm.mrv / scaleMax) * 100 : 0
             return (
-              <div key={lm.muscle}>
-                <div className="flex items-center justify-between text-xs mb-1">
+              <div key={lm.muscle} className="min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm mb-2">
                   <span className="font-semibold text-miami-text">{lm.muscle}</span>
                   <span className="tabular-nums">
                     <span className="font-bold text-miami-text">{sets}</span>
-                    <span className="text-miami-text/40"> / {lm.mav_low}–{lm.mav_high} sets</span>
+                    <span className="text-miami-text/70"> / {lm.mav_low}–{lm.mav_high} sets</span>
                     <span className={cn('ml-2 font-semibold', c.cls)}>{c.label}</span>
                   </span>
                 </div>
@@ -1356,7 +1434,7 @@ function VolumeBoard({
                     <div key={i} className="absolute inset-y-0 w-px bg-miami-text/30" style={{ left: `${p}%` }} />
                   ))}
                 </div>
-                <div className="flex justify-between text-[9px] text-miami-text/40 mt-0.5 tabular-nums">
+                <div className="flex justify-between gap-1 text-[11px] text-miami-text/70 mt-1.5 tabular-nums">
                   <span>MV {lm.mv}</span>
                   <span>MEV {lm.mev}</span>
                   <span>MAV {lm.mav_low}–{lm.mav_high}</span>
@@ -1367,6 +1445,8 @@ function VolumeBoard({
           })}
         </div>
       </SectionCard>
+        </>
+      )}
     </div>
   )
 }

@@ -28,8 +28,8 @@ import {
   isExerciseAtRisk,
 } from '../lib/readiness'
 import {
-  Wand2, Trash2, Plus, Minus, ArrowRightLeft, AlertTriangle,
-  Check, RefreshCw, Sparkles, Save, Activity,
+  Trash2, Plus, Minus, ArrowRightLeft, AlertTriangle,
+  Check, RefreshCw, Save, ChevronDown,
 } from 'lucide-react'
 import {
   generateProgram, recomputeWeeklyVolume,
@@ -224,10 +224,10 @@ export function ProgramGenerator({
     return (
       <div className="space-y-4">
         <SectionCard
-          title={<span className="flex items-center gap-2"><Wand2 size={16} className="text-miami" /> Generate a program</span>}
+          title="Generate a program"
         >
-          <p className="text-xs text-miami-text/70 mb-4">
-            We auto-build a full week around your mobility: picking growth-driving, stretch-biased lifts you can actually load through range, then setting volume per muscle to your science-based MAV. You can tweak everything before saving.
+          <p className="text-sm text-miami-text/75 mb-6">
+            Build a week of training matched to your range of motion. Edit anything before saving.
           </p>
 
           {noAssessment && (
@@ -243,35 +243,43 @@ export function ProgramGenerator({
           )}
 
           {/* Split */}
-          <p className="text-[11px] font-bold uppercase tracking-wide text-miami-text/50 mb-1.5">Split</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+          <p className="text-sm font-medium text-miami-text/85 mb-2">Split</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-6" role="group" aria-label="Training split">
             {SPLIT_OPTIONS.map(o => (
               <button
                 key={o.key}
+                type="button"
+                aria-pressed={split === o.key}
                 onClick={() => { setSplit(o.key); if (o.key === 'ppl' && days < 5) setDays(6); if (o.key === 'full_body' && days > 3) setDays(3) }}
                 className={cn(
-                  'text-left rounded-xl border p-3 transition-colors',
+                  'text-left rounded-xl border px-3 py-2.5 sm:p-4 min-h-[44px] transition-colors flex items-center justify-between gap-3 sm:block',
                   split === o.key
-                    ? 'border-miami bg-miami/10'
-                    : 'border-miami-violet/25 bg-miami-ink/60 hover:border-miami-violet/50',
+                    ? 'border-white/50 bg-white/10'
+                    : 'border-white/10 bg-transparent hover:border-white/25',
                 )}
               >
-                <p className="text-sm font-semibold text-miami-text">{o.label}</p>
-                <p className="text-[11px] text-miami-text/60 mt-0.5">{o.blurb}</p>
+                <p className="text-sm font-semibold text-miami-text flex items-center gap-1.5 shrink-0">
+                  {o.label}
+                  {split === o.key && <Check size={14} aria-hidden="true" />}
+                </p>
+                <p className="text-xs text-miami-text/70 sm:mt-1 text-right sm:text-left">{o.blurb}</p>
               </button>
             ))}
           </div>
 
           {/* Days */}
-          <p className="text-[11px] font-bold uppercase tracking-wide text-miami-text/50 mb-1.5">Training days per week</p>
-          <div className="flex items-center gap-1.5 mb-4">
+          <p className="text-sm font-medium text-miami-text/85 mb-2">Training days per week</p>
+          <div className="flex items-center gap-2 mb-6" role="group" aria-label="Training days per week">
             {[2, 3, 4, 5, 6].map(d => (
               <button
                 key={d}
+                type="button"
+                aria-pressed={days === d}
+                aria-label={d + ' training days per week'}
                 onClick={() => setDays(d)}
                 className={cn(
-                  'w-10 h-10 rounded-lg text-sm font-bold transition-colors',
-                  days === d ? 'bg-miami text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+                  'w-11 h-11 rounded-lg border text-sm font-semibold transition-colors',
+                  days === d ? 'bg-white/15 border-white/40 text-white' : 'border-white/10 bg-transparent text-miami-text/80 hover:bg-white/5',
                 )}
               >
                 {d}
@@ -280,29 +288,35 @@ export function ProgramGenerator({
           </div>
 
           {/* Emphasis */}
-          <p className="text-[11px] font-bold uppercase tracking-wide text-miami-text/50 mb-1.5">
-            Emphasis <span className="font-normal normal-case text-miami-text/40">· optional, up to 3: biases volume higher</span>
-          </p>
-          <div className="flex flex-wrap gap-1.5 mb-5">
+          <details className="disclosure border-y border-white/10 mb-6">
+          <summary className="min-h-[48px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text/85">
+            <span className="min-w-0">
+              Emphasis <span className="font-normal text-miami-text/70">· {emphasis.length ? emphasis.join(', ') : 'optional, up to 3 muscles'}</span>
+            </span>
+            <ChevronDown size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
+          </summary>
+          <div className="flex flex-wrap gap-2 pb-4 pt-1" role="group" aria-label="Emphasis muscles">
             {EMPHASIS_MUSCLES.map(m => (
               <button
                 key={m}
+                type="button"
+                aria-pressed={emphasis.includes(m)}
                 onClick={() => toggleEmphasis(m)}
                 className={cn(
-                  'text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors',
-                  emphasis.includes(m) ? 'bg-miami text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+                  'min-h-[44px] text-sm font-medium px-3 rounded-lg border transition-colors',
+                  emphasis.includes(m) ? 'bg-white/15 border-white/40 text-white' : 'border-white/10 bg-transparent text-miami-text/80 hover:bg-white/5',
                 )}
               >
                 {m}
               </button>
             ))}
           </div>
+          </details>
 
           {mesoWeeks >= 2 && (
-            <div className="rounded-lg bg-miami-violet/10 border border-miami-violet/20 px-3 py-2 mb-4 text-xs text-miami-text/80 flex items-center gap-2">
-              <Activity size={13} className="text-miami shrink-0" />
+            <div className="mb-4 text-sm text-miami-text/75 flex flex-wrap items-center gap-2">
               Tuning volume for mesocycle week {mesoWeek} of {mesoWeeks}
-              {mesoWeek === mesoWeeks && <span className="text-yellow-tier font-semibold">· deload</span>}
+              {mesoWeek === mesoWeeks && <span className="text-amber-300 font-semibold">· deload</span>}
             </div>
           )}
 
@@ -310,13 +324,12 @@ export function ProgramGenerator({
             onClick={runGenerate}
             disabled={noAssessment}
             className={cn(
-              'w-full py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2',
+              'w-full min-h-[48px] py-3 rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2',
               noAssessment
-                ? 'bg-miami-violet/15 text-miami-text/40 cursor-not-allowed'
-                : 'bg-gradient-to-r from-miami to-miami-violet text-white shadow-[0_0_20px_-4px_rgba(255,45,120,0.6)] hover:shadow-[0_0_28px_-4px_rgba(255,45,120,0.8)]',
+                ? 'bg-white/5 text-miami-text/60 cursor-not-allowed'
+                : 'btn-primary',
             )}
           >
-            <Sparkles size={15} />
             {noAssessment ? 'Finish your assessment to unlock' : 'Generate my program'}
           </button>
         </SectionCard>
@@ -327,17 +340,17 @@ export function ProgramGenerator({
   // ── Draft + editor ─────────────────────────────────────────────────────────
   if (!program) return null
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header / actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-miami-text">{program.name}</p>
-          <p className="text-xs text-miami-text/60">{program.days} days · tweak sets and exercises, then save</p>
+          <p className="text-lg font-semibold text-miami-text">{program.name}</p>
+          <p className="text-sm text-miami-text/70">{program.days} days · edit sets and exercises, then save</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setStep('wizard')}
-            className="text-xs font-semibold px-3 py-2 rounded-lg bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30 flex items-center gap-1.5"
+            className="btn-secondary flex items-center gap-1.5"
           >
             <RefreshCw size={13} /> Regenerate
           </button>
@@ -345,9 +358,9 @@ export function ProgramGenerator({
             onClick={save}
             disabled={saving}
             className={cn(
-              'text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 transition-colors',
-              saved ? 'bg-green-tier-bg text-green-tier border border-green-tier/40'
-                : 'bg-gradient-to-r from-miami to-miami-violet text-white disabled:opacity-50',
+              'min-h-[44px] text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors',
+              saved ? 'bg-emerald-400/10 text-emerald-300 border border-emerald-300/30'
+                : 'btn-primary disabled:opacity-50',
             )}
           >
             {saved ? <><Check size={14} /> Saved to My Workouts</> : saving ? 'Saving…' : <><Save size={14} /> Save program</>}
@@ -361,11 +374,9 @@ export function ProgramGenerator({
 
       {/* Generation notes */}
       {program.notes.length > 0 && (
-        <div className="rounded-lg bg-miami-violet/10 border border-miami-violet/20 px-3 py-2 space-y-1">
+        <div className="rounded-xl bg-white/[0.03] border border-white/10 px-4 py-3 space-y-1">
           {program.notes.map((n, i) => (
-            <p key={i} className="text-[11px] text-miami-text/75 flex items-start gap-1.5">
-              <Sparkles size={11} className="text-miami mt-0.5 shrink-0" /> {n}
-            </p>
+            <p key={i} className="text-sm text-miami-text/80">{n}</p>
           ))}
         </div>
       )}
@@ -388,7 +399,7 @@ export function ProgramGenerator({
               }}
               className={cn(
                 'min-w-[44px] min-h-[44px] rounded-lg text-sm font-bold transition-colors disabled:opacity-50',
-                program.days === d ? 'bg-[#C81255] text-white' : 'bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30',
+                program.days === d ? 'bg-white/15 ring-1 ring-white/40 text-white' : 'bg-white/5 text-miami-text/80 hover:bg-white/10',
               )}
             >
               {d}
@@ -399,7 +410,7 @@ export function ProgramGenerator({
       </SectionCard>
 
       {/* Sessions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         {program.sessions.map((s, sIdx) => (
           <SessionCard
             key={sIdx}
@@ -420,12 +431,30 @@ export function ProgramGenerator({
 
 function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
   const rows = program.weekly_volume
+  const counts = new Map<string, number>()
+  for (const row of rows) {
+    const c = classifyVolume(row.planned, row.lm)
+    const label = c.zone === 'under' ? 'Below maintenance' : c.label
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  }
+  const order = ['Productive', 'Growth', 'Maintenance', 'Below maintenance', 'High', 'Over MRV']
+  const summary = order.filter(label => counts.has(label)).map(label => counts.get(label) + ' ' + label).join(' · ')
   return (
-    <SectionCard
-      title={<span className="flex items-center gap-2 text-sm"><Activity size={14} className="text-miami" /> Planned weekly volume</span>}
-    >
+    <details className="disclosure rounded-2xl border border-white/10 bg-miami-ink p-5 sm:p-6">
+      <summary className="min-h-[44px] flex items-center justify-between gap-3 cursor-pointer">
+        <span className="min-w-0">
+          <span className="block text-base font-semibold text-miami-text">Planned weekly volume</span>
+          <span className="block text-sm text-miami-text/70 mt-1">{summary}</span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm text-miami-text/75 shrink-0">
+          <span className="disclosure-open">Expand</span>
+          <span className="disclosure-close">Collapse</span>
+          <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
+        </span>
+      </summary>
+      <div className="mt-5 pt-5 border-t border-white/10">
       <VolumeLegend />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
         {rows.map(({ muscle, planned, lm }) => {
           const c = classifyVolume(planned, lm)
           const scaleMax = Math.max(lm.mrv * 1.1, planned)
@@ -434,11 +463,11 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
           const mavHighPct = scaleMax > 0 ? (lm.mav_high / scaleMax) * 100 : 0
           return (
             <div key={muscle}>
-              <div className="flex items-center justify-between text-[11px] mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs mb-2">
                 <span className="font-semibold text-miami-text">{muscle}</span>
                 <span className="tabular-nums">
                   <span className="font-bold text-miami-text">{planned}</span>
-                  <span className="text-miami-text/40"> / {lm.mav_low}–{lm.mav_high}</span>
+                  <span className="text-miami-text/70"> / {lm.mav_low}–{lm.mav_high}</span>
                   <span className={cn('ml-1.5 font-semibold', c.cls)}>{c.label}</span>
                 </span>
               </div>
@@ -450,7 +479,8 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
           )
         })}
       </div>
-    </SectionCard>
+      </div>
+    </details>
   )
 }
 
@@ -465,34 +495,31 @@ function SessionCard({
 }) {
   const totalSets = useMemo(() => session.exercises.reduce((s, e) => s + e.sets, 0), [session])
   return (
-    <div className="rounded-2xl border border-miami-violet/20 bg-miami-ink/70 p-4">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-sm font-bold text-miami-text">Day {session.day_index + 1} <span className="text-miami-text/50 font-medium">· {session.day_label}</span></p>
-        <span className="text-[10px] text-miami-text/50 tabular-nums">{totalSets} sets · {session.exercises.length} lifts</span>
+    <div className="rounded-2xl border border-white/10 bg-miami-ink p-4 sm:p-5 min-w-0">
+      <div className="mb-2">
+        <p className="text-base font-semibold text-miami-text">Day {session.day_index + 1} <span className="text-miami-text/70 font-normal">· {session.day_label}</span></p>
+        <p className="text-xs text-miami-text/70 mt-1.5 leading-relaxed" title={[...session.focus_muscles, session.exercises.length + ' lifts', totalSets + ' sets'].join(' · ')}>
+          <span className="tabular-nums">{session.exercises.length} lifts · {totalSets} sets</span>
+          {session.focus_muscles.length > 0 && <span> · {session.focus_muscles.join(', ')}</span>}
+        </p>
       </div>
-      {session.focus_muscles.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-3">
-          {session.focus_muscles.map(m => (
-            <span key={m} className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-miami-violet/15 text-miami-text/80">{m}</span>
-          ))}
-        </div>
-      )}
-      <div className="space-y-2">
+      <div className="divide-y divide-white/10">
         {session.exercises.map((e, exIdx) => {
           const isRed = isExerciseAtRisk(e.readiness)
           return (
-            <div key={exIdx} className="rounded-lg bg-miami-bg/40 border border-miami-violet/15 px-2.5 py-2">
-              <div className="flex items-start gap-2">
+                          <div key={exIdx} className="py-3 last:pb-0">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-miami-text leading-tight">{e.exercise_name}</p>
-                  <p className="text-[10px] text-miami-text/55 mt-0.5">
+                  <p className="text-sm font-medium text-miami-text leading-snug">{e.exercise_name}</p>
+                  <p className="text-xs text-miami-text/70 mt-1 leading-relaxed">
                     {e.primary_muscle} · {e.reps_min}–{e.reps_max} reps
+                    {!e.swapped_from && !isRed && e.stretch_emphasis === 'high' && <span> · High stretch</span>}
                     {e.readiness != null && (
                       <span
-                        className={cn('ml-1 font-semibold', e.readiness >= EXERCISE_READY_PCT ? 'text-green-tier' : e.readiness >= EXERCISE_DEVELOPING_PCT ? 'text-yellow-tier' : 'text-red-tier')}
+                        className={cn('ml-1 font-semibold', e.readiness >= EXERCISE_READY_PCT ? 'text-emerald-300' : e.readiness >= EXERCISE_DEVELOPING_PCT ? 'text-amber-300' : 'text-red-300')}
                         data-readiness-status={e.status ?? undefined}
                       >
-                        · {e.readiness}% · {exerciseReadinessLabel(e.readiness)}
+                        · {exerciseReadinessLabel(e.readiness)}
                       </span>
                     )}
                     {e.readiness == null && e.status === 'unrated' && (
@@ -509,34 +536,29 @@ function SessionCard({
                 </div>
                 {/* Set stepper */}
                 <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => onSets(exIdx, -1)} className="w-6 h-6 rounded bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30 flex items-center justify-center">
-                    <Minus size={12} />
+                  <button type="button" aria-label={'Decrease sets for ' + e.exercise_name + ', day ' + (session.day_index + 1)} disabled={e.sets <= 1} onClick={() => onSets(exIdx, -1)} className="w-11 h-11 rounded-lg border border-white/10 text-miami-text/85 hover:bg-white/5 flex items-center justify-center disabled:opacity-40">
+                    <Minus size={15} />
                   </button>
-                  <span className="w-6 text-center text-sm font-bold text-miami-text tabular-nums">{e.sets}</span>
-                  <button onClick={() => onSets(exIdx, 1)} className="w-6 h-6 rounded bg-miami-violet/15 text-miami-text/80 hover:bg-miami-violet/30 flex items-center justify-center">
-                    <Plus size={12} />
+                  <span className="min-w-[3.5rem] text-center text-sm font-semibold text-miami-text tabular-nums">{e.sets} <span className="text-xs font-normal text-miami-text/70">{e.sets === 1 ? 'set' : 'sets'}</span></span>
+                  <button type="button" aria-label={'Increase sets for ' + e.exercise_name + ', day ' + (session.day_index + 1)} disabled={e.sets >= 8} onClick={() => onSets(exIdx, 1)} className="w-11 h-11 rounded-lg border border-white/10 text-miami-text/85 hover:bg-white/5 flex items-center justify-center disabled:opacity-40">
+                    <Plus size={15} />
                   </button>
-                  <button onClick={() => onRemove(exIdx)} className="w-6 h-6 rounded text-miami-text/40 hover:text-red-tier hover:bg-red-tier-bg flex items-center justify-center ml-0.5">
-                    <Trash2 size={12} />
+                  <button type="button" aria-label={'Remove ' + e.exercise_name + ', day ' + (session.day_index + 1)} onClick={() => onRemove(exIdx)} className="w-11 h-11 ml-auto sm:ml-0 rounded-lg text-miami-text/65 hover:text-red-300 hover:bg-white/5 flex items-center justify-center">
+                    <Trash2 size={15} />
                   </button>
                 </div>
               </div>
               {/* ROM swap / mobility note */}
               {e.swapped_from && (
-                <p className="mt-1.5 text-[10px] text-green-tier flex items-start gap-1">
-                  <ArrowRightLeft size={10} className="mt-0.5 shrink-0" />
-                  <span>Swapped from <span className="font-semibold">{e.swapped_from}</span>: same target, no mobility tax.</span>
+                <p className="mt-2 text-xs text-miami-text/75 flex items-start gap-1.5">
+                  <ArrowRightLeft size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>Swapped from <span className="font-semibold">{e.swapped_from}</span> for the same target muscle.</span>
                 </p>
               )}
               {!e.swapped_from && isRed && (
-                <p className="mt-1.5 text-[10px] text-red-tier flex items-start gap-1">
-                  <AlertTriangle size={10} className="mt-0.5 shrink-0" />
-                  <span>{e.note ?? 'Mobility-limited: reduce range to a pain-free depth.'}</span>
-                </p>
-              )}
-              {!e.swapped_from && !isRed && e.stretch_emphasis === 'high' && (
-                <p className="mt-1.5 text-[10px] text-miami flex items-center gap-1">
-                  <Sparkles size={10} className="shrink-0" /> High-stretch: drives growth at length.
+                <p className="mt-2 text-xs text-red-300 flex items-start gap-1.5">
+                  <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>{e.note ?? 'Use a comfortable range for this exercise.'}</span>
                 </p>
               )}
             </div>

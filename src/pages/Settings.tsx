@@ -17,7 +17,7 @@ import {
   LogOut, Trash2, ChevronRight, ClipboardList, TrendingUp,
   UserCheck, UserX, School, KeyRound, CheckCircle2, Bell, MessageSquarePlus,
 } from 'lucide-react'
-import { bbTierColor, bbTierLabel, cn } from '../lib/utils'
+import { bbTierLabel, cn } from '../lib/utils'
 import { FeedbackWidget } from '../components/FeedbackWidget'
 import { useHipFlexCutover } from '../lib/hipFlexCutover'
 import { computePRS, readinessBand } from '../lib/readiness'
@@ -44,11 +44,10 @@ function Section({
   icon?: React.ReactNode
   children: React.ReactNode
 }) {
-  return (
-    <div className="card space-y-4">
-      <div className="flex items-center gap-2">
-        {icon && <span className="text-charcoal-light">{icon}</span>}
-        <h2 className="text-xs font-bold text-charcoal uppercase tracking-widest">{title}</h2>
+  return (      <div className="card space-y-5 sm:p-6">
+    <div className="flex items-center gap-2">
+      {icon && <span className="text-charcoal-light">{icon}</span>}
+      <h2 className="font-sans text-base font-semibold text-charcoal">{title}</h2>
       </div>
       {children}
     </div>
@@ -517,8 +516,8 @@ function AthleteSettings() {
 
   return (
     <>
-      <div className="max-w-lg space-y-5 pb-16">
-        <h1 className="font-display font-bold text-2xl text-charcoal">Settings</h1>
+      <div className="mx-auto w-full max-w-2xl space-y-6 pb-8">
+        <h1 className="font-display font-bold text-3xl text-charcoal">Settings</h1>
 
         {/* ── PROFILE ── */}
         <Section title="Profile">
@@ -542,24 +541,29 @@ function AthleteSettings() {
 
           <div>
             <p className="text-xs text-charcoal-light font-semibold uppercase tracking-wide mb-2">Training Tier</p>
-            <div className="flex gap-2 flex-wrap">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-white/5 border border-white/10 p-1" role="group" aria-label="Training Tier">
               {BB_TIERS.map(t => (
                 <button
                   key={t}
+                  type="button"
+                  aria-pressed={bbTier === t}
                   onClick={() => setBbTier(t)}
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all',
+                    'min-h-[44px] min-w-0 px-1 sm:px-3 rounded-lg text-sm font-medium transition-colors',
                     bbTier === t
-                      ? bbTierColor(t) + ' ring-2 ring-offset-1 ring-miami shadow-sm'
-                      : bbTierColor(t) + ' opacity-50 hover:opacity-80'
+                      ? 'bg-zinc-100 text-zinc-950'
+                      : 'text-zinc-300 hover:bg-white/5 hover:text-white'
                   )}
                 >
                   {bbTierLabel(t)}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-charcoal-light mt-2">
-              Beginner: full-body. Intermediate: upper/lower split. Advanced: push/pull/legs + specialization. Sets which workout templates and exercises you unlock.
+            <p className="text-sm text-charcoal-light mt-3">
+              {bbTier === 'beginner' ? 'Beginner: full-body.'
+                : bbTier === 'intermediate' ? 'Intermediate: upper/lower split.'
+                : bbTier === 'advanced' ? 'Advanced: push/pull/legs + specialization.'
+                : 'Choose a level to unlock workout templates and exercises.'}
             </p>
             {bbTier && bbTier !== originalBbTier && (
               <button
@@ -593,10 +597,10 @@ function AthleteSettings() {
                   key={s}
                   onClick={() => setDominantSide(s)}
                   className={cn(
-                    'px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors',
+                    'min-h-[44px] px-4 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors',
                     dominantSide === s
-                      ? 'bg-miami text-white'
-                      : 'bg-surface text-charcoal-light border border-miami-light hover:bg-miami-light'
+                      ? 'bg-zinc-100 text-zinc-950 border border-zinc-100'
+                      : 'bg-surface text-zinc-300 border border-white/15 hover:bg-white/5'
                   )}
                 >
                   {s}
@@ -649,7 +653,7 @@ function AthleteSettings() {
           <button
             onClick={handleSaveGym}
             disabled={gymSaving}
-            className="btn-primary flex items-center gap-2"
+            className="btn-secondary flex items-center gap-2"
           >
             {gymSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
             {gymSaved ? 'Saved!' : 'Save Gym'}
@@ -884,7 +888,7 @@ function AthleteSettings() {
               href="mailto:hello@romrx.io"
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface border border-miami-light text-sm font-medium text-charcoal hover:bg-miami-light transition-colors"
             >
-              <Mail size={15} className="text-miami shrink-0" />
+              <Mail size={15} className="text-miami-text/70 shrink-0" />
               <span className="flex-1">
                 Email us
                 <span className="block text-xs text-charcoal-light font-normal mt-0.5">hello@romrx.io</span>
@@ -895,7 +899,7 @@ function AthleteSettings() {
               href="mailto:hello@romrx.io?subject=ROMRx%20Bodybuilding%20Question"
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface border border-miami-light text-sm font-medium text-charcoal hover:bg-miami-light transition-colors"
             >
-              <HelpCircle size={15} className="text-miami shrink-0" />
+              <HelpCircle size={15} className="text-miami-text/70 shrink-0" />
               <span className="flex-1">Questions and FAQ</span>
               <ChevronRight size={14} className="text-charcoal-light" />
             </a>
@@ -905,7 +909,7 @@ function AthleteSettings() {
               rel="noopener noreferrer"
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface border border-miami-light text-sm font-medium text-charcoal hover:bg-miami-light transition-colors"
             >
-              <ExternalLink size={15} className="text-miami shrink-0" />
+              <ExternalLink size={15} className="text-miami-text/70 shrink-0" />
               <span className="flex-1">
                 Terms of Service &amp; Privacy Policy
                 <span className="block text-xs text-charcoal-light font-normal mt-0.5">romrx.io/legal</span>
@@ -918,7 +922,7 @@ function AthleteSettings() {
               rel="noopener noreferrer"
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface border border-teal-light text-sm font-medium text-charcoal hover:bg-teal-light transition-colors"
             >
-              <ExternalLink size={15} className="text-teal shrink-0" />
+              <ExternalLink size={15} className="text-miami-text/70 shrink-0" />
               <span className="flex-1">
                 Do Not Sell or Share My Personal Information
                 <span className="block text-xs text-charcoal-light font-normal mt-0.5">romrx.io/legal#do-not-sell</span>
@@ -930,10 +934,17 @@ function AthleteSettings() {
 
         {/* ── FEEDBACK ── */}
         <Section title="Feedback" icon={<MessageSquarePlus size={14} />}>
-          <p className="text-xs text-charcoal-light -mt-2">
-            Found a bug or have an idea? Tell us directly: it comes straight to the team.
-          </p>
-          <FeedbackWidget />
+          <details className="disclosure">
+            <summary className="btn-secondary inline-flex items-center gap-2 cursor-pointer">
+              Send feedback
+            </summary>
+            <div className="mt-4 space-y-4">
+              <p className="text-sm text-charcoal-light">
+                Found a bug or have an idea? Tell us directly: it comes straight to the team.
+              </p>
+              <FeedbackWidget />
+            </div>
+          </details>
         </Section>
 
         {/* ── NOTIFICATIONS (hidden FG-04: no sender is live yet; restore when FG-09 to FG-12 ship) ── */}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { localDateISO } from '../lib/dates'
+import { ChevronDown } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { PageHeader } from '../components/PageHeader'
 import { SectionCard } from '../components/SectionCard'
@@ -37,6 +38,14 @@ interface PhotoRow {
 
 // Local calendar date (not UTC): at 8 PM ET toISOString() already reads tomorrow.
 const TODAY = () => localDateISO()
+
+function displayDate(value: string, includeYear = true): string {
+  const [y, m, d] = value.slice(0, 10).split('-').map(Number)
+  if (!y || !m || !d) return value
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', includeYear
+    ? { month: 'short', day: 'numeric', year: 'numeric' }
+    : { month: 'short', day: 'numeric' })
+}
 
 export function BodyMetrics() {
   const { user } = useAuth()
@@ -216,21 +225,23 @@ export function BodyMetrics() {
   if (loading) return <Spinner />
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-5 max-w-5xl">
       <PageHeader
-        title="Body Metrics"
-        subtitle="Daily check-in, tape measurements, and progress photos"
+        title="Body Comp"
+        subtitle="Weight, measurements, and progress photos."
         action={
           <div className="flex gap-2">
             <button
+              aria-label={'Weight unit: ' + unit + '. Switch units'}
               onClick={() => setUnit(u => u === 'kg' ? 'lb' : 'kg')}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-miami-violet/15 text-miami-violet border border-miami-violet/30"
+              className="btn-secondary min-w-[44px] uppercase"
             >
               {unit.toUpperCase()}
             </button>
             <button
+              aria-label={'Tape unit: ' + tape + '. Switch units'}
               onClick={() => setTape(t => t === 'cm' ? 'in' : 'cm')}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-miami-violet/15 text-miami-violet border border-miami-violet/30"
+              className="btn-secondary min-w-[44px] uppercase"
             >
               {tape.toUpperCase()}
             </button>
@@ -239,10 +250,17 @@ export function BodyMetrics() {
       />
 
       {/* Today's check-in */}
-      <SectionCard title="Today's Check-In" subtitle={TODAY()}>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <SectionCard title="Today's Check-In" subtitle={displayDate(TODAY())}>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-5">
           <Field label={`Weight (${unit})`} value={form.weight} onChange={v => setForm(f => ({ ...f, weight: v }))} />
           <Field label="Body Fat %" value={form.bodyFat} onChange={v => setForm(f => ({ ...f, bodyFat: v }))} />
+        </div>
+        <details className="disclosure border-t border-white/10">
+          <summary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text">
+            Tape measurements
+            <ChevronDown size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
+          </summary>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pb-5 pt-1">
           <Field label={`Neck (${tape})`} value={form.neck} onChange={v => setForm(f => ({ ...f, neck: v }))} />
           <Field label={`Chest (${tape})`} value={form.chest} onChange={v => setForm(f => ({ ...f, chest: v }))} />
           <Field label={`Waist (${tape})`} value={form.waist} onChange={v => setForm(f => ({ ...f, waist: v }))} />
@@ -254,22 +272,32 @@ export function BodyMetrics() {
           <Field label={`Calf L (${tape})`} value={form.calfL} onChange={v => setForm(f => ({ ...f, calfL: v }))} />
           <Field label={`Calf R (${tape})`} value={form.calfR} onChange={v => setForm(f => ({ ...f, calfR: v }))} />
         </div>
-        <textarea
-          placeholder="Notes (sleep, energy, soreness...)"
-          value={form.notes}
-          onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-          className="mt-3 w-full bg-miami-bg border border-miami-violet/20 rounded-lg px-3 py-2 text-sm text-miami-text focus:border-miami-violet outline-none"
-          rows={2}
-        />
-        <div className="flex items-center gap-3 mt-3">
+        </details>
+        <details className="disclosure border-t border-white/10">
+          <summary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text">
+            Notes
+            <ChevronDown size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
+          </summary>
+          <div className="pb-5 pt-1">
+            <textarea
+              aria-label="Notes"
+              placeholder="Notes (sleep, energy, soreness...)"
+              value={form.notes}
+              onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+              className="w-full bg-miami-bg border border-white/15 rounded-lg px-3 py-2 text-sm text-miami-text outline-none"
+              rows={3}
+            />
+          </div>
+        </details>
+        <div className="flex items-center gap-3 mt-5">
           <button
             onClick={save}
             disabled={saving}
-            className="px-5 py-2 rounded-lg bg-gradient-to-r from-miami to-miami-violet text-white font-bold shadow-[0_0_16px_-4px_rgba(255,45,120,0.5)] disabled:opacity-50"
+            className="btn-primary w-full sm:w-auto min-h-[44px] text-sm"
           >
             {saving ? 'Saving...' : 'Save Check-In'}
           </button>
-          {savedMsg && <span className="text-sm text-green-tier">{savedMsg}</span>}
+          {savedMsg && <span role="status" className="text-sm text-miami-text">{savedMsg}</span>}
         </div>
       </SectionCard>
 
@@ -280,7 +308,7 @@ export function BodyMetrics() {
             <div className="flex items-center justify-between">
               <span>Weight Trend</span>
               {weightDelta != null && (
-                <span className={'text-xs font-bold ' + (weightDelta > 0 ? 'text-miami' : 'text-green-tier')}>
+                <span className={'text-xs font-bold ' + ('text-miami-text')}>
                   {weightDelta > 0 ? <TrendingUp size={14} className="inline" /> : <TrendingDown size={14} className="inline" />}
                   {' '}{weightDelta > 0 ? '+' : ''}{weightDelta.toFixed(1)} {unit}
                 </span>
@@ -289,7 +317,7 @@ export function BodyMetrics() {
           }
         >
           {weightTrend.length === 0 ? (
-            <div className="text-center py-12 text-miami-text/50">
+            <div className="text-center py-6 text-sm text-miami-text/70">
               <Scale className="mx-auto mb-2" size={24} />
               Log your first weight to see the trend
             </div>
@@ -297,10 +325,10 @@ export function BodyMetrics() {
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={weightTrend}>
-                  <XAxis dataKey="date" stroke="#F0EDE8" tick={{ fontSize: 10, fill: '#F0EDE8' }} tickFormatter={d => d.slice(5)} />
+                  <XAxis dataKey="date" stroke="#F0EDE8" tick={{ fontSize: 10, fill: '#F0EDE8' }} tickFormatter={d => displayDate(String(d), false)} />
                   <YAxis stroke="#F0EDE8" tick={{ fontSize: 10, fill: '#F0EDE8' }} domain={['dataMin - 2', 'dataMax + 2']} />
                   <Tooltip contentStyle={{ background: '#0A0A18', border: '1px solid rgba(180,79,232,0.4)', borderRadius: 8 }} labelStyle={{ color: '#F0EDE8' }} />
-                  <Line type="monotone" dataKey="weight" stroke="#FF2D78" strokeWidth={2} dot={{ fill: '#FFD700', r: 3 }} />
+                  <Line type="monotone" dataKey="weight" stroke="#F0EDE8" strokeWidth={2} dot={{ fill: '#F0EDE8', r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -309,17 +337,17 @@ export function BodyMetrics() {
 
         <SectionCard title="Waist Trend">
           {waistTrend.length === 0 ? (
-            <div className="text-center py-12 text-miami-text/50">
+            <div className="text-center py-6 text-sm text-miami-text/70">
               Log waist measurements to track lean progress
             </div>
           ) : (
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={waistTrend}>
-                  <XAxis dataKey="date" stroke="#F0EDE8" tick={{ fontSize: 10, fill: '#F0EDE8' }} tickFormatter={d => d.slice(5)} />
+                  <XAxis dataKey="date" stroke="#F0EDE8" tick={{ fontSize: 10, fill: '#F0EDE8' }} tickFormatter={d => displayDate(String(d), false)} />
                   <YAxis stroke="#F0EDE8" tick={{ fontSize: 10, fill: '#F0EDE8' }} domain={['dataMin - 1', 'dataMax + 1']} />
                   <Tooltip contentStyle={{ background: '#0A0A18', border: '1px solid rgba(180,79,232,0.4)', borderRadius: 8 }} labelStyle={{ color: '#F0EDE8' }} />
-                  <Line type="monotone" dataKey="waist" stroke="#B44FE8" strokeWidth={2} dot={{ fill: '#FFD700', r: 3 }} />
+                  <Line type="monotone" dataKey="waist" stroke="#A1A1AA" strokeWidth={2} dot={{ fill: '#F0EDE8', r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -334,7 +362,7 @@ export function BodyMetrics() {
       >
         <div className="flex flex-wrap gap-3 mb-4">
           {(['front', 'side', 'back'] as const).map(pose => (
-            <label key={pose} className="cursor-pointer px-3 py-2 rounded-lg bg-miami-violet/15 text-miami-violet hover:bg-miami-violet/25 text-xs font-bold uppercase tracking-wide inline-flex items-center gap-2">
+            <label key={pose} className="btn-secondary cursor-pointer capitalize inline-flex items-center gap-2">
               <Upload size={14} /> {pose}
               <input
                 type="file"
@@ -351,7 +379,7 @@ export function BodyMetrics() {
         </div>
 
         {photos.length === 0 ? (
-          <div className="text-center py-8 text-miami-text/50">
+          <div className="text-center py-5 text-sm text-miami-text/70">
             <Camera className="mx-auto mb-2" size={24} />
             No photos yet. Photos are private and only visible to you.
           </div>
@@ -361,12 +389,13 @@ export function BodyMetrics() {
               <div key={ph.id} className="relative group rounded-lg overflow-hidden bg-miami-bg border border-miami-violet/20">
                 {ph.signed_url && <img src={ph.signed_url} alt={ph.pose ?? ''} className="w-full aspect-[3/4] object-cover" />}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
-                  <div className="text-[10px] uppercase tracking-wide text-miami-text/70">{ph.taken_at.slice(0, 10)}</div>
+                  <div className="text-xs text-miami-text/80">{displayDate(ph.taken_at)}</div>
                   {ph.pose && <div className="text-xs font-bold text-miami-text capitalize">{ph.pose}</div>}
                 </div>
                 <button
                   onClick={() => deletePhoto(ph)}
-                  className="absolute top-1 right-1 p-1.5 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 hover:bg-red-tier transition-all"
+                  aria-label={'Delete ' + (ph.pose ?? '') + ' progress photo'}
+                  className="absolute top-1 right-1 w-11 h-11 inline-flex items-center justify-center rounded-full bg-black/70 text-white md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 hover:bg-black transition-opacity"
                 >
                   <Trash2 size={12} />
                 </button>
@@ -382,7 +411,7 @@ export function BodyMetrics() {
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <label htmlFor={"bm-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="block text-[10px] uppercase tracking-wide text-miami-text/75 mb-1">{label}</label>
+      <label htmlFor={"bm-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="block text-sm text-miami-text/80 mb-1.5">{label}</label>
       <input
         id={"bm-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
         aria-label={label}
@@ -391,7 +420,7 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
         step="0.1"
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="w-full bg-miami-bg border border-miami-violet/20 rounded-md px-2 py-1.5 text-miami-text tabular-nums focus:border-miami-violet outline-none"
+        className="w-full min-h-[44px] bg-miami-bg border border-white/15 rounded-lg px-3 py-2 text-miami-text tabular-nums outline-none"
       />
     </div>
   )

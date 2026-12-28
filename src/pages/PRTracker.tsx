@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { PageHeader } from '../components/PageHeader'
 import { SectionCard } from '../components/SectionCard'
 import { Spinner } from '../components/Spinner'
-import { Trophy, TrendingUp, AlertTriangle } from 'lucide-react'
+import { Trophy, AlertTriangle, Plus } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
 
 interface PRRecord {
@@ -125,14 +125,15 @@ export function PRTracker() {
   if (loading) return <Spinner />
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-5 max-w-5xl">
       <PageHeader
-        title="PRs & Progress"
-        subtitle="Lifetime personal records, e1RM curves, and weekly volume"
+        title="PRs"
         action={
           <button
+            type="button"
+            aria-label={'Weight unit: ' + unit + '. Switch units'}
             onClick={() => setUnit(u => u === 'kg' ? 'lb' : 'kg')}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-miami-violet/15 text-miami-violet border border-miami-violet/30 hover:bg-miami-violet/25"
+            className="btn-secondary min-w-[44px] uppercase"
           >
             {unit.toUpperCase()}
           </button>
@@ -160,11 +161,13 @@ export function PRTracker() {
       )}
 
       {/* Lifetime PRs grid */}
-      <SectionCard title="Lifetime PRs" subtitle={prs.length > 0 ? `${prs.length} exercises tracked` : 'Log a workout to build your PR board'}>
+      <SectionCard title="Lifetime PRs" subtitle={prs.length > 0 ? `${prs.length} exercises tracked` : undefined}>
         {prs.length === 0 ? (
-          <div className="text-center py-8 text-miami-text/60">
-            <Trophy className="mx-auto mb-2 text-miami-violet/40" size={32} />
-            No PRs logged yet. Hit the Log button to start tracking.
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-2 text-sm text-miami-text/75">
+            <p>No personal records yet.</p>
+            <a href="/dashboard/workout" className="btn-primary inline-flex items-center justify-center gap-1.5 min-h-[44px] text-sm whitespace-nowrap">
+              <Plus size={16} aria-hidden="true" /> Log Workout
+            </a>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -175,18 +178,18 @@ export function PRTracker() {
                 className={
                   'text-left p-3 rounded-xl bg-miami-bg border transition-all ' +
                   (selectedExercise === pr.exercise_name
-                    ? 'border-miami-gold shadow-[0_0_16px_-4px_rgba(255,215,0,0.4)]'
-                    : 'border-miami-violet/20 hover:border-miami-violet/50')
+                    ? 'border-white/50'
+                    : 'border-white/10 hover:border-white/25')
                 }
               >
                 <div className="flex items-start justify-between mb-1">
                   <div className="text-sm font-medium text-miami-text line-clamp-1">{pr.exercise_name}</div>
-                  <Trophy size={12} className="text-miami-gold flex-shrink-0 mt-0.5" />
+                  <Trophy size={12} className="text-miami-text/60 flex-shrink-0 mt-0.5" />
                 </div>
                 <div className="text-xs text-miami-text/60 mb-2">
                   {convertWeight(pr.weight_kg)} {unit} × {pr.reps}
                 </div>
-                <div className="text-[10px] uppercase tracking-wide text-miami-text/50">e1RM</div>
+                <div className="text-xs text-miami-text/70">e1RM</div>
                 <div className="font-display font-bold text-xl text-miami-text tabular-nums">
                   {convertWeight(pr.estimated_1rm_kg)} <span className="text-xs text-miami-text/60">{unit}</span>
                 </div>
@@ -216,7 +219,7 @@ export function PRTracker() {
                   contentStyle={{ background: '#0A0A18', border: '1px solid rgba(180,79,232,0.4)', borderRadius: 8 }}
                   labelStyle={{ color: '#F0EDE8' }}
                 />
-                <Line type="monotone" dataKey="e1rm" stroke="#FFD700" strokeWidth={2} dot={{ fill: '#FF2D78', r: 3 }} />
+                <Line type="monotone" dataKey="e1rm" stroke="#F0EDE8" strokeWidth={2} dot={{ fill: '#F0EDE8', r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -226,8 +229,7 @@ export function PRTracker() {
       {/* Weekly volume chart */}
       <SectionCard title="Weekly Volume" subtitle="Last 8 weeks (working sets only)">
         {weeklyTotal.length === 0 ? (
-          <div className="text-center py-8 text-miami-text/60">
-            <TrendingUp className="mx-auto mb-2 text-miami-violet/40" size={32} />
+          <div className="py-2 text-sm text-miami-text/75">
             No volume data yet
           </div>
         ) : (
@@ -240,7 +242,7 @@ export function PRTracker() {
                   contentStyle={{ background: '#0A0A18', border: '1px solid rgba(180,79,232,0.4)', borderRadius: 8 }}
                   labelStyle={{ color: '#F0EDE8' }}
                 />
-                <Bar dataKey="volume" fill="#B44FE8" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="volume" fill="#A1A1AA" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -261,7 +263,7 @@ export function PRTracker() {
                     <span className="text-miami-text/60 tabular-nums">{m.sets} sets · {m.volume.toLocaleString()} {unit}</span>
                   </div>
                   <div className="h-2 bg-miami-bg rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-miami-violet to-miami" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-zinc-300" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               )

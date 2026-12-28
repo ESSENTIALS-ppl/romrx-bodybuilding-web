@@ -201,7 +201,7 @@ export function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-miami-bg text-miami-text">
       {/* Top nav - Miami Vice ink */}
-      <header ref={headerRef} className="sticky top-0 z-[45] bg-miami-ink backdrop-blur border-b border-miami-violet/20">
+      <header ref={headerRef} className="sticky top-0 z-[45] bg-miami-ink border-b border-white/10">
         <div className="max-w-5xl mx-auto px-4 flex flex-nowrap items-center justify-between h-[63px] md:h-auto md:min-h-[63px] md:py-2 gap-2">
           <span className="font-display tracking-wider md:mr-4 text-xl md:text-lg text-miami-text whitespace-nowrap shrink-0">
             ROMRx <span className="text-miami">+Bodybuilding</span>
@@ -213,7 +213,7 @@ export function Layout() {
             aria-expanded={menuOpen}
             aria-controls="signed-in-navigation"
             aria-label="Open navigation menu"
-            className="md:hidden ml-auto w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 inline-flex items-center justify-center rounded-xl border border-miami-violet/30 text-miami-text hover:bg-miami/15 transition-colors"
+            className="md:hidden ml-auto w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 inline-flex items-center justify-center rounded-xl border border-white/15 text-miami-text hover:bg-white/5 transition-colors"
           >
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
@@ -224,7 +224,7 @@ export function Layout() {
               if ((event.target as HTMLElement).closest('a')) setMenuOpen(false)
             }}
             className={cn(
-              'absolute inset-x-0 top-full flex-col gap-1 p-3 max-h-[calc(100dvh-64px)] overflow-y-auto bg-miami-ink backdrop-blur border-b border-miami-violet/30 shadow-2xl',
+              'absolute inset-x-0 top-full flex-col gap-1 p-3 max-h-[calc(100dvh-64px)] overflow-y-auto bg-miami-ink border-b border-white/10 shadow-xl',
               'md:static md:flex md:flex-row md:flex-nowrap md:items-center md:justify-end md:flex-1 md:min-w-0 md:p-0 md:max-h-none md:overflow-visible md:bg-transparent md:border-0 md:shadow-none',
               menuOpen ? 'flex' : 'hidden',
             )}
@@ -234,8 +234,8 @@ export function Layout() {
                 cn(
                   'flex items-center gap-3 md:gap-1.5 px-4 md:px-2.5 lg:px-3 py-2 min-h-[48px] md:min-h-[44px] rounded-xl md:rounded-full text-base md:text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:-outline-offset-2',
                   isActive
-                    ? 'bg-[#C81255] text-white shadow-[0_0_18px_-4px_rgba(200,18,85,0.55)]'
-                    : 'text-miami-text/80 hover:bg-miami/15 hover:text-white',
+                    ? 'bg-[#C81255] text-white'
+                    : 'text-miami-text/80 hover:bg-white/5 hover:text-white',
                 )
               return (
                 <NavLink
@@ -264,12 +264,12 @@ export function Layout() {
       </header>
 
       {/* Page content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 min-w-0 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Outlet />
       </main>
 
       {/* In-flow footer keeps Feedback clear of page content and ROMBot controls. */}
-      <footer className="border-t border-miami-violet/20 bg-miami-bg pb-[env(safe-area-inset-bottom)]">
+      <footer className="border-t border-white/10 bg-miami-bg pb-[env(safe-area-inset-bottom)]">
         <div className="max-w-5xl mx-auto px-4 py-3 flex justify-end">
           <FeedbackButton />
         </div>

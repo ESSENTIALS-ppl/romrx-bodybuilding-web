@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MessageSquarePlus, X } from 'lucide-react'
 import { FeedbackWidget } from './FeedbackWidget'
 
-export function FeedbackButton() {
+export function FeedbackButton({ label = 'Feedback' }: { label?: string }) {
   const [open, setOpen] = useState(false)
   const launcherRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -67,10 +67,10 @@ export function FeedbackButton() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="relative inline-flex items-center justify-center gap-2 rounded-full border border-miami-violet/30 bg-miami-ink px-4 py-2 text-sm font-semibold text-miami-text hover:bg-miami/15 focus:outline-none focus:ring-2 focus:ring-miami focus:ring-offset-2 transition-colors min-h-[44px]"
+        className="relative inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-transparent px-4 py-2 text-sm font-medium text-miami-text/80 hover:bg-white/5 hover:text-white transition-colors min-h-[44px]"
       >
         <MessageSquarePlus size={18} />
-        Feedback
+        {label}
       </button>
 
       {open && (
@@ -97,7 +97,7 @@ export function FeedbackButton() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close feedback"
-                className="p-1.5 rounded-full text-charcoal-light hover:bg-miami-light transition-colors focus:outline-none focus:ring-2 focus:ring-miami"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-full text-charcoal-light hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-miami"
               >
                 <X size={18} />
               </button>

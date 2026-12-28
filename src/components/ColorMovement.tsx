@@ -44,14 +44,14 @@ export function ColorMovement() {
   const shown = MOVES.filter(([k]) => Number(m[k]) > 0)
   if (shown.length === 0) return null
   return (
-    <div className="flex gap-2 flex-wrap items-center" data-color-movement>
-      <span className="text-xs text-miami-text/60">{day(m.earlier_at)} → {day(m.later_at)}</span>
-      {shown.map(([k, from, to, fromCls, toCls]) => (
-        <span key={k} className="inline-flex items-center gap-1 text-xs font-semibold" data-move={k}>
-          <span className={`px-2 py-0.5 rounded-full ${fromCls}`}>{from}</span>
+    <div className="flex gap-x-4 gap-y-2 flex-wrap items-center" data-color-movement>
+      <span className="text-xs text-miami-text/70">{day(m.earlier_at)} → {day(m.later_at)}</span>
+      {shown.map(([k, from, to]) => (
+        <span key={k} className="inline-flex items-center gap-1 text-xs text-miami-text/80" data-move={k}>
+          <span>{from}</span>
           <span aria-hidden="true">→</span>
-          <span className={`px-2 py-0.5 rounded-full ${toCls}`}>{to}</span>
-          <span>{Number(m[k])}</span>
+          <span>{to}</span>
+          <span className="font-semibold">{Number(m[k])}</span>
         </span>
       ))}
     </div>

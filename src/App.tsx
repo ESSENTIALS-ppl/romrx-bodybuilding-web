@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { OnboardingGuard } from './components/OnboardingGuard'
@@ -22,6 +23,13 @@ import { MySchool } from './pages/MySchool'
 import { ResultsPreview } from './pages/ResultsPreview'
 import { Unsubscribe } from './pages/Unsubscribe'
 
+function MarketingRedirect() {
+  useEffect(() => {
+    window.location.replace('/marketing.html' + window.location.search + window.location.hash)
+  }, [])
+  return <main className="min-h-screen bg-miami-bg text-miami-text flex items-center justify-center"><a href="/marketing.html">ROMRx +Bodybuilding</a></main>
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -44,7 +52,7 @@ export default function App() {
         <Route path="/unsubscribe"     element={<Unsubscribe />} />
 
         {/* / is handled by Netlify rewrite to marketing.html — this catches any edge case */}
-        <Route path="/" element={null} />
+        <Route path="/" element={<MarketingRedirect />} />
 
         {/* Protected dashboard routes under /dashboard/* */}
         <Route element={<ProtectedRoute />}>

@@ -92,7 +92,7 @@ export function Login() {
 
   return (
     <div className="miami-auth-shell flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm relative z-10">
+      <main className="w-full max-w-sm relative z-10">
 
         {/* Wordmark */}
         <div className="text-center mb-8">
@@ -140,11 +140,11 @@ export function Login() {
                     type={showPw ? 'text' : 'password'}
                     value={password} onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••" required
-                    className="miami-input pr-10"
+                    className="miami-input" style={{ paddingRight: 48 }}
                   />
                   <button type="button" onClick={() => setShowPw(s => !s)}
                     aria-label={showPw ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-miami-teal hover:text-miami">
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-miami-text/75 hover:text-white">
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
@@ -160,12 +160,12 @@ export function Login() {
               <div className="flex items-center justify-between pt-1">
                 <button type="button"
                   onClick={() => { setMode('magic'); setError(''); setMagicSent(false) }}
-                  className="text-xs miami-link">
+                  className="min-h-[44px] text-xs miami-link">
                   Forgot password?
                 </button>
                 <button type="button"
                   onClick={() => { setMode('magic'); setError(''); setMagicSent(false) }}
-                  className="text-xs text-white/75 hover:text-white underline">
+                  className="min-h-[44px] text-xs text-white/75 hover:text-white underline">
                   Use magic link
                 </button>
               </div>
@@ -205,15 +205,15 @@ export function Login() {
         </div>
 
         {!magicSent && (
-          <p className="text-center text-xs text-white/50 mt-5">
+          <p className="text-center text-xs text-white/75 mt-5">
             New athlete?{' '}
             <a href={ownedBaseUrl('login_cta')} className="miami-link">Create an account</a>
           </p>
         )}
-        <p className="text-center text-xs text-white/25 mt-4 tracking-wider uppercase font-condensed">
+        <p className="text-center text-xs text-white/70 mt-4 tracking-wider uppercase font-condensed">
           See how your range matches your lifts
         </p>
-      </div>
+      </main>
     </div>
   )
 }
