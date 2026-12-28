@@ -28,7 +28,6 @@ interface NavItem {
   icon: LucideIcon
   label: string
   end?: boolean
-  external?: boolean
 }
 
 const ATHLETE_ONLY_ROUTES = [
@@ -60,10 +59,10 @@ function buildAthleteNav(sport: SportConfig): NavItem[] {
   //     label: sport.protocol_label,
   //   })
   // }
-  // Bodybuilding-only: PRs and Body metrics tabs
+  // Bodybuilding-only: PRs and Body Comp tabs
   if (sport.slug === 'bodybuilding') {
     items.push({ to: '/dashboard/prs',  icon: Trophy, label: 'PRs' })
-    items.push({ to: 'https://romrx.io/app', icon: Scale,  label: 'Body', external: true })
+    items.push({ to: '/dashboard/body', icon: Scale,  label: 'Body Comp' })
   }
   if (sport.has_coach_portal) {
     items.push({ to: '/dashboard/my-coach', icon: UserCheck, label: 'My Coach' })
@@ -223,7 +222,7 @@ export function Layout() {
               menuOpen ? 'flex' : 'hidden',
             )}
           >
-            {nav.map(({ to, icon: Icon, label, end: isEnd, external }) => {
+            {nav.map(({ to, icon: Icon, label, end: isEnd }) => {
               const linkClass = (isActive: boolean) =>
                 cn(
                   'flex items-center gap-3 md:gap-1.5 px-4 md:px-2.5 lg:px-3 py-2 min-h-[48px] md:min-h-[44px] rounded-xl md:rounded-full text-base md:text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:-outline-offset-2',
@@ -231,12 +230,7 @@ export function Layout() {
                     ? 'bg-[#C81255] text-white shadow-[0_0_18px_-4px_rgba(200,18,85,0.55)]'
                     : 'text-miami-text/80 hover:bg-miami/15 hover:text-white',
                 )
-              return external ? (
-                <a key={to} href={to} className={linkClass(false)}>
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                </a>
-              ) : (
+              return (
                 <NavLink
                   key={to}
                   to={to}
