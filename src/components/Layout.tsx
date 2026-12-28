@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import { useSport } from '../sports/SportProvider'
@@ -17,6 +17,8 @@ import {
   Trophy,
   Syringe,
   Scale,
+  Menu,
+  X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { SportConfig } from '../sports/registry'
@@ -26,6 +28,7 @@ interface NavItem {
   icon: LucideIcon
   label: string
   end?: boolean
+  external?: boolean
 }
 
 const ATHLETE_ONLY_ROUTES = [
@@ -60,7 +63,7 @@ function buildAthleteNav(sport: SportConfig): NavItem[] {
   // Bodybuilding-only: PRs and Body metrics tabs
   if (sport.slug === 'bodybuilding') {
     items.push({ to: '/dashboard/prs',  icon: Trophy, label: 'PRs' })
-    items.push({ to: '/dashboard/body', icon: Scale,  label: 'Body' })
+    items.push({ to: 'https://romrx.io/app', icon: Scale,  label: 'Body', external: true })
   }
   if (sport.has_coach_portal) {
     items.push({ to: '/dashboard/my-coach', icon: UserCheck, label: 'My Coach' })
@@ -139,7 +142,7 @@ export function Layout() {
   )
 
   // theme accent map kept available for future tinting but the BB build is
-  // fully Miami Vice dark mode — active nav uses the literal miami palette.
+  // fully Miami Vice dark mode - active nav uses the literal miami palette.
   void getThemeClasses
 
   // Redirect coaches away from athlete-only pages
@@ -150,47 +153,112 @@ export function Layout() {
     }
   }, [isCoach, location.pathname, navigate])
 
+  const [menuLocation, setMenuLocation] = useState<string | null>(null)
+  const menuOpen = menuLocation === location.key
+  const setMenuOpen = (open: boolean) => setMenuLocation(open ? location.key : null)
+  const headerRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuLocation(null)
+        menuButtonRef.current?.focus()
+      }
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setMenuLocation(null)
+      }
+    }
+    const onBreakpoint = () => {
+      if (desktop.matches) setMenuLocation(null)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    desktop.addEventListener('change', onBreakpoint)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+      desktop.removeEventListener('change', onBreakpoint)
+    }
+  }, [menuOpen])
+
   const handleSignOut = async () => {
+    setMenuOpen(false)
     await signOut()
     navigate('/')
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-miami-bg text-miami-text">
-      {/* Top nav — Miami Vice ink */}
-      <header className="sticky top-0 z-10 bg-miami-ink/95 backdrop-blur border-b border-miami-violet/20">
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center min-h-[3.5rem] gap-x-2 gap-y-1.5">
-          <span className="font-display tracking-wider mr-4 text-lg text-miami-text">
+      {/* Top nav - Miami Vice ink */}
+      <header ref={headerRef} className="sticky top-0 z-[45] bg-miami-ink backdrop-blur border-b border-miami-violet/20">
+        <div className="max-w-5xl mx-auto px-4 flex flex-nowrap items-center justify-between h-[63px] md:h-auto md:min-h-[63px] md:py-2 gap-2">
+          <span className="font-display tracking-wider md:mr-4 text-xl md:text-lg text-miami-text whitespace-nowrap shrink-0">
             ROMRx <span className="text-miami">+Bodybuilding</span>
           </span>
-          <nav aria-label="Primary" className="flex flex-wrap gap-1 flex-1 min-w-0">
-            {nav.map(({ to, icon: Icon, label, end: isEnd }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={isEnd}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors',
-                    isActive
-                      ? 'bg-[#C81255] text-white shadow-[0_0_18px_-4px_rgba(200,18,85,0.55)]'
-                      : 'text-miami-text/80 hover:bg-miami/15 hover:text-white',
-                  )
-                }
-              >
-                <Icon size={14} />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
           <button
-            onClick={handleSignOut}
-            className="ml-auto p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-miami-text/80 hover:bg-red-500/10 hover:text-red-300 transition-colors"
-            title="Sign out"
-            aria-label="Sign out"
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="signed-in-navigation"
+            aria-label="Open navigation menu"
+            className="md:hidden ml-auto w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 inline-flex items-center justify-center rounded-xl border border-miami-violet/30 text-miami-text hover:bg-miami/15 transition-colors"
           >
-            <LogOut size={16} />
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
+          <nav
+            id="signed-in-navigation"
+            aria-label="Primary"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest('a')) setMenuOpen(false)
+            }}
+            className={cn(
+              'absolute inset-x-0 top-full flex-col gap-1 p-3 max-h-[calc(100dvh-64px)] overflow-y-auto bg-miami-ink backdrop-blur border-b border-miami-violet/30 shadow-2xl',
+              'md:static md:flex md:flex-row md:flex-nowrap md:items-center md:justify-end md:flex-1 md:min-w-0 md:p-0 md:max-h-none md:overflow-visible md:bg-transparent md:border-0 md:shadow-none',
+              menuOpen ? 'flex' : 'hidden',
+            )}
+          >
+            {nav.map(({ to, icon: Icon, label, end: isEnd, external }) => {
+              const linkClass = (isActive: boolean) =>
+                cn(
+                  'flex items-center gap-3 md:gap-1.5 px-4 md:px-2.5 lg:px-3 py-2 min-h-[48px] md:min-h-[44px] rounded-xl md:rounded-full text-base md:text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:-outline-offset-2',
+                  isActive
+                    ? 'bg-[#C81255] text-white shadow-[0_0_18px_-4px_rgba(200,18,85,0.55)]'
+                    : 'text-miami-text/80 hover:bg-miami/15 hover:text-white',
+                )
+              return external ? (
+                <a key={to} href={to} className={linkClass(false)}>
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                </a>
+              ) : (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={isEnd}
+                  className={({ isActive }) => linkClass(isActive)}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                </NavLink>
+              )
+            })}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="mt-2 md:mt-0 md:ml-1 flex items-center gap-3 px-4 md:px-0 py-2 md:p-2.5 min-w-[44px] min-h-[48px] md:min-h-[44px] md:justify-center rounded-xl md:rounded-full border-t border-miami-violet/20 md:border-0 text-base text-miami-text/80 hover:bg-red-500/10 hover:text-red-300 transition-colors whitespace-nowrap shrink-0 focus-visible:-outline-offset-2"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              <span className="md:hidden">Sign out</span>
+            </button>
+          </nav>
         </div>
       </header>
 

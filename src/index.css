@@ -17,7 +17,7 @@
   .tier-yellow { @apply bg-yellow-tier-bg text-yellow-tier font-semibold; }
   .tier-red    { @apply bg-red-tier-bg text-red-tier      font-semibold; }
   .tier-delay  { @apply bg-delay-tier-bg text-delay-tier  font-semibold; }
-  /* Primary action button — Miami hot-pink for BB site */
+  /* Primary action button - Miami hot-pink for BB site */
   .btn-primary {
     @apply bg-[#C81255] text-white font-semibold rounded-xl px-5 py-2.5
            hover:bg-[#A80E47] transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
@@ -280,4 +280,26 @@
 :focus-visible {
   outline: 2px solid #00F5E4;
   outline-offset: 2px;
+}
+
+/* Training tabs: contained horizontal scrolling with a visible scroll cue. */
+.training-tabs {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 79, 232, 0.85) rgba(180, 79, 232, 0.15);
+}
+.training-tabs > button {
+  scroll-snap-align: start;
+}
+.training-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+.training-tabs::-webkit-scrollbar-thumb {
+  background: rgba(180, 79, 232, 0.85);
+  border-radius: 999px;
+}
+.training-tabs::-webkit-scrollbar-track {
+  background: rgba(180, 79, 232, 0.15);
 }

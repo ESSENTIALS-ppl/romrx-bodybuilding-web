@@ -78,7 +78,7 @@ interface UnlockedTechnique {
   subcategory: string | null
   sport: string
   tier: string | null
-  // ROM minimums — used to compute traffic-light readiness vs user's assessment.
+  // ROM minimums - used to compute traffic-light readiness vs user's assessment.
   hip_er_min: number | null
   hip_ir_min: number | null
   hip_abd_min: number | null
@@ -174,7 +174,7 @@ const TIER_ORDINAL: Record<string, number> = {
   beginner: 1, intermediate: 2, advanced: 3,
 }
 
-// Subtle accent border for *programs* by tier — NOT the same vocabulary as
+// Subtle accent border for *programs* by tier - NOT the same vocabulary as
 // the traffic-light readiness used for exercise cards. Single brand-aligned
 // color with varying intensity so it can't be confused with red/yellow/green.
 function programTierBorder(tier: string | null | undefined): string {
@@ -223,7 +223,7 @@ export function MyGame() {
       <ColorMovement />
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-miami-light overflow-x-auto scrollbar-none">
+      <div className="training-tabs flex gap-1 w-full min-w-0 border-b border-miami-light overflow-x-auto overflow-y-hidden pb-2 pr-4 scroll-px-1">
         <TabBtn active={tab === 'generate'} onClick={() => setTab('generate')} icon={Wand2}>
           Generate
         </TabBtn>
@@ -263,20 +263,20 @@ function TabBtn({
     <button
       onClick={onClick}
       className={cn(
-        'flex items-center gap-1.5 px-3 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors',
+        'flex items-center justify-center gap-1.5 px-1.5 md:px-3 py-2 min-h-[44px] shrink-0 whitespace-nowrap text-[13px] md:text-sm font-semibold border-b-2 transition-colors focus-visible:-outline-offset-2',
         active
           ? 'border-miami text-miami'
           : 'border-transparent text-miami-text/60 hover:text-miami',
       )}
     >
-      <Icon size={14} />
+      <span className="hidden md:inline-flex shrink-0" aria-hidden="true"><Icon size={14} /></span>
       {children}
     </button>
   )
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  Templates panel — browse + clone the 11 BB workout templates
+//  Templates panel - browse + clone the 11 BB workout templates
 // ────────────────────────────────────────────────────────────────────────────
 
 function TemplatesPanel({ userTier }: { userTier: string | null }) {
@@ -485,7 +485,7 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  My Workouts — user-owned clones
+//  My Workouts - user-owned clones
 // ────────────────────────────────────────────────────────────────────────────
 
 function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
@@ -659,7 +659,7 @@ function MyWorkoutsPanel({ userId }: { userId: string | undefined }) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  Exercise Library — unlocked_techniques_v filtered to BB techs at user's tier
+//  Exercise Library - unlocked_techniques_v filtered to BB techs at user's tier
 // ────────────────────────────────────────────────────────────────────────────
 
 const BB_CATEGORIES = ['Push', 'Pull', 'Lower', 'Core'] as const
@@ -953,7 +953,7 @@ function ExerciseLibraryPanel({
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  Volume panel — weekly sets/muscle vs MEV/MAV/MRV landmarks
+//  Volume panel - weekly sets/muscle vs MEV/MAV/MRV landmarks
 //  This is the #1 unmet need in hypertrophy apps (per research): per-muscle
 //  weekly volume tracked against scientific landmarks.
 // ────────────────────────────────────────────────────────────────────────────
@@ -1010,7 +1010,7 @@ function VolumePanel() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-//  Mesocycle builder (light v1) — progressive volume → deload, autoregulated
+//  Mesocycle builder (light v1) - progressive volume → deload, autoregulated
 // ────────────────────────────────────────────────────────────────────────────
 
 interface Mesocycle {
@@ -1022,7 +1022,7 @@ interface Mesocycle {
   created_at: string
 }
 
-// Weekly target as % of your MAV range — ramp volume, then deload on the final week.
+// Weekly target as % of your MAV range - ramp volume, then deload on the final week.
 function weekPlan(week: number, weeks: number): { rir: string; volume: string; note: string; deload: boolean } {
   const isDeload = week === weeks
   if (isDeload) return { rir: '4–5', volume: '~50%', note: 'Deload: halve sets, keep the bar moving', deload: true }
@@ -1058,7 +1058,7 @@ function MesocycleCard() {
   async function start() {
     setBusy(true)
     const { data: u } = await supabase.auth.getUser()
-    // Only one active block at a time — retire any prior active mesocycle first.
+    // Only one active block at a time - retire any prior active mesocycle first.
     await supabase.from('mesocycles').update({ status: 'complete' }).eq('user_id', u.user?.id).eq('status', 'active')
     const { data, error } = await supabase
       .from('mesocycles')
