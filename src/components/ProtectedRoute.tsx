@@ -29,7 +29,7 @@ export function ProtectedRoute() {
     )
   }
 
-  // Don't redirect if URL contains Supabase auth tokens — let AuthCallback handle it
+  // Don't redirect if URL contains Supabase auth tokens - let AuthCallback handle it
   const hasAuthToken = window.location.hash.includes('access_token') ||
                        window.location.search.includes('code=')
   if (hasAuthToken) return null
@@ -45,7 +45,7 @@ export function ProtectedRoute() {
     return <Navigate to="/onboarding/results" replace />
   }
 
-  // Force BB context on this site — ignore profile.active_sport so a BJJ user landing here
+  // Force BB context on this site - ignore profile.active_sport so a BJJ user landing here
   // immediately sees the BB dashboard instead of BJJ chrome.
   const sportsEnabled = profile?.sports_enabled ?? []
   const enabledWithBB = sportsEnabled.includes(SITE_SPORT)

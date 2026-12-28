@@ -72,7 +72,7 @@ export function CoachSignup() {
       }, { onConflict: 'id' })
 
       // Notify Jim of new coach account creation (pre-payment)
-      // Fire-and-forget — don't block checkout on this
+      // Fire-and-forget - don't block checkout on this
       fetch(`${SUPABASE_URL}/functions/v1/notify-coach-signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

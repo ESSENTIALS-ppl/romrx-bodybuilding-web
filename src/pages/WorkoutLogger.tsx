@@ -781,7 +781,7 @@ export function WorkoutLogger() {
                           })
                         }
                       }}
-                      className="underline underline-offset-2 text-miami-text/80 hover:text-white"
+                      className="inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-full border border-emerald-300/40 bg-emerald-300/10 px-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-300/20"
                     >
                       Apply
                     </button>
@@ -894,7 +894,7 @@ export function WorkoutLogger() {
                             disabled={s.saved}
                             title={SET_TYPE_META[s.set_type].label + ': tap to change'}
                             className={cn(
-                              'min-h-[40px] px-1.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wide min-w-[40px]',
+                              'inline-flex items-center justify-center min-h-[40px] px-1.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wide min-w-[40px]',
                               SET_TYPE_META[s.set_type].cls,
                               s.saved && 'opacity-70',
                             )}

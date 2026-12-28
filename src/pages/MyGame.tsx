@@ -499,9 +499,9 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                                 <div className="flex-1 min-w-0">
                                   <p className="font-medium text-miami-text">{e.exercise_name}</p>
                                   <p className="text-xs text-miami-text/60">
-                                    {e.sets ?? '?'} × {e.reps_min ?? '?'}–{e.reps_max ?? '?'}
+                                    {e.sets ?? '?'} × {e.reps_min ?? '?'}-{e.reps_max ?? '?'}
                                     {e.rest_seconds_min && e.rest_seconds_max
-                                      ? ` · ${e.rest_seconds_min}–${e.rest_seconds_max}s rest`
+                                      ? ` · ${e.rest_seconds_min}-${e.rest_seconds_max}s rest`
                                       : ''}
                                     {e.target_notes ? ` · ${cleanTemplateText(e.target_notes)}` : ''}
                                   </p>
@@ -683,8 +683,8 @@ function MyWorkoutsPanel({ userId, onBrowseTemplates }: { userId: string | undef
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-miami-text">{e.exercise_name}</p>
                       <p className="text-xs text-miami-text/60">
-                        {e.sets ?? '?'} × {e.reps_min ?? '?'}–{e.reps_max ?? '?'}
-                        {e.rest_seconds_min && e.rest_seconds_max ? ` · ${e.rest_seconds_min}–${e.rest_seconds_max}s rest` : ''}
+                        {e.sets ?? '?'} × {e.reps_min ?? '?'}-{e.reps_max ?? '?'}
+                        {e.rest_seconds_min && e.rest_seconds_max ? ` · ${e.rest_seconds_min}-${e.rest_seconds_max}s rest` : ''}
                         {e.target_notes ? ` · ${cleanTemplateText(e.target_notes)}` : ''}
                       </p>
                     </div>
@@ -1197,7 +1197,7 @@ function ExerciseLibraryPanel({
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => { setQ(''); setCat('All'); setReadinessFilter('all') }}
+              onClick={() => { setQ(''); setCat('All'); setReadinessFilter('all'); setEquipmentFilter([...EQUIPMENT_TYPES]); saveEquipmentProfile([...EQUIPMENT_TYPES]) }}
             >
               Clear filters
             </button>
@@ -1261,11 +1261,11 @@ interface Mesocycle {
 // Weekly target as % of your MAV range - ramp volume, then deload on the final week.
 function weekPlan(week: number, weeks: number): { rir: string; volume: string; note: string; deload: boolean } {
   const isDeload = week === weeks
-  if (isDeload) return { rir: '4–5', volume: '~50%', note: 'Deload: halve sets, keep the bar moving', deload: true }
+  if (isDeload) return { rir: '4-5', volume: '~50%', note: 'Deload: halve sets, keep the bar moving', deload: true }
   const progress = (week - 1) / Math.max(1, weeks - 1) // 0 .. 1 across accumulation
-  if (progress < 0.34) return { rir: '3–4', volume: 'MEV → low MAV', note: 'Accumulation: add 1–2 sets/muscle from last week', deload: false }
-  if (progress < 0.67) return { rir: '2–3', volume: 'mid MAV', note: 'Build: push sets toward your MAV ceiling', deload: false }
-  return { rir: '1–2', volume: 'high MAV → MRV', note: 'Overreach: near MRV, RIR 1–2, then deload next', deload: false }
+  if (progress < 0.34) return { rir: '3-4', volume: 'MEV → low MAV', note: 'Accumulation: add 1-2 sets/muscle from last week', deload: false }
+  if (progress < 0.67) return { rir: '2-3', volume: 'mid MAV', note: 'Build: push sets toward your MAV ceiling', deload: false }
+  return { rir: '1-2', volume: 'high MAV → MRV', note: 'Overreach: near MRV, RIR 1-2, then deload next', deload: false }
 }
 
 function MesocycleCard() {
@@ -1623,7 +1623,7 @@ function VolumeBoard({
                     </span>
                   <span className="tabular-nums">
                     <span className="font-bold text-miami-text">{sets}</span>
-                    <span className="text-miami-text/70"> / {lm.mav_low}–{lm.mav_high} sets</span>
+                    <span className="text-miami-text/70"> / {lm.mav_low}-{lm.mav_high} sets</span>
                     <span className={cn('ml-2 font-semibold', c.cls)}>{c.label}</span>
                   </span>
                 </div>
@@ -1643,7 +1643,7 @@ function VolumeBoard({
                 <div className="flex justify-between gap-1 text-[11px] text-miami-text/70 mt-1.5 tabular-nums">
                   <span>MV {lm.mv}</span>
                   <span>MEV {lm.mev}</span>
-                  <span>MAV {lm.mav_low}–{lm.mav_high}</span>
+                  <span>MAV {lm.mav_low}-{lm.mav_high}</span>
                   <span>MRV {lm.mrv}</span>
                 </div>
               </div>

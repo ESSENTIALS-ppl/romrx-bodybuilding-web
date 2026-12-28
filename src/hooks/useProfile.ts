@@ -14,7 +14,7 @@ export interface Profile {
   active_sport: string
   /** Slugs of every sport this user can access. Mirrors platforms via DB trigger. Added in PR #2. */
   sports_enabled: string[]
-  /** Bodybuilding tier — beginner / intermediate / advanced. Null for non-BB users. */
+  /** Bodybuilding tier - beginner / intermediate / advanced. Null for non-BB users. */
   active_bb_tier: string | null
   /** 'active' once Base is paid. Used with sport_entitlements for the sport-site gate (F-02). */
   base_status?: string | null
@@ -94,7 +94,7 @@ export function useProfile(userId: string | undefined) {
     async function load() {
       setLoading(true)
 
-      // Use SECURITY DEFINER function — bypasses RLS entirely,
+      // Use SECURITY DEFINER function - bypasses RLS entirely,
       // filters by auth.uid() server-side so it's still secure.
       const { data, error } = await supabase.rpc('get_my_profile')
 

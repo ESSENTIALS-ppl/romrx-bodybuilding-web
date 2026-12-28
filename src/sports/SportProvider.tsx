@@ -1,5 +1,5 @@
 /**
- * SportProvider — React context that tracks the user's active sport.
+ * SportProvider - React context that tracks the user's active sport.
  *
  * Loads:
  *   - All sport_config rows from DB (cached for the session)

@@ -13,7 +13,7 @@ export function cleanTemplateText(text: string | null | undefined): string | nul
   if (imported) {
     const name = imported[1].replace(MD_FILE, (_all, base: string) => humanize(base))
     let rest = imported[2].trim()
-    if (rest && ['-', ':', '|', String.fromCharCode(8211)].includes(rest[0])) {
+    if (rest && (['-', ':', '|'].includes(rest[0]) || rest.charCodeAt(0) === 8211)) {
       rest = rest.slice(1).trim()
     }
     return rest ? name + ' · ' + rest.replace(MD_FILE, (_all, base: string) => humanize(base)) : name

@@ -421,7 +421,7 @@ function InjuryForm({ athlete, session, onClose }: {
   return (
     <div className="mt-3 border-t border-miami-light pt-3 space-y-2">
       <p className="text-xs font-semibold text-charcoal flex items-center gap-1.5">
-        <Syringe size={12} className="text-red-tier" /> Report Injury — {athlete.name}
+        <Syringe size={12} className="text-red-tier" /> Report Injury: {athlete.name}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <select value={bodyPart} onChange={e => setBodyPart(e.target.value)}
@@ -747,7 +747,7 @@ function TechniqueReadinessPanel({ session, code }: {
                       j.severity === 'significant' ? 'text-red-tier' :
                       j.severity === 'moderate'    ? 'text-gold' :
                                                      'text-charcoal-light'
-                    // Always show a label — fall back to 'limiting joint' if no threshold data
+                    // Always show a label - fall back to 'limiting joint' if no threshold data
                     const sevLabel =
                       j.severity === 'significant' ? 'significant limitation' :
                       j.severity === 'moderate'    ? 'moderate limitation' :
@@ -761,7 +761,7 @@ function TechniqueReadinessPanel({ session, code }: {
                         {j.actual !== null && (
                           <span className="font-semibold text-charcoal">{j.actual}°</span>
                         )}
-                        <span className={cn('font-medium', sevColor)}>— {sevLabel}</span>
+                        <span className={cn('font-medium', sevColor)}>- {sevLabel}</span>
                       </div>
                     )
                   })}
@@ -953,7 +953,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
               <FileText size={13} className="text-miami" /> Session Notes
             </p>
             <p className="text-[11px] text-charcoal-light">
-              Optional notes for this session — included when you log to Journal below.
+              Optional notes for this session: included when you log to Journal below.
             </p>
             <textarea
               value={sessionNotes}
@@ -964,7 +964,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
             />
           </div>
 
-          {/* Add Session to Journal — standalone button below everything */}
+          {/* Add Session to Journal - standalone button below everything */}
           <div className="flex items-center justify-between gap-4">
             {loggedMsg ? (
               <p className="text-xs text-green-tier flex items-center gap-1.5">
@@ -1371,7 +1371,7 @@ function InjuryCard({
       {!isCleared && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <p className={cn('text-xs font-bold', stageInfo.color)}>Stage {injury.stage}/9 — {stageInfo.name}</p>
+            <p className={cn('text-xs font-bold', stageInfo.color)}>Stage {injury.stage}/9: {stageInfo.name}</p>
             <button onClick={() => setExpanded(o => !o)} className="text-[11px] text-charcoal-light hover:text-charcoal transition-colors">
               {expanded ? 'Less' : 'Advance'}
             </button>
@@ -1390,7 +1390,7 @@ function InjuryCard({
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-charcoal uppercase tracking-wide">Next Stage</p>
               <p className={cn('text-xs font-semibold', STAGE_LABELS[Math.min(injury.stage + 1, 9)]?.color)}>
-                Stage {Math.min(injury.stage + 1, 9)} — {STAGE_LABELS[Math.min(injury.stage + 1, 9)]?.name}
+                Stage {Math.min(injury.stage + 1, 9)}: {STAGE_LABELS[Math.min(injury.stage + 1, 9)]?.name}
               </p>
               <p className="text-[10px] text-charcoal-light">{STAGE_LABELS[Math.min(injury.stage + 1, 9)]?.description}</p>
             </div>
@@ -1639,7 +1639,7 @@ export function CoachDashboard({ defaultSection = 'team' }: { defaultSection?: T
   }, [defaultSection, pendingFromRoute])
 
   const sectionTitle = {
-    team: `My Team${!rosterLoading ? ` — ${roster.length} athlete${roster.length !== 1 ? 's' : ''}` : ''}`,
+    team: `My Team${!rosterLoading ? `: ${roster.length} athlete${roster.length !== 1 ? 's' : ''}` : ''}`,
     coaching: 'My Coaching',
     competitions: 'My Competitions',
     injury: 'My Injury',

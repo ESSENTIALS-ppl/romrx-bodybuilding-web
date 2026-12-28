@@ -70,7 +70,7 @@ export function FeedbackWidget({ onSuccess, sport = DEFAULT_SPORT_KEY }: Feedbac
 
   return (
     <div className="space-y-4">
-      {/* Category — segmented toggle group */}
+      {/* Category - segmented toggle group */}
       <div role="radiogroup" aria-label="Feedback category">
         <p className="text-xs text-charcoal-light font-semibold uppercase tracking-wide mb-2">
           What kind of feedback?
@@ -123,7 +123,7 @@ export function FeedbackWidget({ onSuccess, sport = DEFAULT_SPORT_KEY }: Feedbac
         </div>
       </div>
 
-      {/* Honeypot — visually hidden but present in the DOM for bots to fill */}
+      {/* Honeypot - visually hidden but present in the DOM for bots to fill */}
       <input
         type="text"
         name="honeypot"

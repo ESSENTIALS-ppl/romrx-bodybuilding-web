@@ -60,7 +60,7 @@ export default function App() {
         </Route>
         <Route path="/unsubscribe"     element={<Unsubscribe />} />
 
-        {/* / is handled by Netlify rewrite to marketing.html — this catches any edge case */}
+        {/* / is handled by Netlify rewrite to marketing.html - this catches any edge case */}
         <Route path="/" element={<MarketingRedirect />} />
 
         {/* Protected dashboard routes under /dashboard/* */}

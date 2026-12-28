@@ -1,6 +1,6 @@
 import { isLumbarKey } from './lumbarFlag'
 /**
- * Locked Base mobility band labels — keep in sync with ROMBot CBase
+ * Locked Base mobility band labels - keep in sync with ROMBot CBase
  * (romrxbjj-v2 supabase/functions/ai-chat/handler.js) AND with
  * public.compute_joint_scores() (persisted joint_scores.score).
  *
@@ -41,7 +41,7 @@ export interface JointScoreRow {
 }
 
 /**
- * Targets from public.compute_joint_scores() — NOT the measure-screen "Normal" ranges
+ * Targets from public.compute_joint_scores() - NOT the measure-screen "Normal" ranges
  * (riskBelow/normalMin). Also the ONLY targets for the Base per-joint % and /100. Score bands:
  *   worse/target >= 1.0 → 3 Steady
  *   worse/target >= 0.90 → 2 Building
@@ -399,7 +399,7 @@ export function overallBandForAssessment(
   return worstBandScore([...jointBandsForAssessment(assessment, jointScores).entries()].filter(([k]) => !isLumbarKey(k)).map(([, b]) => b))
 }
 
-/** Copy says "top three problem areas" — never show more than this. */
+/** Copy says "top three problem areas" - never show more than this. */
 export const TOP_PROBLEM_AREAS_MAX = 3
 
 /**

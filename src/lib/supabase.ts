@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Project: romrxbjj-v2 (cqzvqzwwevnflinxgnpp) — shared backend with romrxbjj.com
+// Project: romrxbjj-v2 (cqzvqzwwevnflinxgnpp) - shared backend with romrxbjj.com
 // The anon key is safe to expose in client bundles (it's the public, RLS-protected key).
 // Prefer VITE_SUPABASE_ANON_KEY=sb_publishable_… in Netlify (H6). Fallback is the project
 // default publishable key. Legacy anon JWT must stay enabled until after Oct 12 (H8).

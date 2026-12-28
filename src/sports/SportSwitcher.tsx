@@ -1,5 +1,5 @@
 /**
- * SportSwitcher — dropdown that lets multi-sport users switch active sport.
+ * SportSwitcher - dropdown that lets multi-sport users switch active sport.
  *
  * Hidden when the user has <= 1 sport enabled (today's common case).
  */

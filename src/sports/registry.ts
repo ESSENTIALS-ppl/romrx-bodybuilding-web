@@ -1,5 +1,5 @@
 /**
- * Sport Registry — local mirror of the DB `sport_config` table.
+ * Sport Registry - local mirror of the DB `sport_config` table.
  *
  * Defaults are used as a fallback before the DB row arrives (avoids a
  * flash of un-themed UI). Live values come from SportProvider.
@@ -10,7 +10,7 @@
  */
 
 export interface SportConfig {
-  /** PK — short slug, e.g. 'bjj', 'bodybuilding', 'general' */
+  /** PK - short slug, e.g. 'bjj', 'bodybuilding', 'general' */
   slug: string
   /** Human label, e.g. "Brazilian Jiu-Jitsu" */
   display_name: string
@@ -30,7 +30,7 @@ export interface SportConfig {
 }
 
 /**
- * Default sport configs — used until the DB fetch completes.
+ * Default sport configs - used until the DB fetch completes.
  * MUST match the rows seeded into `sport_config` in PR #2.
  */
 export const DEFAULT_SPORTS: Record<string, SportConfig> = {
@@ -56,7 +56,7 @@ export const DEFAULT_SPORTS: Record<string, SportConfig> = {
     protocol_label: 'My Protocol',
     has_techniques: true,
     has_schools: false,
-    // Trainers are "in development" — coach portal hidden in v1 BB site
+    // Trainers are "in development" - coach portal hidden in v1 BB site
     has_coach_portal: false,
     theme_accent: 'miami',
     is_active: true,

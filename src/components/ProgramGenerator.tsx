@@ -1,5 +1,5 @@
 // ────────────────────────────────────────────────────────────────────────────
-//  ProgramGenerator — "auto-gen draft, then edit" hypertrophy program builder.
+//  ProgramGenerator - "auto-gen draft, then edit" hypertrophy program builder.
 //
 //  Flow:  Wizard (split / days / emphasis)  →  auto-generated draft  →
 //         guided editor (±sets, remove, see ROM swaps + live volume tally)  →
@@ -51,9 +51,9 @@ import {
 import { listCustomExercises, listRecentSessionFeedback } from '../lib/bbSupabaseExtras'
 
 const SPLIT_OPTIONS: Array<{ key: SplitType; label: string; blurb: string }> = [
-  { key: 'full_body', label: 'Full Body', blurb: 'Every muscle each session: great for 2–3 days' },
+  { key: 'full_body', label: 'Full Body', blurb: 'Every muscle each session: great for 2-3 days' },
   { key: 'upper_lower', label: 'Upper / Lower', blurb: 'Balanced frequency: ideal for 4 days' },
-  { key: 'ppl', label: 'Push / Pull / Legs', blurb: 'Max volume per muscle: best for 5–6 days' },
+  { key: 'ppl', label: 'Push / Pull / Legs', blurb: 'Max volume per muscle: best for 5-6 days' },
 ]
 
 const EMPHASIS_MUSCLES = ['Chest', 'Back', 'Side Delts', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Abs']
@@ -557,7 +557,7 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
                 <span className="font-semibold text-miami-text">{muscle}</span>
                 <span className="tabular-nums">
                   <span className="font-bold text-miami-text">{planned}</span>
-                  <span className="text-miami-text/70"> / {lm.mav_low}–{lm.mav_high}</span>
+                  <span className="text-miami-text/70"> / {lm.mav_low}-{lm.mav_high}</span>
                   <span className={cn('ml-1.5 font-semibold', c.cls)}>{c.label}</span>
                 </span>
               </div>
@@ -602,7 +602,7 @@ function SessionCard({
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-miami-text leading-snug">{e.exercise_name}</p>
                   <p className="text-xs text-miami-text/70 mt-1 leading-relaxed">
-                    {e.primary_muscle} · {e.reps_min}–{e.reps_max} reps
+                    {e.primary_muscle} · {e.reps_min}-{e.reps_max} reps
                     {!e.swapped_from && !isRed && e.stretch_emphasis === 'high' && <span> · High stretch</span>}
                     {e.readiness != null && (
                       <span

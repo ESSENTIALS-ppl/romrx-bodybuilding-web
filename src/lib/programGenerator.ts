@@ -9,14 +9,14 @@
 //   • Per-muscle WEEKLY set targets are derived from MEV/MAV/MRV landmarks,
 //     scaled by the current mesocycle week (accumulation → overreach → deload).
 //   • Exercises are selected from the user's unlocked library, FILTERED BY
-//     ROM READINESS — green movements first, and when a high-stretch lift is
+//     ROM READINESS - green movements first, and when a high-stretch lift is
 //     "mobility first" (red) we auto-swap to a same-muscle, lower-stretch
 //     movement the user can actually load through full range. This is the
 //     ROMRx differentiator wired straight into program design.
 //   • Volume is distributed across the week's sessions so each muscle lands
 //     inside its productive (MAV) band.
 //
-//  The engine writes nothing — the caller persists the result to
+//  The engine writes nothing - the caller persists the result to
 //  workouts + workout_exercises.
 // ────────────────────────────────────────────────────────────────────────────
 
@@ -183,7 +183,7 @@ const MUSCLE_CATEGORY: Record<string, 'Push' | 'Pull' | 'Lower' | 'Core'> = {
   Abs: 'Core',
 }
 
-// Default per-session muscle priority within each push/pull/lower bucket — the
+// Default per-session muscle priority within each push/pull/lower bucket - the
 // "anchor" muscles that should always get coverage, in order.
 const PUSH_MUSCLES = ['Chest', 'Side Delts', 'Triceps', 'Front Delts', 'Rear Delts']
 const PULL_MUSCLES = ['Back', 'Biceps', 'Rear Delts', 'Traps']
@@ -251,7 +251,7 @@ export function weeklyTargetSets(
   let target: number
 
   if (mesoWeeks >= 2 && mesoWeek === mesoWeeks) {
-    // Deload week — pull back to maintenance.
+    // Deload week - pull back to maintenance.
     target = Math.max(lm.mv || Math.round(lm.mev * 0.6), Math.round(lm.mev * 0.6))
   } else if (mesoWeeks >= 2) {
     const progress = (mesoWeek - 1) / Math.max(1, mesoWeeks - 1) // 0..1
@@ -259,7 +259,7 @@ export function weeklyTargetSets(
     else if (progress < 0.67) target = Math.round((lm.mav_low + lm.mav_high) / 2) // build (mid MAV)
     else target = lm.mav_high                                                  // overreach (high MAV)
   } else {
-    // No active block — sit in the productive middle of MAV.
+    // No active block - sit in the productive middle of MAV.
     target = Math.round((lm.mav_low + lm.mav_high) / 2)
   }
 
@@ -281,7 +281,7 @@ interface SessionSlot {
 
 function buildSchedule(split: SplitType, days: number): SessionSlot[] {
   const slots: SessionSlot[] = []
-  // Plain-language session focus — "Day N" lives in day_index; focus is the
+  // Plain-language session focus - "Day N" lives in day_index; focus is the
   // human-readable muscle focus (no A/B letters, no jargon).
   if (split === 'full_body') {
     for (let i = 0; i < days; i++) {
@@ -293,7 +293,7 @@ function buildSchedule(split: SplitType, days: number): SessionSlot[] {
       else slots.push({ label: 'Lower Body', split_type: 'upper_lower', categories: ['Lower', 'Core'] })
     }
   } else {
-    // PPL — cycle Push, Pull, Legs
+    // PPL - cycle Push, Pull, Legs
     const cyc: Array<{ name: string; cats: Array<'Push' | 'Pull' | 'Lower' | 'Core'> }> = [
       { name: 'Push', cats: ['Push'] },
       { name: 'Pull', cats: ['Pull'] },

@@ -7,7 +7,7 @@ interface Props {
 }
 
 export function TierBadge({ tier, flag, size = 'md' }: Props) {
-  // DELAY_TECHNIQUE is an internal flag — display as RED
+  // DELAY_TECHNIQUE is an internal flag - display as RED
   const effectiveTier = flag === 'DELAY_TECHNIQUE' ? 'RED' : tier
   const label = tierLabel(effectiveTier, flag ?? null)
   const color = tierColor(effectiveTier)
