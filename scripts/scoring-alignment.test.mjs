@@ -116,19 +116,19 @@ ok('5. getTopAsymmetries normalizes cm (ankle_df) vs degrees by % of Oct 21 Base
   assert.equal(top[0].gap, 3);
   assert.equal(top[0].gapPct, 49);
   assert.equal(top[1].key, 'hip_flex');
-  assert.equal(top[1].gapPct, 10);
+  assert.equal(top[1].gapPct, 17);
   assert.equal(top[2].key, 'shoulder_flex');
   assert.equal(top[2].gapPct, 6);
 });
 
-ok('6. Oct 21 Base targets and 120-deg hip flexion scale align across readiness, hipFlex, and mobilityBands', () => {
-  assert.equal(hip.HIP_FLEX_TARGET, 120);
-  assert.equal(mb.JOINT_SCORE_TARGETS.hip_flex, 120);
+ok('6. Oct 21 Base targets and 70-deg SLR hip flexion scale align across readiness, hipFlex, and mobilityBands', () => {
+  assert.equal(hip.HIP_FLEX_TARGET, 70);
+  assert.equal(mb.JOINT_SCORE_TARGETS.hip_flex, 70);
   const byKey = Object.fromEntries(rd.PRS_BILATERAL.map((j) => [j.key, j]));
   assert.equal(byKey.hip_er.target, 23);
   assert.equal(byKey.hip_ir.target, 24);
   assert.equal(byKey.hip_abd.target, 40);
-  assert.equal(byKey.hip_flex.target, 120);
+  assert.equal(byKey.hip_flex.target, 70);
   assert.equal(byKey.shoulder_er.target, 85);
   assert.equal(byKey.shoulder_flex.target, 141);
   assert.equal(byKey.ankle_df.target, 6.1);

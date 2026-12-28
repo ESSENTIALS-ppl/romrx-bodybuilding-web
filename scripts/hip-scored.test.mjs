@@ -38,12 +38,12 @@ ok('the not scored copy and filters are gone from hipFlex.ts', () => {
   assert.equal(hip.HIP_FLEX_NOT_SCORED_CHIP, undefined);
   assert.equal(hip.withoutHipFlex, undefined);
   assert.equal(mb.HIP_FLEX_UNSCORED_FALLBACK, false);
-  assert.equal(mb.JOINT_SCORE_TARGETS.hip_flex, 120);
+  assert.equal(mb.JOINT_SCORE_TARGETS.hip_flex, 70);
 });
 ok('Base band labels are used verbatim', () => {
   assert.deepEqual({ ...mb.BAND_FULL }, { 1: 'Needs focus', 2: 'Building', 3: 'Steady' });
 });
-const full = { assessed_at: '2026-11-05T12:00:00Z', hip_er_l: 30, hip_er_r: 30, hip_ir_l: 30, hip_ir_r: 30, hip_abd_l: 45, hip_abd_r: 45, hip_flex_l: 125, hip_flex_r: 125,
+const full = { assessed_at: '2026-11-05T12:00:00Z', hip_er_l: 30, hip_er_r: 30, hip_ir_l: 30, hip_ir_r: 30, hip_abd_l: 45, hip_abd_r: 45, hip_flex_l: 75, hip_flex_r: 75,
   shoulder_er_l: 90, shoulder_er_r: 90, shoulder_flex_l: 150, shoulder_flex_r: 150, ankle_df_l: 7, ankle_df_r: 7,
   cervical_lat_l: 40, cervical_lat_r: 40, cervical_flex: 45, cervical_ext: 50 };
 ok('everything at or above target is 100 and Steady', () => {
@@ -56,7 +56,7 @@ ok('hip flexion is scored: it moves the /100 and the band', () => {
   const low = { ...full, hip_flex_l: 60, hip_flex_r: 60 };
   assert.ok(rd.computePRS(low) < 100);
   assert.equal(rd.readinessBand(low), 1);
-  assert.equal(rd.readinessBand({ ...full, hip_flex_l: 110, hip_flex_r: 125 }), 2);
+  assert.equal(rd.readinessBand({ ...full, hip_flex_l: 65, hip_flex_r: 75 }), 2);
 });
 ok('J4: an assessment saved before the cutover keeps hip flexion unscored (not recomputed)', () => {
   const old = { ...full, assessed_at: '2026-10-20T12:00:00Z', hip_flex_l: 40, hip_flex_r: 40 };
