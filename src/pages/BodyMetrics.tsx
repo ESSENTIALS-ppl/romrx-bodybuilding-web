@@ -404,6 +404,20 @@ export function BodyMetrics() {
           </div>
         )}
       </SectionCard>
+
+      <div className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-miami-text/75">
+        <span>
+          Need nutrition or hydration targets? Your 24-hour Zone Fuel nutrition calculator and Custom Zone Sweat hydration calculator live in ROMRx Base.
+        </span>
+        <a
+          href="https://romrx.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 font-semibold text-miami-text underline underline-offset-4 hover:text-white min-h-[44px] inline-flex items-center"
+        >
+          Open ROMRx Base
+        </a>
+      </div>
     </div>
   )
 }

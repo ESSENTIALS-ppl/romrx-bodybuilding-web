@@ -9,6 +9,9 @@ import { supabase } from '../lib/supabase'
 import { reminderStateFromRow, saveReminderChanges, REMINDER_MARKER_COLUMNS, NO_REMINDERS, type ReminderState } from '../lib/reminderOptIn'
 import { loadDeletionStatus, DELETION_STATUS_COPY, type DeletionStatus } from '../lib/deletionStatus'
 import { requestMyDataExport, saveJsonDownload, exportErrorCopy, EXPORT_BUTTON_LABEL } from '../lib/exportMyData'
+import { buildTrainingHistoryCsv, downloadCsvFile } from '../lib/bbTop10'
+import { fetchTrainingHistoryForCsv } from '../lib/bbSupabaseExtras'
+import { localDateISO } from '../lib/dates'
 import {
   requestAccountDeletion, deletionErrorCopy, DELETION_BUTTON_LABEL, DELETION_SUCCESS_COPY,
 } from '../lib/accountDeletionRequest'
@@ -136,6 +139,8 @@ function AthleteSettings() {
   const [weeklyDigest, setWeeklyDigest]       = useState(false)
   const [exportBusy, setExportBusy]           = useState(false)
   const [exportErr, setExportErr]             = useState<string | null>(null)
+  const [csvBusy, setCsvBusy]                 = useState(false)
+  const [csvMsg, setCsvMsg]                   = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [pushMsg, setPushMsg]                 = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -332,6 +337,28 @@ function AthleteSettings() {
       setPushMsg({ type: 'err', text: String(err) })
     } finally {
       setPushLoading(false)
+    }
+  }
+
+  // ── 1-Click CSV Training History Export ──
+  const handleExportCsv = async () => {
+    if (!user?.id) return
+    setCsvBusy(true)
+    setCsvMsg(null)
+    try {
+      const rows = await fetchTrainingHistoryForCsv(user.id, 'lb')
+      const csv = buildTrainingHistoryCsv(rows)
+      downloadCsvFile(`romrx-bodybuilding-training-history-${localDateISO()}.csv`, csv)
+      setCsvMsg({
+        type: 'ok',
+        text: rows.length > 0
+          ? `Exported ${rows.length} logged ${rows.length === 1 ? 'set' : 'sets'} to CSV.`
+          : 'Exported CSV header (no logged sets yet).',
+      })
+    } catch {
+      setCsvMsg({ type: 'err', text: 'Could not export training history right now. Please try again.' })
+    } finally {
+      setCsvBusy(false)
     }
   }
 
@@ -1198,6 +1225,28 @@ function AthleteSettings() {
                 <span className="flex-1 text-left">Sign out</span>
                 <ChevronRight size={14} className="text-charcoal-light" />
               </button>
+            </div>
+
+            <div className="border-t border-miami-light pt-3 space-y-2">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={csvBusy}
+                className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-xl bg-surface border border-miami-light text-sm font-medium text-charcoal hover:bg-miami-light transition-colors disabled:opacity-50"
+              >
+                <span className="flex-1 text-left">
+                  {csvBusy ? 'Exporting training history...' : 'Export training history (CSV)'}
+                  <span className="block text-xs font-normal mt-0.5 text-charcoal-light">
+                    Downloads date, exercise, set, weight, reps, RIR, notes, and tags
+                  </span>
+                </span>
+                <ChevronRight size={14} className="text-charcoal-light shrink-0" />
+              </button>
+              {csvMsg && (
+                <p role="status" className={cn('text-xs font-medium', csvMsg.type === 'ok' ? 'text-miami' : 'text-red-tier')}>
+                  {csvMsg.text}
+                </p>
+              )}
             </div>
 
             {SHOW_EXPORT_MY_DATA && (

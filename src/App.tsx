@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { OnboardingGuard } from './components/OnboardingGuard'
 import { Layout } from './components/Layout'
@@ -23,6 +23,14 @@ import { MySchool } from './pages/MySchool'
 import { ResultsPreview } from './pages/ResultsPreview'
 import { Unsubscribe } from './pages/Unsubscribe'
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 function MarketingRedirect() {
   useEffect(() => {
     window.location.replace('/marketing.html' + window.location.search + window.location.hash)
@@ -33,6 +41,7 @@ function MarketingRedirect() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <TermsReacceptGate />
       <Routes>
         {/* Public routes */}

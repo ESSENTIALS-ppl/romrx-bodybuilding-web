@@ -29,6 +29,60 @@ import {
   isExerciseReady,
 } from './readiness'
 
+export type SessionTimeCap = 30 | 45 | 60 | 75 | null
+export type EquipmentType = 'barbell' | 'dumbbell' | 'cable' | 'machine' | 'bodyweight'
+
+function inferEquipmentLocal(name: string, subcategory?: string | null, explicitEquipment?: string | null): EquipmentType {
+  const raw = (explicitEquipment ?? '').trim().toLowerCase()
+  if (raw === 'barbell' || raw === 'dumbbell' || raw === 'cable' || raw === 'machine' || raw === 'bodyweight') return raw
+  const text = (name + ' ' + (subcategory ?? '')).toLowerCase()
+  if (/\b(cable|rope|pulldown|pushdown|face pull|crossover|straight-arm|lat pull)\b/.test(text)) return 'cable'
+  if (/\b(dumbbell|db|arnold|hammer curl|concentration curl|goblet|bulgarian)\b/.test(text)) return 'dumbbell'
+  if (/\b(machine|smith|hack squat|leg press|leg extension|leg curl|pec deck|chest-supported|plate-loaded|seated row|calf raise machine|pendulum|belt squat|preacher machine|assisted)\b/.test(text)) return 'machine'
+  if (/\b(bodyweight|push-up|pushup|pull-up|pullup|chin-up|chinup|dip|plank|crunch|hanging leg|ab wheel|inverted row|nordic|sissy squat)\b/.test(text)) return 'bodyweight'
+  if (/\b(barbell|bb|ez-bar|ez bar|trap bar|deadlift|rdl|back squat|front squat|bench press|overhead press|ohp|pendlay|hip thrust|good morning|skullcrusher)\b/.test(text)) return 'barbell'
+  if (/\b(press|curl|extension|fly|flye|raise|row|shrug|kickback)\b/.test(text) && /\b(seated|lying|standing|incline|decline)\b/.test(text)) return 'machine'
+  return 'dumbbell'
+}
+
+function matchesEquipmentFilterLocal(
+  ex: { name: string; subcategory?: string | null; equipment?: string | null },
+  active: EquipmentType[],
+): boolean {
+  if (!active || active.length === 0 || active.length >= 5) return true
+  return active.includes(inferEquipmentLocal(ex.name, ex.subcategory, ex.equipment))
+}
+
+function applySessionTimeCapLocal(sessions: PlannedSession[], timeCapMinutes: SessionTimeCap): PlannedSession[] {
+  if (!timeCapMinutes) return sessions
+  const limits: Record<number, { maxExercises: number; maxSets: number }> = {
+    30: { maxExercises: 4, maxSets: 9 },
+    45: { maxExercises: 5, maxSets: 14 },
+    60: { maxExercises: 6, maxSets: 18 },
+    75: { maxExercises: 7, maxSets: 22 },
+  }
+  const lim = limits[timeCapMinutes] ?? { maxExercises: 6, maxSets: 18 }
+  return sessions.map(s => {
+    const trimmed = s.exercises.slice(0, lim.maxExercises).map(e => ({ ...e }))
+    let total = trimmed.reduce((n, e) => n + e.sets, 0)
+    for (let pass = 0; pass < 4 && total > lim.maxSets; pass++) {
+      for (let i = trimmed.length - 1; i >= 0 && total > lim.maxSets; i--) {
+        if (trimmed[i].sets > 2) { trimmed[i].sets -= 1; total -= 1 }
+      }
+    }
+    while (total > lim.maxSets && trimmed.length > 2) {
+      const removed = trimmed.pop()
+      if (removed) total -= removed.sets
+    }
+    return {
+      ...s,
+      exercises: trimmed,
+      focus_muscles: [...new Set(trimmed.map(e => e.primary_muscle).filter(Boolean) as string[])],
+    }
+  })
+}
+
+
 // ── Shared types (kept structurally compatible with MyGame.UnlockedTechnique) ─
 
 export interface GenExercise {
@@ -76,6 +130,8 @@ export interface GeneratorPrefs {
   mesoWeek: number           // current mesocycle week (1-based); 1 if none
   mesoWeeks: number          // total weeks in the block; 0 if none
   experience: 'beginner' | 'intermediate' | 'advanced'
+  timeCapMinutes?: SessionTimeCap
+  equipmentFilter?: EquipmentType[]
 }
 
 // One planned exercise inside a session.
@@ -365,6 +421,11 @@ export function generateProgram(
   assessment: Assessment | null,
 ): GeneratedProgram {
   const notes: string[] = []
+  const activeEquipment = prefs.equipmentFilter
+  const filteredLib = activeEquipment && activeEquipment.length > 0 && activeEquipment.length < 5
+    ? library.filter(e => matchesEquipmentFilterLocal(e as GenExercise & { equipment?: string | null }, activeEquipment))
+    : library
+  const effectiveLibrary = filteredLib.length > 0 ? filteredLib : library
   const lmByMuscle: Record<string, VolumeLandmark> = {}
   for (const lm of landmarks) lmByMuscle[lm.muscle] = lm
 
@@ -406,7 +467,7 @@ export function generateProgram(
 
   const deload = prefs.mesoWeeks >= 2 && prefs.mesoWeek === prefs.mesoWeeks
   const liftTarget = deload || prefs.experience === 'beginner' ? 5 : prefs.experience === 'intermediate' ? 6 : 7
-  const hasPressing = library.some(e => isPressingExercise(e.name, canonicalMuscle(e), false))
+  const hasPressing = effectiveLibrary.some(e => isPressingExercise(e.name, canonicalMuscle(e), false))
 
   schedule.forEach((slot, sIdx) => {
     const session = sessions[sIdx]
@@ -436,7 +497,7 @@ export function generateProgram(
     order = order.filter(m => !(m === 'Front Delts' && hasPressing && !prefs.emphasis.includes('Front Delts')))
 
     const add = (muscle: string): boolean => {
-      const picks = pickExercisesForMuscle(muscle, library, assessment, 1, used, weekUsed)
+      const picks = pickExercisesForMuscle(muscle, effectiveLibrary, assessment, 1, used, weekUsed)
       if (picks.length === 0) return false
       picks[0].sets = deload ? 2 : 3
       session.exercises.push(picks[0])
@@ -498,7 +559,7 @@ export function generateProgram(
       if (!slot.categories.includes(MUSCLE_CATEGORY[muscle])) continue
       if (muscle === 'Front Delts' && pressing >= 8) continue
       while (s.exercises.length < 5) {
-        const picks = pickExercisesForMuscle(muscle, library, assessment, 1, used, weekUsed)
+        const picks = pickExercisesForMuscle(muscle, effectiveLibrary, assessment, 1, used, weekUsed)
         if (!picks.length) break
         picks[0].sets = 2
         s.exercises.push(picks[0])
@@ -524,7 +585,7 @@ export function generateProgram(
   // Exercises may repeat on different days, but never within the same session.
   for (const muscle of allMuscles) {
     if (!weeklyTarget[muscle]) continue
-    if (library.some(e => canonicalMuscle(e) === muscle)) continue
+    if (effectiveLibrary.some(e => canonicalMuscle(e) === muscle)) continue
     const labels = [...new Set(schedule
       .filter(slot => slot.categories.includes(MUSCLE_CATEGORY[muscle]))
       .map(slot => slot.label))]
@@ -538,9 +599,19 @@ export function generateProgram(
     s.focus_muscles = [...new Set(s.exercises.map(e => e.primary_muscle).filter(Boolean) as string[])]
   }
 
+  const finalSessions = prefs.timeCapMinutes
+    ? applySessionTimeCapLocal(sessions, prefs.timeCapMinutes)
+    : sessions
+  if (prefs.timeCapMinutes) {
+    notes.push(`Sessions capped to fit a ${prefs.timeCapMinutes}-minute window.`)
+  }
+  if (activeEquipment && activeEquipment.length > 0 && activeEquipment.length < 5) {
+    notes.push(`Filtered to your gym equipment profile (${activeEquipment.join(', ')}).`)
+  }
+
   // 4) Roll up planned weekly volume per muscle for the editor tally.
   const plannedByMuscle: Record<string, number> = {}
-  for (const s of sessions) for (const e of s.exercises) {
+  for (const s of finalSessions) for (const e of s.exercises) {
     if (e.primary_muscle) plannedByMuscle[e.primary_muscle] = (plannedByMuscle[e.primary_muscle] ?? 0) + e.sets
   }
   const weekly_volume = landmarks
@@ -549,7 +620,7 @@ export function generateProgram(
     .sort((a, b) => b.planned - a.planned || a.muscle.localeCompare(b.muscle))
 
   // Coaching summary note.
-  const swapCount = sessions.flatMap(s => s.exercises).filter(e => e.swapped_from).length
+  const swapCount = finalSessions.flatMap(s => s.exercises).filter(e => e.swapped_from).length
   if (swapCount > 0) notes.unshift(`${swapCount} exercise${swapCount > 1 ? 's' : ''} auto-swapped to ROM-friendly variations based on your mobility.`)
   const blockNote = prefs.mesoWeeks >= 2
     ? (prefs.mesoWeek === prefs.mesoWeeks ? 'Deload week: volume pulled back to maintenance.' : `Mesocycle week ${prefs.mesoWeek}/${prefs.mesoWeeks}: volume set for this phase.`)
@@ -567,7 +638,7 @@ export function generateProgram(
     tier: prefs.experience,
     meso_week: prefs.mesoWeek,
     meso_weeks: prefs.mesoWeeks,
-    sessions,
+    sessions: finalSessions,
     weekly_volume,
     notes,
   }

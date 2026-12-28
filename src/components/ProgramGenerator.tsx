@@ -36,6 +36,19 @@ import {
   type GenExercise, type VolumeLandmark, type GeneratorPrefs,
   type GeneratedProgram, type PlannedSession, type SplitType,
 } from '../lib/programGenerator'
+import {
+  EQUIPMENT_TYPES,
+  EQUIPMENT_LABELS,
+  TIME_CAP_OPTIONS,
+  customExerciseToGenExercise,
+  isCustomExerciseId,
+  loadEquipmentProfile,
+  saveEquipmentProfile,
+  tuneVolumeLandmarks,
+  type EquipmentType,
+  type SessionTimeCap,
+} from '../lib/bbTop10'
+import { listCustomExercises, listRecentSessionFeedback } from '../lib/bbSupabaseExtras'
 
 const SPLIT_OPTIONS: Array<{ key: SplitType; label: string; blurb: string }> = [
   { key: 'full_body', label: 'Full Body', blurb: 'Every muscle each session: great for 2–3 days' },
@@ -61,6 +74,9 @@ export function ProgramGenerator({
   const [split, setSplit] = useState<SplitType>('upper_lower')
   const [days, setDays] = useState(4)
   const [emphasis, setEmphasis] = useState<string[]>([])
+  const [timeCap, setTimeCap] = useState<SessionTimeCap>(null)
+  const [equipment, setEquipment] = useState<EquipmentType[]>(() => loadEquipmentProfile())
+  const [tunedCount, setTunedCount] = useState(0)
 
   // Draft + persistence
   const [program, setProgram] = useState<GeneratedProgram | null>(null)
@@ -72,7 +88,7 @@ export function ProgramGenerator({
     let active = true
     ;(async () => {
       setLoading(true)
-      const [{ data: lib }, { data: lm }, { data: prof }, { data: meso }] = await Promise.all([
+      const [{ data: lib }, { data: lm }, { data: prof }, { data: meso }, customRows, recentFb] = await Promise.all([
         supabase
           .from('unlocked_techniques_v')
           .select('id, code, name, category, subcategory, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_rot_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
@@ -82,10 +98,19 @@ export function ProgramGenerator({
           ? supabase.from('users').select('active_bb_tier').eq('id', user.id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from('mesocycles').select('weeks, current_week, status').eq('status', 'active').order('created_at', { ascending: false }).limit(1),
+        user?.id ? listCustomExercises(user.id) : Promise.resolve([]),
+        user?.id ? listRecentSessionFeedback(user.id, 14) : Promise.resolve([]),
       ])
       if (!active) return
-      setLibrary((lib as GenExercise[]) ?? [])
-      setLandmarks((lm as VolumeLandmark[]) ?? [])
+      const mergedLib: GenExercise[] = [
+        ...((lib as GenExercise[]) ?? []),
+        ...customRows.map(customExerciseToGenExercise),
+      ]
+      const baseLandmarks = (lm as VolumeLandmark[]) ?? []
+      const tuned = tuneVolumeLandmarks(baseLandmarks, recentFb)
+      setLibrary(mergedLib)
+      setLandmarks(tuned)
+      setTunedCount(tuned.filter(t => t.delta !== 0).length)
       const t = (prof as { active_bb_tier?: string } | null)?.active_bb_tier
       if (t === 'beginner' || t === 'intermediate' || t === 'advanced') setTier(t)
       const m = (meso as Array<{ weeks: number; current_week: number }> | null)?.[0]
@@ -94,6 +119,16 @@ export function ProgramGenerator({
     })()
     return () => { active = false }
   }, [user?.id])
+
+  function toggleEquipment(eq: EquipmentType) {
+    setEquipment(prev => {
+      const next = prev.includes(eq)
+        ? (prev.length > 1 ? prev.filter(x => x !== eq) : prev)
+        : [...prev, eq]
+      saveEquipmentProfile(next)
+      return next
+    })
+  }
 
   function toggleEmphasis(m: string) {
     setEmphasis(prev => prev.includes(m) ? prev.filter(x => x !== m) : prev.length >= 3 ? prev : [...prev, m])
@@ -107,7 +142,7 @@ export function ProgramGenerator({
       setError('Complete your ROM assessment before generating a program.')
       return
     }
-    const prefs: GeneratorPrefs = { split, days, emphasis, mesoWeek, mesoWeeks, experience: tier }
+    const prefs: GeneratorPrefs = { split, days, emphasis, mesoWeek, mesoWeeks, experience: tier, timeCapMinutes: timeCap, equipmentFilter: equipment }
     const prog = generateProgram(prefs, library, landmarks, assessment)
     setProgram(prog)
     setStep('draft')
@@ -177,7 +212,7 @@ export function ProgramGenerator({
         if (wErr) throw wErr
         const rows = s.exercises.map((e, i) => ({
           workout_id: w.id,
-          technique_id: e.technique_id,
+          technique_id: isCustomExerciseId(e.technique_id) ? null : e.technique_id,
           exercise_name: e.exercise_name,
           position: i + 1,
           sets: e.sets,
@@ -286,6 +321,61 @@ export function ProgramGenerator({
               </button>
             ))}
           </div>
+
+          {/* Session time cap */}
+          <p className="text-sm font-medium text-miami-text/85 mb-2">Session time cap</p>
+          <div className="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label="Session time cap">
+            <button
+              type="button"
+              aria-pressed={timeCap === null}
+              onClick={() => setTimeCap(null)}
+              className={cn(
+                'min-h-[44px] px-3 rounded-lg border text-sm font-medium transition-colors',
+                timeCap === null ? 'bg-white/15 border-white/40 text-white' : 'border-white/10 bg-transparent text-miami-text/80 hover:bg-white/5',
+              )}
+            >
+              No cap
+            </button>
+            {TIME_CAP_OPTIONS.map(mins => (
+              <button
+                key={mins}
+                type="button"
+                aria-pressed={timeCap === mins}
+                onClick={() => setTimeCap(mins)}
+                className={cn(
+                  'min-h-[44px] px-3 rounded-lg border text-sm font-medium transition-colors tabular-nums',
+                  timeCap === mins ? 'bg-white/15 border-white/40 text-white' : 'border-white/10 bg-transparent text-miami-text/80 hover:bg-white/5',
+                )}
+              >
+                {mins} min
+              </button>
+            ))}
+          </div>
+
+          {/* Gym equipment profile */}
+          <p className="text-sm font-medium text-miami-text/85 mb-2">Gym equipment profile</p>
+          <div className="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label="Gym equipment profile">
+            {EQUIPMENT_TYPES.map(eq => (
+              <button
+                key={eq}
+                type="button"
+                aria-pressed={equipment.includes(eq)}
+                onClick={() => toggleEquipment(eq)}
+                className={cn(
+                  'min-h-[44px] px-3 rounded-lg border text-sm font-medium transition-colors',
+                  equipment.includes(eq) ? 'bg-white/15 border-white/40 text-white' : 'border-white/10 bg-transparent text-miami-text/80 hover:bg-white/5',
+                )}
+              >
+                {EQUIPMENT_LABELS[eq]}
+              </button>
+            ))}
+          </div>
+
+          {tunedCount > 0 && (
+            <div className="mb-4 rounded-lg border border-miami-violet/25 bg-miami-violet/10 px-3 py-2 text-xs text-miami-text/85">
+              Weekly volume targets tuned for {tunedCount} {tunedCount === 1 ? 'muscle' : 'muscles'} from your recent pump and soreness check-ins.
+            </div>
+          )}
 
           {/* Emphasis */}
           <details className="disclosure border-y border-white/10 mb-6">

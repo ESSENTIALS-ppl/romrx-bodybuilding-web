@@ -20,8 +20,26 @@ import { Spinner } from '../components/Spinner'
 import { cn, bbTierLabel } from '../lib/utils'
 import {
   Dumbbell, Layers, BookOpen, Copy, Check, ChevronRight,
-  Plus, Search, Sparkles, AlertTriangle, BarChart3, ArrowRightLeft, Activity, Wand2,
+  Plus, Search, Sparkles, AlertTriangle, BarChart3, ArrowRightLeft, Activity, Wand2, Trash2, X,
 } from 'lucide-react'
+import {
+  EQUIPMENT_TYPES,
+  EQUIPMENT_LABELS,
+  customExerciseToGenExercise,
+  isCustomExerciseId,
+  loadEquipmentProfile,
+  matchesEquipmentFilter,
+  saveEquipmentProfile,
+  tuneVolumeLandmarks,
+  type EquipmentType,
+  type TunedVolumeLandmark,
+} from '../lib/bbTop10'
+import {
+  createCustomExercise,
+  deleteCustomExercise,
+  listCustomExercises,
+  listRecentSessionFeedback,
+} from '../lib/bbSupabaseExtras'
 import { ProgramGenerator } from '../components/ProgramGenerator'
 import { BbTierPicker } from '../components/BbTierPicker'
 import { needsBbTierPick } from '../lib/bbTier'
@@ -713,19 +731,69 @@ function MyWorkoutsPanel({ userId, onBrowseTemplates }: { userId: string | undef
 const BB_CATEGORIES = ['Push', 'Pull', 'Lower', 'Core'] as const
 type Category = typeof BB_CATEGORIES[number] | 'All'
 
+const CUSTOM_MUSCLE_GROUPS = [
+  'Chest', 'Back', 'Side Delts', 'Front Delts', 'Rear Delts', 'Traps',
+  'Biceps', 'Triceps', 'Forearms', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Abs',
+] as const
+
 function ExerciseLibraryPanel({
   assessment, needsTier, onTierPicked,
 }: { assessment: Assessment | null; needsTier: boolean; onTierPicked: () => void }) {
-  const [items, setItems] = useState<UnlockedTechnique[]>([])
+  const { user } = useAuth()
+  const [items, setItems] = useState<Array<UnlockedTechnique & { equipment?: string | null; isCustom?: boolean }>>([])
   const [loading, setLoading] = useState(true)
   const [cat, setCat] = useState<Category>('All')
   const [q, setQ] = useState('')
   const [readinessFilter, setReadinessFilter] = useState<ExerciseStatus | 'all'>('all')
+  const [equipmentFilter, setEquipmentFilter] = useState<EquipmentType[]>(() => loadEquipmentProfile())
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [visibleCount, setVisibleCount] = useState(24)
   const [loadError, setLoadError] = useState(false)
   const [showLegend, setShowLegend] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [showCustomModal, setShowCustomModal] = useState(false)
+  const [customName, setCustomName] = useState('')
+  const [customMuscle, setCustomMuscle] = useState<string>('Chest')
+  const [customEquip, setCustomEquip] = useState<EquipmentType>('machine')
+  const [customNotes, setCustomNotes] = useState('')
+  const [customSaving, setCustomSaving] = useState(false)
+
+  const toggleEquipment = (eq: EquipmentType) => {
+    setEquipmentFilter(prev => {
+      const next = prev.includes(eq)
+        ? (prev.length > 1 ? prev.filter(x => x !== eq) : prev)
+        : [...prev, eq]
+      saveEquipmentProfile(next)
+      return next
+    })
+  }
+
+  const handleCreateCustom = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!user?.id || !customName.trim() || customSaving) return
+    setCustomSaving(true)
+    try {
+      const { row } = await createCustomExercise(user.id, {
+        name: customName.trim(),
+        muscle_group: customMuscle,
+        equipment: customEquip,
+        notes: customNotes.trim() || null,
+      })
+      const gen = customExerciseToGenExercise(row)
+      setItems(prev => [{ ...(gen as unknown as UnlockedTechnique), sport: 'bodybuilding', equipment: row.equipment, isCustom: true }, ...prev])
+      setCustomName('')
+      setCustomNotes('')
+      setShowCustomModal(false)
+    } finally {
+      setCustomSaving(false)
+    }
+  }
+
+  const handleDeleteCustom = async (id: string) => {
+    if (!user?.id) return
+    await deleteCustomExercise(user.id, id)
+    setItems(prev => prev.filter(it => it.id !== id))
+  }
 
   useEffect(() => {
     let active = true
@@ -735,28 +803,38 @@ function ExerciseLibraryPanel({
     // active_sport + active_bb_tier (see fix in PR #1).
     // We also pull *_min columns so we can compute traffic-light readiness
     // client-side using the user's assessment.
-    supabase
-      .from('unlocked_techniques_v')
-      .select('id, code, name, category, subcategory, sport, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_rot_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
-      .eq('sport', 'bodybuilding')
-      .order('category')
-      .order('name')
-      .then(({ data, error }) => {
-        if (!active) return
-        if (error) setLoadError(true)
-        else setItems((data as UnlockedTechnique[]) ?? [])
-        setLoading(false)
-      }, () => {
-        if (!active) return
-        setLoadError(true)
-        setLoading(false)
-      })
+    Promise.all([
+      supabase
+        .from('unlocked_techniques_v')
+        .select('id, code, name, category, subcategory, sport, tier, hip_er_min, hip_ir_min, hip_abd_min, hip_flex_min, shoulder_er_min, shoulder_flex_min, ankle_df_min, lumbar_flex_min, lumbar_ext_min, cervical_rot_min, cervical_lat_min, cervical_flex_min, cervical_ext_min, primary_muscle, secondary_muscles, stretch_emphasis, limiting_joint, rom_note')
+        .eq('sport', 'bodybuilding')
+        .order('category')
+        .order('name'),
+      user?.id ? listCustomExercises(user.id) : Promise.resolve([]),
+    ]).then(([{ data, error }, customRows]) => {
+      if (!active) return
+      if (error) setLoadError(true)
+      else {
+        const customMapped = customRows.map(row => ({
+          ...(customExerciseToGenExercise(row) as unknown as UnlockedTechnique),
+          sport: 'bodybuilding',
+          equipment: row.equipment,
+          isCustom: true,
+        }))
+        setItems([...customMapped, ...((data as UnlockedTechnique[]) ?? [])])
+      }
+      setLoading(false)
+    }, () => {
+      if (!active) return
+      setLoadError(true)
+      setLoading(false)
+    })
     return () => { active = false }
-  }, [attempt])
+  }, [attempt, user?.id])
 
   useEffect(() => {
     setVisibleCount(24)
-  }, [cat, q, readinessFilter])
+  }, [cat, q, readinessFilter, equipmentFilter])
 
   // Decorate items with their readiness pct (computed once when items or
   // assessment changes), then filter.
@@ -797,9 +875,10 @@ function ExerciseLibraryPanel({
       if (cat !== 'All' && it.category !== cat) return false
       if (needle && ![it.name, it.primary_muscle, it.category, it.subcategory].some(v => v?.toLowerCase().includes(needle))) return false
       if (readinessFilter !== 'all' && (status ?? 'unrated') !== readinessFilter) return false
+      if (!matchesEquipmentFilter(it, equipmentFilter)) return false
       return true
     })
-  }, [decorated, cat, q, readinessFilter])
+  }, [decorated, cat, q, readinessFilter, equipmentFilter])
 
   if (loading) return <Spinner />
 
@@ -859,6 +938,37 @@ function ExerciseLibraryPanel({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Equipment profile filters + Custom exercise button */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Equipment filter">
+          {EQUIPMENT_TYPES.map(eq => (
+            <button
+              key={eq}
+              type="button"
+              aria-pressed={equipmentFilter.includes(eq)}
+              onClick={() => toggleEquipment(eq)}
+              className={cn(
+                'min-h-[38px] px-3 rounded-lg border text-xs font-medium transition-colors',
+                equipmentFilter.includes(eq)
+                  ? 'bg-white/15 border-white/35 text-white'
+                  : 'border-white/10 text-miami-text/70 hover:bg-white/5 hover:text-white',
+              )}
+            >
+              {EQUIPMENT_LABELS[eq]}
+            </button>
+          ))}
+        </div>
+        {user?.id && (
+          <button
+            type="button"
+            onClick={() => setShowCustomModal(true)}
+            className="btn-secondary min-h-[38px] text-xs inline-flex items-center gap-1.5"
+          >
+            <Plus size={14} /> Custom exercise
+          </button>
+        )}
       </div>
 
       <div>
@@ -943,6 +1053,18 @@ function ExerciseLibraryPanel({
 
               {isExpanded && (
                 <div id={detailId} className="mx-4 pb-4 pt-3 border-t border-white/10 space-y-2 text-sm text-miami-text/80 leading-relaxed">
+                  {isCustomExerciseId(it.id) && (
+                    <div className="flex items-center justify-between gap-2 text-xs text-miami-text/70">
+                      <span>Custom exercise ({it.equipment ?? 'machine'})</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCustom(it.id)}
+                        className="inline-flex items-center gap-1 text-red-300 hover:text-red-200 min-h-[36px] px-2"
+                      >
+                        <Trash2 size={12} /> Delete
+                      </button>
+                    </div>
+                  )}
                   <p>
                     {pct != null
                       ? 'Readiness: ' + pct + '%'
@@ -992,6 +1114,77 @@ function ExerciseLibraryPanel({
           >
             Show more exercises
           </button>
+        </div>
+      )}
+
+      {showCustomModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6" onClick={() => setShowCustomModal(false)}>
+          <form
+            onSubmit={handleCreateCustom}
+            onClick={e => e.stopPropagation()}
+            className="bg-miami-ink border border-white/15 rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-base text-miami-text">Add custom exercise</h3>
+              <button type="button" onClick={() => setShowCustomModal(false)} aria-label="Close" className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-miami-text/70 hover:text-white">
+                <X size={16} />
+              </button>
+            </div>
+            <p className="text-xs text-miami-text/70">
+              Custom exercises default to Ready isolation and appear in your Workout Logger and Program Generator.
+            </p>
+            <div>
+              <label htmlFor="custom-ex-name" className="block text-xs font-medium text-miami-text/80 mb-1">Exercise name</label>
+              <input
+                id="custom-ex-name"
+                required
+                value={customName}
+                onChange={e => setCustomName(e.target.value)}
+                placeholder="e.g., Pendulum Squat or Cable Y-Raise"
+                className="w-full min-h-[44px] rounded-xl bg-miami-bg border border-white/15 px-3 text-sm text-miami-text outline-none focus:border-white/40"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="custom-ex-muscle" className="block text-xs font-medium text-miami-text/80 mb-1">Muscle group</label>
+                <select
+                  id="custom-ex-muscle"
+                  value={customMuscle}
+                  onChange={e => setCustomMuscle(e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl bg-miami-bg border border-white/15 px-3 text-sm text-miami-text outline-none"
+                >
+                  {CUSTOM_MUSCLE_GROUPS.map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="custom-ex-equip" className="block text-xs font-medium text-miami-text/80 mb-1">Equipment</label>
+                <select
+                  id="custom-ex-equip"
+                  value={customEquip}
+                  onChange={e => setCustomEquip(e.target.value as EquipmentType)}
+                  className="w-full min-h-[44px] rounded-xl bg-miami-bg border border-white/15 px-3 text-sm text-miami-text outline-none"
+                >
+                  {EQUIPMENT_TYPES.map(eq => <option key={eq} value={eq}>{EQUIPMENT_LABELS[eq]}</option>)}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label htmlFor="custom-ex-notes" className="block text-xs font-medium text-miami-text/80 mb-1">Setup cue or note (optional)</label>
+              <input
+                id="custom-ex-notes"
+                value={customNotes}
+                onChange={e => setCustomNotes(e.target.value)}
+                placeholder="e.g., Seat pin 4, control the eccentric"
+                className="w-full min-h-[44px] rounded-xl bg-miami-bg border border-white/15 px-3 text-sm text-miami-text outline-none focus:border-white/40"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setShowCustomModal(false)} className="btn-secondary min-h-[44px]">Cancel</button>
+              <button type="submit" disabled={customSaving || !customName.trim()} className="btn-primary min-h-[44px] disabled:opacity-50">
+                {customSaving ? 'Saving...' : 'Save exercise'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -1299,19 +1492,27 @@ function VolumeBoard({
   days: number; setDays: (v: number) => void
   mode: VolumeMode; setMode: (v: VolumeMode) => void
 }) {
+  const { user } = useAuth()
+  const [tunedMap, setTunedMap] = useState<Record<string, TunedVolumeLandmark>>({})
 
   useEffect(() => {
     let active = true
     setLoading(true)
     ;(async () => {
-      const [{ data: lm }, volRes] = await Promise.all([
+      const [{ data: lm }, volRes, recentFb] = await Promise.all([
         supabase.from('muscle_volume_landmarks').select('muscle, mv, mev, mav_low, mav_high, mrv'),
         mode === 'planned'
           ? supabase.rpc('program_planned_volume', { p_program: null })
           : supabase.rpc('weekly_muscle_volume', { p_days: days }),
+        user?.id ? listRecentSessionFeedback(user.id, 14) : Promise.resolve([]),
       ])
       if (!active) return
-      setLandmarks((lm as VolumeLandmark[]) ?? [])
+      const baseLm = (lm as VolumeLandmark[]) ?? []
+      const tuned = tuneVolumeLandmarks(baseLm, recentFb)
+      const nextTunedMap: Record<string, TunedVolumeLandmark> = {}
+      for (const t of tuned) nextTunedMap[t.muscle] = t
+      setTunedMap(nextTunedMap)
+      setLandmarks(tuned)
       const map: Record<string, number> = {}
       const setsKey = mode === 'planned' ? 'planned_sets' : 'working_sets'
       for (const row of (volRes.data as Record<string, unknown>[]) ?? []) {
@@ -1322,7 +1523,7 @@ function VolumeBoard({
     })()
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [days, mode])
+  }, [days, mode, user?.id])
 
   const rows = useMemo(() => {
     return [...landmarks]
@@ -1414,7 +1615,12 @@ function VolumeBoard({
             return (
               <div key={lm.muscle} className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm mb-2">
-                  <span className="font-semibold text-miami-text">{lm.muscle}</span>
+                  <span className="font-semibold text-miami-text">
+                      {lm.muscle}
+                      {tunedMap[lm.muscle]?.reason && (
+                        <span className="ml-2 text-xs font-normal text-miami-text/65">({tunedMap[lm.muscle].reason})</span>
+                      )}
+                    </span>
                   <span className="tabular-nums">
                     <span className="font-bold text-miami-text">{sets}</span>
                     <span className="text-miami-text/70"> / {lm.mav_low}–{lm.mav_high} sets</span>

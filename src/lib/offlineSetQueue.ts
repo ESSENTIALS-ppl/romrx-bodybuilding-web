@@ -14,7 +14,7 @@ export interface SetPayload {
   p_rir: number | null
   p_is_warmup: boolean
   p_notes: string | null
-  p_technique_id: string
+  p_technique_id: string | null
   p_set_type: 'straight' | 'superset' | 'dropset' | 'myorep'
 }
 
