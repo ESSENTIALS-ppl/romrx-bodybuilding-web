@@ -243,7 +243,8 @@ export function MyGame() {
     setSearchParams(params, { replace: true })
   }
 
-  if (profileLoading) return <Spinner />
+  // Keep the footer below the viewport while the image library loads.
+  if (profileLoading) return tab === 'library' ? <div className="min-h-screen"><Spinner /></div> : <Spinner />
 
   const userTier = profile?.active_bb_tier ?? null
   // Base-first pack owners have no tier yet: let them pick one here instead of a dead generator/library.
@@ -885,7 +886,7 @@ function ExerciseLibraryPanel({
     })
   }, [decorated, cat, q, readinessFilter, equipmentFilter])
 
-  if (loading) return <Spinner />
+  if (loading) return <div className="min-h-screen"><Spinner /></div>
 
   if (loadError) {
     return (
