@@ -5,6 +5,7 @@ import { useProfile } from '../hooks/useProfile'
 import { useSport } from '../sports/SportProvider'
 import { cn } from '../lib/utils'
 import { FeedbackButton } from './FeedbackButton'
+import { BbReadinessHeaderContext } from '../lib/bbReadinessHeader'
 import { workoutSetSync } from '../lib/workoutSetSync'
 import {
   Layers,
@@ -163,6 +164,7 @@ export function Layout() {
   const menuOpen = menuLocation === location.key
   const setMenuOpen = (open: boolean) => setMenuLocation(open ? location.key : null)
   const headerRef = useRef<HTMLElement>(null)
+  const [readinessHeaderTarget, setReadinessHeaderTarget] = useState<HTMLDivElement | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -260,12 +262,15 @@ export function Layout() {
               <span className="md:hidden">Sign out</span>
             </button>
           </nav>
+          <div ref={setReadinessHeaderTarget} className="contents" />
         </div>
       </header>
 
       {/* Page content */}
       <main className="flex-1 min-w-0 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <Outlet />
+        <BbReadinessHeaderContext.Provider value={readinessHeaderTarget}>
+          <Outlet />
+        </BbReadinessHeaderContext.Provider>
       </main>
 
       {/* In-flow footer keeps Feedback clear of page content and ROMBot controls. */}

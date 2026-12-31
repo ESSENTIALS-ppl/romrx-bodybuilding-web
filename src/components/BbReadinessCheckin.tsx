@@ -1,5 +1,6 @@
 import { ReadinessPlanIcon, ReadinessArrow } from './ReadinessPlanIcon'
 import { ReadinessPrepIcon } from './ReadinessPrepIcon'
+import { BbReadinessFrequency } from './BbReadinessFrequency'
 import questionConfig from '../data/readiness-questions.json'
 import { ReadinessTipText } from './ReadinessTipText'
 import { useEffect, useMemo, useState } from 'react'
@@ -118,9 +119,8 @@ export function BbReadinessCheckin({
             <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Start Workout</p>
             <h2 className="font-display text-[36px] leading-none uppercase text-white mt-1">Today's check-in</h2>
           </div>
-          <span className="ml-auto shrink-0 text-xs text-miami-text/60">{questionConfig.ui.frequency}</span>
-          
         </div>
+        <BbReadinessFrequency />
 
         <div className="space-y-4">
           {UNIFIED_QUESTIONS.map((q) => (

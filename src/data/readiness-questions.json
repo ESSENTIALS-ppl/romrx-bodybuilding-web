@@ -112,7 +112,7 @@
         {
           "label": "Fresh",
           "score": 4,
-          "icon": "<svg data-icon=\"bb-body-4\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3Q14 2 16 5L17 8Q17 11 13 12L12 18Q16 21 19 18Q24 14 28 18Q31 21 29 26Q28 29 24 29H10Q5 29 4 24V12Q3 9 4 6Q5 3 9 3Z\"/><path d=\"M4 9Q8 11 12 9\"/><path d=\"\"/></svg>"
+          "icon": "<svg data-icon=\"bb-body-4\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3Q14 2 16 5L17 8Q17 11 13 12L12 18Q16 21 19 18Q24 14 28 18Q31 21 29 26Q28 29 24 29H10Q5 29 4 24V12Q3 9 4 6Q5 3 9 3Z\"/><path d=\"M4 9Q8 11 12 9\"/></svg>"
         }
       ],
       "showPlanJoints": true
