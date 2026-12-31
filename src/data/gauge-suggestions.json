@@ -104,7 +104,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/22190027/",
         "note": "Mild dehydration of about 1.4% worsened mood, concentration, and perceived task difficulty in healthy young women."
       },
-      "active": true
+      "active": true,
+      "topic": "water"
     },
     {
       "id": "sug-l9",
@@ -117,7 +118,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/26891166/",
         "note": "The joint nutrition position stand says athletes should match energy and carbohydrate intake to their training so fuel isn't limiting performance."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-l10",
@@ -130,7 +132,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/36870101/",
         "note": "A meta-analysis found caffeine reduces total sleep and deep sleep, and estimated coffee should be finished about 9 hours before bed to avoid losing sleep."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-l11",
@@ -249,7 +252,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/39631226/",
         "note": "A meta-analysis found even a low dose of alcohol reduces REM sleep, and the disruption grows with higher doses."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-f6",
@@ -288,7 +292,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/21736786/",
         "note": "Mild dehydration in men reduced vigilance and working memory and increased fatigue."
       },
-      "active": true
+      "active": true,
+      "topic": "water"
     },
     {
       "id": "sug-f9",
@@ -301,7 +306,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/23459753/",
         "note": "A trial found 20 g of protein every 3 hours stimulated muscle building better than the same protein taken as many small sips or two large servings."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-f10",
@@ -314,7 +320,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/21660838/",
         "note": "Carbohydrate eaten in the hours after training helps refill muscle fuel between sessions."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-f11",
@@ -472,7 +479,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/17277604/",
         "note": "The ACSM position stand recommends drinking to limit fluid loss during exercise and replacing fluid afterward."
       },
-      "active": true
+      "active": true,
+      "topic": "water"
     },
     {
       "id": "sug-g9",
@@ -485,7 +493,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
         "note": "The ISSN protein position stand recommends spreading protein across the day, about every 3 to 4 hours, to support muscle."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-g10",
@@ -498,7 +507,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/24235903/",
         "note": "Caffeine taken even 6 hours before bed measurably disrupted sleep."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-g11",
@@ -683,7 +693,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/28985128/",
         "note": "The NATA position statement recommends steady fluid habits before, during, and after activity."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-h10",
@@ -696,7 +707,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
         "note": "A meta-analysis found higher daily protein intake added to gains in muscle size and strength from resistance training."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-h11",
@@ -709,7 +721,8 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/33388079/",
         "note": "Caffeine can support alertness and performance, while later caffeine can cut into sleep."
       },
-      "active": true
+      "active": true,
+      "topic": "food"
     },
     {
       "id": "sug-h12",

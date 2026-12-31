@@ -1,8 +1,10 @@
+import questionConfig from '../../data/readiness-questions.json'
+import topicConfig from '../../data/readiness-tip-topics.json'
+import { mapConfiguredAnswers, validateQuestionConfig } from '../unifiedReadiness'
+import { suggestionTopic } from '../readinessTipTopics'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   UNIFIED_QUESTIONS,
-  UNIFIED_OPTION_SVGS,
-  RANGE_ARC_BODY_SVGS,
   RESULT_MATRIX,
   GAUGE_SUGGESTIONS,
   READINESS_RPC_CONTRACT,
@@ -51,14 +53,28 @@ describe('Unified Daily Readiness v3 + Result Matrix', () => {
     if (typeof window !== 'undefined') window.localStorage.clear()
   })
 
-  it('uses exact locked 4 shared questions including Stiff / A bit stiff / A bit mobile / Mobile', () => {
-    expect(UNIFIED_QUESTIONS.map((q) => q.key)).toEqual(['body', 'energy', 'sleep', 'focus'])
-    expect(UNIFIED_QUESTIONS[0].prompt).toBe('How do your muscles and body feel today?')
-    expect(UNIFIED_QUESTIONS[0].options).toEqual(['Stiff', 'A bit stiff', 'A bit mobile', 'Mobile'])
-    expect(RANGE_ARC_BODY_SVGS).toHaveLength(4)
-    expect(UNIFIED_OPTION_SVGS.body[3]).toContain('data-icon="body-C-3"')
-    // Top level arc is 324 deg (not a full 360 circle)
-    expect(UNIFIED_OPTION_SVGS.body[3]).not.toContain('360')
+  it('uses this app configured questions, choices and one-to-one API mapping', () => {
+    expect(UNIFIED_QUESTIONS.map((q) => [q.mapsTo, q.prompt, q.choices.map((c) => c.label)])).toEqual([["energy", "Drive today?", ["Dragging", "Flat", "Charged", "Fired up"]], ["focus", "Where's your head at?", ["Fried", "Half here", "On it", "Dialed in"]], ["sleep", "How'd you sleep?", ["Trash", "Meh", "Decent", "Solid"]], ["body", "How do today's muscles feel?", ["Cooked", "Sore", "Bit sore", "Fresh"]]])
+    expect(questionConfig.status).toBe("v4")
+    expect(validateQuestionConfig(UNIFIED_QUESTIONS)).toBe(true)
+    for (const q of UNIFIED_QUESTIONS) {
+      expect(q.choices.map((c) => c.score)).toEqual([1, 2, 3, 4])
+      for (const c of q.choices) expect(c.icon).toContain('<svg')
+    }
+  })
+
+  it('maps every configured answer combination to the existing API fields', () => {
+    const values: QuestionScore[] = [1, 2, 3, 4]
+    for (const body of values) for (const energy of values) for (const sleep of values) for (const focus of values) {
+      const canonical = { body, energy, sleep, focus }
+      const selected: Record<string, QuestionScore> = {}
+      for (const q of UNIFIED_QUESTIONS) selected[q.id] = canonical[q.mapsTo]
+      const reordered = [...UNIFIED_QUESTIONS].reverse().map((q) => ({ ...q, id: 'custom-' + q.id }))
+      const custom = Object.fromEntries(UNIFIED_QUESTIONS.map((q) => ['custom-' + q.id, selected[q.id]]))
+      expect(mapConfiguredAnswers(selected)).toEqual(canonical)
+      expect(mapConfiguredAnswers(custom, reordered)).toEqual(canonical)
+    }
+    expect(mapConfiguredAnswers({})).toBeNull()
   })
 
   it('validates 18-row RESULT-MATRIX.csv and matches API-CONTRACT-v3 R1..R18 table', () => {
@@ -222,5 +238,27 @@ describe('Unified Daily Readiness v3 + Result Matrix', () => {
     expect(plan.blocks.some((b) => /wake up/i.test(b.title))).toBe(false)
     expect(plan.totalMinutes).toBeLessThanOrEqual(12)
     expect(plan.trimmed).toBe(true)
+  })
+})
+
+describe('Readiness tip topics', () => {
+  it('assigns a configured icon to every library tip and separates food from water', () => {
+    expect(validateSuggestionFile(GAUGE_SUGGESTIONS)).toBe(true)
+    for (const tip of GAUGE_SUGGESTIONS.entries) {
+      const topic = suggestionTopic(tip)
+      expect(Object.keys(topicConfig.icons)).toContain(topic)
+      if (tip.sourceTag === 'load' && !tip.topic) expect(topic).toBe('training')
+    }
+    const byId = (id: string) => GAUGE_SUGGESTIONS.entries.find((e) => e.id === id)!
+    expect(suggestionTopic(byId('sug-l8'))).toBe('water')
+    expect(suggestionTopic(byId('sug-l9'))).toBe('food')
+    expect(suggestionTopic(byId('sug-h9'))).toBe('food')
+    expect(suggestionTopic(byId('sug-l1'))).toBe('sleep')
+    expect(suggestionTopic(byId('sug-l5'))).toBe('focus')
+    expect(suggestionTopic(byId('sug-l11'))).toBe('body')
+    expect(suggestionTopic(byId('sug-l13'))).toBe('training')
+    const sample = byId('sug-l8')
+    expect(suggestionTopic({ ...sample, topic: undefined })).toBe('water')
+    expect(validateSuggestionFile({ ...GAUGE_SUGGESTIONS, entries: [{ ...sample, topic: 'invalid' }] })).toBe(false)
   })
 })

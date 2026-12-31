@@ -1,12 +1,12 @@
+import appResultCopy from '../data/readiness-sport-copy.json'
+import { ReadinessTipText } from './ReadinessTipText'
+import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useState } from 'react'
 import {
   GAUGE_SUGGESTIONS,
   gaugeStateFromSummary,
-  loadDailyChecklistTicks,
   localDateKey,
   selectDailySuggestions,
-  suggestionDisplayText,
-  toggleDailyChecklistTick,
   type GaugeLevel,
   type ReadinessAveragesSummary,
   type UnifiedReadinessStorageAdapter,
@@ -24,7 +24,7 @@ const BB_DIAL_STOPS: readonly (readonly [number, string])[] = [
   [1, '#FF2D78'],
 ]
 const DIAL_TICKS = Array.from({ length: 11 }, (_, i) => i * 10)
-const LEVEL_NAMES: Record<GaugeLevel, string> = { 1: 'Rough', 2: 'Fair', 3: 'Good', 4: 'Great' }
+const LEVEL_NAMES: Record<GaugeLevel, string> = appResultCopy.levelNames
 
 export function BbOutlineIcon({ name, size = 24, className = '' }: { name: BbReadinessIconName; size?: number; className?: string }) {
   return (
@@ -56,7 +56,6 @@ export function BbReadinessGaugeCard({
   const today = localDateKey()
   const [summary, setSummary] = useState<ReadinessAveragesSummary | null>(null)
   const [loaded, setLoaded] = useState(false)
-  const [ticks, setTicks] = useState<string[]>([])
 
   useEffect(() => {
     if (!userId) return
@@ -64,7 +63,6 @@ export function BbReadinessGaugeCard({
     adapter.getAverages(userId, today).then((res) => {
       if (!active) return
       setSummary(res)
-      setTicks(loadDailyChecklistTicks('bodybuilding', userId, today))
       setLoaded(true)
     })
     return () => { active = false }
@@ -76,18 +74,15 @@ export function BbReadinessGaugeCard({
     ? selectDailySuggestions(GAUGE_SUGGESTIONS.entries, state.level, userId, today, 3, state.driver)
     : []
 
-  const handleTick = (id: string) => {
-    setTicks(toggleDailyChecklistTick('bodybuilding', userId, id, today))
-  }
 
   return (
     <section
-      className="rounded-2xl border border-miami-border bg-miami-surface p-5 space-y-4 text-miami-text"
+      className="rounded-2xl border border-white/15 bg-miami-ink p-5 space-y-4 text-miami-text"
       data-testid="bb-readiness-gauge"
       aria-label="7-day check-in average"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-miami-cyan">7-day check-in average</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="text-xs font-bold uppercase tracking-wider text-miami-teal">7-day check-in average</span>
         <span className="text-[11px] text-miami-text/60">Separate from your lift scores</span>
       </div>
 
@@ -122,23 +117,15 @@ export function BbReadinessGaugeCard({
 
           {tips.length > 0 && (
             <div className="border-t border-white/10 pt-3 space-y-2" data-testid="bb-readiness-suggestions">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-miami-text/60">Small habits to try today</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-miami-text/60">Tips for today</p>
               <ul className="space-y-2">
                 {tips.map((tip) => {
-                  const checked = ticks.includes(tip.id)
                   return (
                     <li key={tip.id}>
-                      <label className="flex items-start gap-2.5 text-sm text-miami-text/90 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => handleTick(tip.id)}
-                          className="mt-1 rounded border-white/30 bg-transparent text-miami-cyan focus:ring-miami-cyan"
-                        />
-                        <span className={checked ? 'line-through text-miami-text/40' : ''}>
-                          {suggestionDisplayText(tip)}
-                        </span>
-                      </label>
+                      <div className="flex items-start gap-2.5 text-sm text-miami-text/90">
+<ReadinessTipIcon entry={tip} />
+<span className="min-w-0"><ReadinessTipText entry={tip} /></span>
+</div>
                     </li>
                   )
                 })}
@@ -147,7 +134,7 @@ export function BbReadinessGaugeCard({
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-miami-cyan/40 bg-miami-cyan/5 p-4 text-center" data-testid="bb-readiness-empty">
+        <div className="rounded-xl border border-dashed border-miami-teal/40 bg-miami-teal/5 p-4 text-center" data-testid="bb-readiness-empty">
           <p className="text-sm font-semibold text-white">Check in 3 days to see your 7-day average</p>
           <p className="text-xs text-miami-text/60 mt-1">Your daily check-in stays separate from your mobility scores.</p>
         </div>

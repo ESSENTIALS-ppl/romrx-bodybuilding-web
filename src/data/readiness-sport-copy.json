@@ -1,79 +1,308 @@
 {
-  "version": 3,
+  "version": 4,
   "app": "bodybuilding",
-  "status": "v3-reviewed",
+  "status": "v4",
   "rows": {
     "l1-sleep": {
-      "summary": "Pump Day. Easy warm-up, then an extra light ramp-up set. No top sets.",
-      "actualTime": "6 to 12 min"
+      "summary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "actualTime": "6 to 12 min",
+      "headline": "Pump day. Leave the heavy stuff.",
+      "caption": "Sleep was the weak link. Keep the session, skip the top sets, chase the pump.",
+      "getReady": "Easy warm-up, then ramp-up with one extra light set (about 60%, 5 reps). Never a heavy single.",
+      "displayTraining": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "dayFocus": "Pump Day",
+      "displaySummary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "levelName": "Rough"
     },
     "l1-body": {
-      "summary": "Pump Day. Long Targeted Warm-Up for today's joints, then ramp-up. No top sets.",
-      "actualTime": "10 to 12 min"
+      "summary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "actualTime": "10 to 12 min",
+      "headline": "Cooked. Make it a pump day.",
+      "caption": "Your muscles are the weak link. Long warm-up, lighter weights, more pump.",
+      "getReady": "Long Targeted Warm-Up: your My Protocol drill for today's joints plus light isolation sets, then ramp-up.",
+      "displayTraining": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "dayFocus": "Pump Day",
+      "displaySummary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "levelName": "Rough"
     },
     "l1-energy": {
-      "summary": "Pump Day. Easy Build into your ramp-up sets. Chase the pump, skip the top sets.",
-      "actualTime": "6 to 9 min"
+      "summary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "actualTime": "6 to 9 min",
+      "headline": "Running low. Chase the pump.",
+      "caption": "Drive is the weak link. Go lighter today and check Zone Fuel and Zone Sweat in ROMRx Base.",
+      "getReady": "Easy Build: one easy set of 10 with the empty bar, then ramp-up.",
+      "displayTraining": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "dayFocus": "Pump Day",
+      "displaySummary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "levelName": "Rough"
     },
     "l1-focus": {
-      "summary": "Pump Day. Lock In with one cue for your first lift, then ramp-up.",
-      "actualTime": "9 min"
+      "summary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "actualTime": "9 min",
+      "headline": "Head's not here yet. Lock in first.",
+      "caption": "Focus is the weak link. A few slow breaths, one cue, then a lighter pump day.",
+      "getReady": "Lock In: slow breaths and one cue for your first lift, then an easy warm-up and ramp-up.",
+      "displayTraining": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "dayFocus": "Pump Day",
+      "displaySummary": "Pump Day. Skip the top sets, leave a rep or two in the tank, slow the negatives.",
+      "levelName": "Rough"
     },
     "l2-sleep": {
-      "summary": "Standard Day. Easy warm-up, then a gradual ramp-up to working weight.",
-      "actualTime": "4 to 12 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 to 12 min",
+      "headline": "Sleep's off. Run the plan, nothing extra.",
+      "caption": "Sleep was the weak link. Ramp up easy and hit your planned sets, no bonus work.",
+      "getReady": "Easy warm-up, then a gradual ramp-up to working weight. Add the extra light ramp set only if Sleep is Trash.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Fair"
     },
     "l2-body": {
-      "summary": "Standard Day. Targeted Warm-Up, then ramp-up.",
-      "actualTime": "7 to 12 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "7 to 12 min",
+      "headline": "Bit beat up. Warm up the right joints.",
+      "caption": "Your muscles are the weak link. Give today's joints a proper warm-up, then run the plan.",
+      "getReady": "Targeted Warm-Up with your My Protocol drill, then ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Fair"
     },
     "l2-energy": {
-      "summary": "Standard Day. Easy Build into your ramp-up. Hit your planned reps, nothing extra.",
-      "actualTime": "4 to 9 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 to 9 min",
+      "headline": "Low drive. Hit your numbers, nothing extra.",
+      "caption": "Drive is the weak link. Build in easy and check Zone Fuel and Zone Sweat in ROMRx Base.",
+      "getReady": "Easy Build into your ramp-up sets.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Fair"
     },
     "l2-focus": {
-      "summary": "Standard Day. Lock In; keep to one cue per lift.",
-      "actualTime": "5 to 9 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "5 to 9 min",
+      "headline": "Lock in, then lift.",
+      "caption": "Focus is the weak link. Take a breath, pick one cue per lift, and run the plan.",
+      "getReady": "Lock In, then warm-up and ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Fair"
     },
     "l3-sleep": {
-      "summary": "Standard Day. Easy warm-up, then a gradual ramp-up.",
-      "actualTime": "4 to 8 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 to 8 min",
+      "headline": "Good day. Ramp up steady.",
+      "caption": "Sleep is the one soft spot. Ease into your ramp-up and run the plan.",
+      "getReady": "Easy warm-up, then a gradual ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Good"
     },
     "l3-body": {
-      "summary": "Standard Day. Targeted Warm-Up, then ramp-up.",
-      "actualTime": "6 to 10 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "6 to 10 min",
+      "headline": "Good day. Don't skip the warm-up.",
+      "caption": "Your muscles are the one soft spot. Keep the Targeted Warm-Up, then run the plan.",
+      "getReady": "Targeted Warm-Up, then ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Good"
     },
     "l3-energy": {
-      "summary": "Standard Day. Easy Build, then ramp-up.",
-      "actualTime": "4 to 7 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 to 7 min",
+      "headline": "Good day. Keep the tank full.",
+      "caption": "Drive is the one soft spot. Stay on your Zone Fuel and Zone Sweat targets in ROMRx Base.",
+      "getReady": "Easy Build, then ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Good"
     },
     "l3-focus": {
-      "summary": "Standard Day. Lock In, then ramp-up.",
-      "actualTime": "4 to 8 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 to 8 min",
+      "headline": "Good day. One cue, every set.",
+      "caption": "Focus is the one soft spot. Breathe before your first set and pick one cue per lift.",
+      "getReady": "Lock In, then ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Good"
     },
     "l3-none": {
-      "summary": "Standard Day. Ramp-up only; run the program as written.",
-      "actualTime": "3 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "3 min",
+      "headline": "Good to go. Run the program.",
+      "caption": "Everything checks out. Ramp up and run it as written.",
+      "getReady": "Ramp-up sets only.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Good"
     },
     "l4-sleep": {
-      "summary": "Standard Day. Warm up gradually through ramp-up sets.",
-      "actualTime": "4 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 min",
+      "headline": "Strong day. Ease into it.",
+      "caption": "Everything's up except sleep. Take your ramp-up sets slow and run the plan.",
+      "getReady": "Easy warm-up through your ramp-up sets.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Great"
     },
     "l4-body": {
-      "summary": "Standard Day. Targeted Warm-Up, then ramp-up.",
-      "actualTime": "6 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "6 min",
+      "headline": "Strong day. Warm up the joints first.",
+      "caption": "Everything's up except your muscles. Keep the Targeted Warm-Up, then run the plan.",
+      "getReady": "Targeted Warm-Up, then ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Great"
     },
     "l4-energy": {
-      "summary": "Standard Day. Easy Build, then ramp-up to working weight.",
-      "actualTime": "4 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 min",
+      "headline": "Strong day. Build into it.",
+      "caption": "Everything's up except drive. Easy Build, then run the plan.",
+      "getReady": "Easy Build, then ramp-up to working weight.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Great"
     },
     "l4-focus": {
-      "summary": "Standard Day. Lock In, then ramp-up.",
-      "actualTime": "4 min"
+      "summary": "Standard Day. Run the plan, no bonus sets.",
+      "actualTime": "4 min",
+      "headline": "Strong day. Lock in and go.",
+      "caption": "Everything's up except focus. Lock In with one cue, then run the plan.",
+      "getReady": "Lock In, then ramp-up.",
+      "displayTraining": "Standard Day. Run the plan, no bonus sets.",
+      "dayFocus": "Standard Day",
+      "displaySummary": "Standard Day. Run the plan, no bonus sets.",
+      "levelName": "Great"
     },
     "l4-none": {
-      "summary": "Push Day. Ramp-up toward the top set.",
-      "actualTime": "3 min"
+      "summary": "Push Day. Optional: chase your top set.",
+      "actualTime": "3 min",
+      "headline": "Dialed in. Go get the top set.",
+      "caption": "Everything's firing. Ramp up, then add a little if it's there.",
+      "getReady": "Ramp-up toward the top set.",
+      "displayTraining": "Push Day. Optional: chase your top set.",
+      "dayFocus": "Push Day",
+      "displaySummary": "Push Day. Optional: chase your top set.",
+      "standardDay": {
+        "headline": "Good to go. Run the program.",
+        "caption": "Everything checks out. Ramp up and run it as written.",
+        "getReady": "Ramp-up sets only.",
+        "displayTraining": "Standard Day. Run the plan, no bonus sets."
+      },
+      "levelName": "Great"
+    }
+  },
+  "dayLabels": {
+    "pump": "Pump Day",
+    "standard": "Standard Day",
+    "push": "Push Day"
+  },
+  "levelNames": {
+    "1": "Rough",
+    "2": "Fair",
+    "3": "Good",
+    "4": "Great"
+  },
+  "tipText": {
+    "sug-l1": "Consider hitting the sack a little earlier this week.",
+    "sug-l2": "Maybe lock in a steadier bedtime and wake time.",
+    "sug-l3": "Consider ditching the phone in the last stretch before bed.",
+    "sug-l4": "A short afternoon nap might help if last night was light.",
+    "sug-l5": "Consider a few slow breaths before your first set.",
+    "sug-l6": "A short walk outside might help clear your head before lifting.",
+    "sug-l7": "Maybe take a few quiet minutes to lock in before training.",
+    "sug-l8": "Consider following your Zone Sweat plan today.",
+    "sug-l9": "Consider fueling your training with your Zone Fuel plan.",
+    "sug-l10": "Consider moving your last coffee a bit earlier.",
+    "sug-l11": "Consider giving yourself a longer warm-up and an extra ramp set.",
+    "sug-l12": "A little easy movement might help if you're still cooked.",
+    "sug-l13": "Consider making today a pump day instead of chasing top sets.",
+    "sug-l14": "Maybe swap one heavy session this week for a lighter pump day.",
+    "sug-f1": "Consider keeping your wake time steady, even on rest days.",
+    "sug-f2": "Maybe put your phone down a little sooner tonight.",
+    "sug-f3": "Consider getting some morning daylight before the gym this week.",
+    "sug-f4": "A warm shower an hour or two before bed might help.",
+    "sug-f5": "Consider easing off drinks the night before leg day.",
+    "sug-f6": "Consider a short breathing pause before your first working set.",
+    "sug-f7": "Maybe step outside for a few minutes between meals.",
+    "sug-f8": "Consider checking your Zone Sweat plan through the day.",
+    "sug-f9": "Consider using Zone Fuel to plan your next meal.",
+    "sug-f10": "Consider checking Zone Fuel for your meal after training.",
+    "sug-f11": "Consider a few minutes of easy mobility before your first lift.",
+    "sug-f12": "Maybe add your My Protocol drills on days you feel stiff.",
+    "sug-f13": "Consider matching last week instead of adding sets today.",
+    "sug-f14": "Maybe plan one lighter pump day into this week.",
+    "sug-g1": "Consider keeping the bedtime that's been fueling your lifts.",
+    "sug-g2": "Maybe keep weekends close to your usual sleep rhythm.",
+    "sug-g3": "Consider keeping the last hour before bed calm and screen light.",
+    "sug-g4": "Consider getting outside in daylight early in the day.",
+    "sug-g5": "Consider keeping a short breathing pause before your top sets.",
+    "sug-g6": "Maybe keep a little outdoor time in your training week.",
+    "sug-g7": "Consider staying connected with your gym crew.",
+    "sug-g8": "Consider keeping to your Zone Sweat plan on training days.",
+    "sug-g9": "Consider keeping your meals aligned with your Zone Fuel plan.",
+    "sug-g10": "Consider keeping caffeine earlier in the day.",
+    "sug-g11": "Consider keeping your warm-up and ramp sets, especially if stiff.",
+    "sug-g12": "Maybe keep your My Protocol drills in the routine.",
+    "sug-g13": "Consider keeping heavy days balanced with lighter pump days.",
+    "sug-g14": "Maybe keep regular movement in your week, which can support sleep.",
+    "sug-g15": "Consider finishing late sessions well before bedtime.",
+    "sug-h1": "Nice rhythm. Consider keeping the sleep schedule that's fueling your lifts.",
+    "sug-h2": "Consider protecting your wind down, even on busy nights.",
+    "sug-h3": "Maybe keep morning light as part of your routine.",
+    "sug-h4": "Consider keeping the phone out of bed on good nights too.",
+    "sug-h5": "Consider keeping the habits that get your head in it.",
+    "sug-h6": "Maybe keep making time for your people outside the gym.",
+    "sug-h7": "Consider a quick look at what's been moving up lately.",
+    "sug-h8": "Maybe keep a short walk outside on rest days.",
+    "sug-h9": "Consider keeping your Zone Fuel and Zone Sweat plans steady.",
+    "sug-h10": "Consider keeping to your Zone Fuel plan this week.",
+    "sug-h11": "Consider keeping caffeine where it is, earlier in the day.",
+    "sug-h12": "Consider keeping the My Protocol drills that keep you moving well.",
+    "sug-h13": "Maybe keep your easy recovery habits after heavy sessions.",
+    "sug-h14": "Consider staying with the training rhythm that's stacking progress."
+  },
+  "prepBlocks": {
+    "bb-lock-in": {
+      "title": "Lock In",
+      "detail": "One cue for your first lift."
+    },
+    "bb-easy-build": {
+      "title": "Easy Build",
+      "detail": "1 easy set of 10 with the empty bar."
+    },
+    "bb-long-targeted-warmup": {
+      "title": "Long Targeted Warm-Up",
+      "detail": "Easy, controlled range work for today's working joints."
+    },
+    "bb-targeted-warmup": {
+      "title": "Targeted Warm-Up",
+      "detail": "Brief prep for today's working joints."
+    },
+    "bb-joint-drill": {
+      "title": "Joint Drill",
+      "detail": "Focused mobility prep for your limiting joint."
+    },
+    "bb-ramp-up": {
+      "title": "Ramp-Up",
+      "detail": "Gradual ramp-up to working weight.",
+      "extraLightDetail": "Gradual ramp-up with 1 extra light set at about 60% for 5 reps."
     }
   }
 }

@@ -1,3 +1,4 @@
+import { bbPlanJoints } from '../lib/bbPlanJoints'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
@@ -729,6 +730,7 @@ export function WorkoutLogger() {
         <BbReadinessCheckin
           userId={user.id}
           adapter={readinessAdapter}
+          planJoints={bbPlanJoints(blocks.map((b) => b.exercise))}
           muscleGroups={Array.from(new Set(blocks.map((b) => b.exercise.primary_muscle).filter((m): m is string => Boolean(m))))}
           workoutTitle={meso?.name || "Today's workout"}
           mesoWeekLabel={meso ? `Mesocycle week ${meso.current_week}` : null}

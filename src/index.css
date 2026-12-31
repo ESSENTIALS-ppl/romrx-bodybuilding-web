@@ -563,3 +563,15 @@
 @media (prefers-reduced-motion: reduce) {
   .disclosure > summary .disclosure-chevron { transition: none; }
 }
+
+/* Match the v4 readiness check-in mockup within Bodybuilding readiness cards only. */
+:root :is([data-testid="bb-readiness-checkin"], [data-testid="bb-readiness-result"], [data-testid="bb-readiness-prep"], [data-testid="bb-readiness-gauge"]) .text-miami-teal {
+  color: #00E5D5;
+}
+:root [data-testid="bb-readiness-result"] [data-result-part="headline"] {
+  color: #FF2D78;
+}
+:root :is([data-testid="bb-readiness-result"], [data-testid="bb-readiness-gauge"]) [data-tip-topic] {
+  background: #251020;
+  color: #00E5D5;
+}

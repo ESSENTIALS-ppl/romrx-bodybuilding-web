@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "app": "bodybuilding",
+  "status": "v4",
+  "source": "bb-v4-checkin.md",
+  "questions": [
+    {
+      "id": "drive",
+      "mapsTo": "energy",
+      "shortLabel": "Drive",
+      "prompt": "Drive today?",
+      "choices": [
+        {
+          "label": "Dragging",
+          "score": 1,
+          "icon": "<svg data-icon=\"bb-energy-1\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 28H24M10 25Q10 21 13 22Q16 19 19 22Q22 21 22 25Z\"/><path d=\"M16 16C12 13 20 11 16 8C14 6 16 4 17 3\"/></svg>"
+        },
+        {
+          "label": "Flat",
+          "score": 2,
+          "icon": "<svg data-icon=\"bb-energy-2\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16.52 18.00C16.86 20.20 18.80 20.97 19.66 22.95L20.30 21.96C20.95 25.70 20.30 26.58 19.23 27.90C17.72 29.33 14.28 29.33 12.78 27.90C11.27 25.92 11.70 23.50 13.21 20.97C13.42 22.73 14.28 23.28 14.50 22.95C14.50 20.75 15.79 19.65 16.52 18.00Z\"/></svg>"
+        },
+        {
+          "label": "Charged",
+          "score": 3,
+          "icon": "<svg data-icon=\"bb-energy-3\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16.90 10.00C17.50 13.80 20.88 15.13 22.38 18.55L23.50 16.84C24.62 23.30 23.50 24.82 21.62 27.10C19.00 29.57 13.00 29.57 10.38 27.10C7.75 23.68 8.50 19.50 11.12 15.13C11.50 18.17 13.00 19.12 13.38 18.55C13.38 14.75 15.62 12.85 16.90 10.00Z\"/></svg>"
+        },
+        {
+          "label": "Fired up",
+          "score": 4,
+          "icon": "<svg data-icon=\"bb-energy-4\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17.32 3.00C18.20 8.20 23.15 10.02 25.35 14.70L27.00 12.36C28.65 21.20 27.00 23.28 24.25 26.40C20.40 29.78 11.60 29.78 7.75 26.40C3.90 21.72 5.00 16.00 8.85 10.02C9.40 14.18 11.60 15.48 12.15 14.70C12.15 9.50 15.45 6.90 17.32 3.00Z\"/><path d=\"M16 17C16 20 20 21 20 24C20 26.5 18.3 28 16 28C13.7 28 12 26.5 12 24C12 22 13.5 20.5 14.5 19.5C14.5 21.5 15.5 22 16 22C16.8 20.5 16.8 18.8 16 17Z\"/></svg>"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "mapsTo": "focus",
+      "shortLabel": "Head",
+      "prompt": "Where's your head at?",
+      "choices": [
+        {
+          "label": "Fried",
+          "score": 1,
+          "icon": "<svg data-icon=\"bb-focus-1\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"15.00\" cy=\"17.00\" r=\"10.00\"/><circle cx=\"15.00\" cy=\"17.00\" r=\"5.00\"/><circle cx=\"28.50\" cy=\"3.50\" r=\"1.30\"/></svg>"
+        },
+        {
+          "label": "Half here",
+          "score": 2,
+          "icon": "<svg data-icon=\"bb-focus-2\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"16.00\" cy=\"16.00\" r=\"11.00\"/><circle cx=\"16.00\" cy=\"16.00\" r=\"5.50\"/><circle cx=\"23.80\" cy=\"8.20\" r=\"1.40\"/></svg>"
+        },
+        {
+          "label": "On it",
+          "score": 3,
+          "icon": "<svg data-icon=\"bb-focus-3\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"16.00\" cy=\"16.00\" r=\"11.00\"/><circle cx=\"16.00\" cy=\"16.00\" r=\"5.50\"/><circle cx=\"19.90\" cy=\"12.10\" r=\"1.40\"/></svg>"
+        },
+        {
+          "label": "Dialed in",
+          "score": 4,
+          "icon": "<svg data-icon=\"bb-focus-4\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"16.00\" cy=\"16.00\" r=\"11.00\"/><circle cx=\"16.00\" cy=\"16.00\" r=\"5.50\"/><circle cx=\"16\" cy=\"16\" r=\"1.7\" style=\"fill:currentColor\"/></svg>"
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "mapsTo": "sleep",
+      "shortLabel": "Sleep",
+      "prompt": "How'd you sleep?",
+      "choices": [
+        {
+          "label": "Trash",
+          "score": 1,
+          "icon": "<svg data-icon=\"bb-sleep-1\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 17Q16 20 27 17L25.5 20.5L22 21L24.8 24L27 29Q16 26 5 29Q7 23 5 17Z\"/></svg>"
+        },
+        {
+          "label": "Meh",
+          "score": 2,
+          "icon": "<svg data-icon=\"bb-sleep-2\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 17Q16 20 27 17Q25 23 27 29Q16 26 5 29Q7 23 5 17Z\"/><path d=\"M20 8h5l-5 5h5\"/></svg>"
+        },
+        {
+          "label": "Decent",
+          "score": 3,
+          "icon": "<svg data-icon=\"bb-sleep-3\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 17Q16 20 27 17Q25 23 27 29Q16 26 5 29Q7 23 5 17Z\"/><path d=\"M10 10h4l-4 4h4\"/><path d=\"M19 5h7l-7 7h7\"/></svg>"
+        },
+        {
+          "label": "Solid",
+          "score": 4,
+          "icon": "<svg data-icon=\"bb-sleep-4\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 17Q16 20 27 17Q25 23 27 29Q16 26 5 29Q7 23 5 17Z\"/><path d=\"M4 11h3.5l-3.5 3.5h3.5\"/><path d=\"M12 7h5l-5 5h5\"/><path d=\"M21.5 2.5h7l-7 7h7\"/></svg>"
+        }
+      ]
+    },
+    {
+      "id": "muscles",
+      "mapsTo": "body",
+      "shortLabel": "Muscles",
+      "prompt": "How do today's muscles feel?",
+      "choices": [
+        {
+          "label": "Cooked",
+          "score": 1,
+          "icon": "<svg data-icon=\"bb-body-1\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3Q14 2 16 5L17 8Q17 11 13 12L12 18Q16 21 19 18Q24 14 28 18Q31 21 29 26Q28 29 24 29H10Q5 29 4 24V12Q3 9 4 6Q5 3 9 3Z\"/><path d=\"M4 9Q8 11 12 9\"/><path d=\"M20 3Q18 5 20 7Q22 9 20 11M25 2Q23 4 25 6Q27 8 25 10M30 3Q28.5 5 30 7Q28.5 9 30 11\"/></svg>"
+        },
+        {
+          "label": "Sore",
+          "score": 2,
+          "icon": "<svg data-icon=\"bb-body-2\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3Q14 2 16 5L17 8Q17 11 13 12L12 18Q16 21 19 18Q24 14 28 18Q31 21 29 26Q28 29 24 29H10Q5 29 4 24V12Q3 9 4 6Q5 3 9 3Z\"/><path d=\"M4 9Q8 11 12 9\"/><path d=\"M20 3Q18 5 20 7Q22 9 20 11M25 2Q23 4 25 6Q27 8 25 10\"/></svg>"
+        },
+        {
+          "label": "Bit sore",
+          "score": 3,
+          "icon": "<svg data-icon=\"bb-body-3\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3Q14 2 16 5L17 8Q17 11 13 12L12 18Q16 21 19 18Q24 14 28 18Q31 21 29 26Q28 29 24 29H10Q5 29 4 24V12Q3 9 4 6Q5 3 9 3Z\"/><path d=\"M4 9Q8 11 12 9\"/><path d=\"M20 3Q18 5 20 7Q22 9 20 11\"/></svg>"
+        },
+        {
+          "label": "Fresh",
+          "score": 4,
+          "icon": "<svg data-icon=\"bb-body-4\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3Q14 2 16 5L17 8Q17 11 13 12L12 18Q16 21 19 18Q24 14 28 18Q31 21 29 26Q28 29 24 29H10Q5 29 4 24V12Q3 9 4 6Q5 3 9 3Z\"/><path d=\"M4 9Q8 11 12 9\"/><path d=\"\"/></svg>"
+        }
+      ],
+      "showPlanJoints": true
+    }
+  ],
+  "ui": {
+    "submit": "See my training day",
+    "skip": "Skip and use the standard plan",
+    "frequency": "Once a day"
+  },
+  "planJoints": [
+    {
+      "field": "hip_er_min",
+      "label": "Hips"
+    },
+    {
+      "field": "hip_ir_min",
+      "label": "Hips"
+    },
+    {
+      "field": "hip_abd_min",
+      "label": "Hips"
+    },
+    {
+      "field": "hip_flex_min",
+      "label": "Hips"
+    },
+    {
+      "field": "ankle_df_min",
+      "label": "Ankles"
+    },
+    {
+      "field": "shoulder_er_min",
+      "label": "Shoulders"
+    },
+    {
+      "field": "shoulder_flex_min",
+      "label": "Shoulders"
+    },
+    {
+      "field": "cervical_lat_min",
+      "label": "Neck"
+    },
+    {
+      "field": "cervical_flex_min",
+      "label": "Neck"
+    },
+    {
+      "field": "cervical_ext_min",
+      "label": "Neck"
+    }
+  ]
+}

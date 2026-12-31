@@ -2,6 +2,8 @@
 // Implements API-CONTRACT-v2.md and RESULT-MATRIX.csv (18 results, 256-combo exact coverage).
 
 import type { SupabaseClient } from '@supabase/supabase-js'
+import questionData from '../data/readiness-questions.json'
+import appCopyData from '../data/readiness-sport-copy.json'
 import matrixData from '../data/readiness-matrix.json'
 import suggestionsData from '../data/gauge-suggestions.json'
 
@@ -12,39 +14,43 @@ export type ReadinessDriver = 'sleep' | 'energy' | 'body' | 'focus' | 'none'
 export type QuestionKey = 'body' | 'energy' | 'sleep' | 'focus'
 
 export interface UnifiedQuestionConfig {
-  key: QuestionKey
+  id: string
+  mapsTo: QuestionKey
   shortLabel: string
   prompt: string
-  options: readonly [string, string, string, string]
+  showPlanJoints?: boolean
+  choices: readonly { label: string; score: QuestionScore; icon: string }[]
 }
 
-// Byte-exact shared check-in questions (Jim approved 2026-12-31).
-export const UNIFIED_QUESTIONS: readonly UnifiedQuestionConfig[] = [
-  {
-    key: 'body',
-    shortLabel: 'Body',
-    prompt: 'How do your muscles and body feel today?',
-    options: ['Stiff', 'A bit stiff', 'A bit mobile', 'Mobile'],
-  },
-  {
-    key: 'energy',
-    shortLabel: 'Energy',
-    prompt: 'How is your energy today?',
-    options: ['Drained', 'Low', 'Good', 'Energized'],
-  },
-  {
-    key: 'sleep',
-    shortLabel: 'Sleep',
-    prompt: 'How did you sleep?',
-    options: ['Poorly', 'Fairly well', 'Well', 'Very well'],
-  },
-  {
-    key: 'focus',
-    shortLabel: 'Focus',
-    prompt: 'How clear is your head today?',
-    options: ['Foggy', 'Distracted', 'Focused', 'Sharp'],
-  },
-] as const
+// The current app's questions, choice labels, icons and API mapping are configuration.
+export const UNIFIED_QUESTIONS: readonly UnifiedQuestionConfig[] = questionData.questions as UnifiedQuestionConfig[]
+
+export function validateQuestionConfig(questions: readonly UnifiedQuestionConfig[]): boolean {
+  const targets = ['body', 'energy', 'sleep', 'focus']
+  return questions.length === 4 &&
+    new Set(questions.map((q) => q.id)).size === 4 &&
+    new Set(questions.map((q) => q.mapsTo)).size === 4 &&
+    questions.every((q) => q.id.length > 0 && targets.includes(q.mapsTo) && q.prompt.length > 0 &&
+      q.choices.length === 4 && q.choices.every((c, i) => c.score === i + 1 && c.label.length > 0 && c.icon.length > 0))
+}
+
+if (!validateQuestionConfig(UNIFIED_QUESTIONS)) {
+  throw new Error('Invalid readiness question configuration')
+}
+
+export function mapConfiguredAnswers(
+  selected: Partial<Record<string, QuestionScore>>,
+  questions: readonly UnifiedQuestionConfig[] = UNIFIED_QUESTIONS,
+): UnifiedAnswers | null {
+  if (!validateQuestionConfig(questions)) throw new Error('Invalid readiness question configuration')
+  const mapped: Partial<UnifiedAnswers> = {}
+  for (const q of questions) {
+    const value = selected[q.id]
+    if (value === undefined || !q.choices.some((c) => c.score === value)) return null
+    mapped[q.mapsTo] = value
+  }
+  return mapped as UnifiedAnswers
+}
 
 export interface UnifiedAnswers {
   body: QuestionScore
@@ -119,11 +125,14 @@ export interface ResultMatrixFile {
   entries: ResultMatrixEntry[]
 }
 
+export type ReadinessTopic = 'sleep' | 'food' | 'water' | 'training' | 'practice' | 'focus' | 'body'
+
 export interface SuggestionEntry {
   id: string
   level: GaugeLevel
   driver: ReadinessDriver
   sourceTag?: string
+  topic?: ReadinessTopic
   text: string
   sportText: string | null
   citation: { source: string; url: string; note: string } | null
@@ -382,7 +391,10 @@ export function selectDailySuggestions(
 }
 
 export function suggestionDisplayText(entry: SuggestionEntry): string {
-  return entry.sportText ?? entry.text
+  const tips = appCopyData.tipText as Record<string, string>
+  const text = tips[entry.id]
+  if (text === undefined) throw new Error('Missing readiness tip copy in app configuration')
+  return text
 }
 
 export function validateSuggestionFile(data: unknown): data is SuggestionFile {
@@ -400,6 +412,7 @@ export function validateSuggestionFile(data: unknown): data is SuggestionFile {
       typeof row.driver === 'string' &&
       VALID_DRIVERS.has(row.driver as ReadinessDriver) &&
       (row.sourceTag === undefined || typeof row.sourceTag === 'string') &&
+      (row.topic === undefined || (typeof row.topic === 'string' && ['sleep', 'food', 'water', 'training', 'focus', 'body'].includes(row.topic))) &&
       typeof row.text === 'string' &&
       row.text.length > 0 &&
       (row.sportText === null || typeof row.sportText === 'string') &&
@@ -410,37 +423,6 @@ export function validateSuggestionFile(data: unknown): data is SuggestionFile {
 }
 
 export const GAUGE_SUGGESTIONS: SuggestionFile = suggestionsData as SuggestionFile
-
-export function loadDailyChecklistTicks(app: ReadinessAppId, userId: string, dateKey: string = localDateKey()): string[] {
-  if (!userId || typeof window === 'undefined') return []
-  try {
-    const raw = window.localStorage.getItem(`romrx_readiness_ticks_v2:${app}:${userId}:${dateKey}`)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-export function toggleDailyChecklistTick(
-  app: ReadinessAppId,
-  userId: string,
-  entryId: string,
-  dateKey: string = localDateKey(),
-): string[] {
-  if (!userId || typeof window === 'undefined') return []
-  const current = new Set(loadDailyChecklistTicks(app, userId, dateKey))
-  if (current.has(entryId)) current.delete(entryId)
-  else current.add(entryId)
-  const next = [...current]
-  try {
-    window.localStorage.setItem(`romrx_readiness_ticks_v2:${app}:${userId}:${dateKey}`, JSON.stringify(next))
-  } catch {
-    // storage blocked
-  }
-  return next
-}
 
 // ---- Storage Adapter (API-CONTRACT-v2.md + localStorage fallback) ----------
 function storageKey(app: ReadinessAppId, userId: string): string {
@@ -683,69 +665,6 @@ export function createReadinessStorageAdapter(
   }
 }
 
-
-// ---- Exact Range Arc (Option C) Body Icons + Unified Question SVGs (build-v3b.py) ----
-function svgPt(cx: number, cy: number, r: number, deg: number): [number, number] {
-  const rad = (deg * Math.PI) / 180
-  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)]
-}
-
-function buildRangeArcSvg(index: 0 | 1 | 2 | 3): string {
-  // Option C: fixed start at 135 deg, opens clockwise by 90, 180, 270, 324 deg (top level NOT a full circle)
-  const cx = 16
-  const cy = 16
-  const r = 12.5
-  const start = 135
-  const spans = [90, 180, 270, 324] as const
-  const span = spans[index]
-  const end = start + span
-  const [paX, paY] = svgPt(cx, cy, r, start)
-  const [pbX, pbY] = svgPt(cx, cy, r, end)
-  const [t2X, t2Y] = svgPt(cx, cy, r, start + 324)
-  const [iaX, iaY] = svgPt(cx, cy, 3.5, start)
-  const [ibX, ibY] = svgPt(cx, cy, 3.5, end)
-  const large = span > 180 ? 1 : 0
-  const wedge = `M16 16L${paX.toFixed(2)} ${paY.toFixed(2)}A${r} ${r} 0 ${large} 1 ${pbX.toFixed(2)} ${pbY.toFixed(2)}Z`
-  const track = `<path d="M${paX.toFixed(2)} ${paY.toFixed(2)}A${r} ${r} 0 1 1 ${t2X.toFixed(2)} ${t2Y.toFixed(2)}" style="opacity:.22"/>`
-  const fill = `<path d="${wedge}" style="fill:currentColor;fill-opacity:.18;stroke:none"/>`
-  const activeArc = `<path d="M${paX.toFixed(2)} ${paY.toFixed(2)}A${r} ${r} 0 ${large} 1 ${pbX.toFixed(2)} ${pbY.toFixed(2)}"/>`
-  const rays = `<path d="M${iaX.toFixed(2)} ${iaY.toFixed(2)}L${paX.toFixed(2)} ${paY.toFixed(2)}"/><path d="M${ibX.toFixed(2)} ${ibY.toFixed(2)}L${pbX.toFixed(2)} ${pbY.toFixed(2)}"/>`
-  const hub = `<circle cx="16" cy="16" r="2.2" style="fill:currentColor"/>`
-  return `<svg data-icon="body-C-${index}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${track}${fill}${activeArc}${rays}${hub}</svg>`
-}
-
-function wrapUnifiedSvg(name: string, inner: string): string {
-  return `<svg data-icon="${name}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`
-}
-
-export const RANGE_ARC_BODY_SVGS: readonly [string, string, string, string] = [
-  buildRangeArcSvg(0),
-  buildRangeArcSvg(1),
-  buildRangeArcSvg(2),
-  buildRangeArcSvg(3),
-]
-
-export const UNIFIED_OPTION_SVGS: Record<QuestionKey, readonly [string, string, string, string]> = {
-  body: RANGE_ARC_BODY_SVGS,
-  energy: [3, 7, 12, 17].map((w, i) =>
-    wrapUnifiedSvg(
-      `energy-${i}`,
-      `<rect x="3" y="8" width="23" height="16" rx="3"/><path d="M29 13.5V18.5"/><rect x="6" y="11.5" width="${w}" height="9" rx="1" style="fill:currentColor;stroke:none"/>`,
-    ),
-  ) as unknown as readonly [string, string, string, string],
-  sleep: [
-    wrapUnifiedSvg('sleep-0', '<path d="M9 9H23L9 23H23"/>'),
-    wrapUnifiedSvg('sleep-1', '<path d="M2.5 10.5H13.5L2.5 21.5H13.5"/><path d="M18.5 10.5H29.5L18.5 21.5H29.5"/>'),
-    wrapUnifiedSvg('sleep-2', '<path d="M10.5 2.5H21.5L10.5 13.5H21.5"/><path d="M3.5 18.5H14.5L3.5 29.5H14.5"/><path d="M17.5 18.5H28.5L17.5 29.5H28.5"/>'),
-    wrapUnifiedSvg('sleep-3', '<path d="M3.5 3.5H13.5L3.5 13.5H13.5"/><path d="M18.5 3.5H28.5L18.5 13.5H28.5"/><path d="M3.5 18.5H13.5L3.5 28.5H13.5"/><path d="M18.5 18.5H28.5L18.5 28.5H28.5"/>'),
-  ],
-  focus: [
-    wrapUnifiedSvg('focus-0', '<path d="M21.07 5.12A12 12 0 0 1 25.83 22.88"/><path d="M22.88 25.83A12 12 0 0 1 5.12 21.07"/><path d="M4.05 17.05A12 12 0 0 1 17.05 4.05"/><circle cx="10.5" cy="12" r="1.2"/><circle cx="21" cy="13.5" r="1.2"/><circle cx="14.5" cy="21.5" r="1.2"/>'),
-    wrapUnifiedSvg('focus-1', '<circle cx="16" cy="16" r="12"/><circle cx="14.5" cy="17.5" r="5"/><circle cx="22" cy="10" r="1.2"/>'),
-    wrapUnifiedSvg('focus-2', '<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="1.2"/>'),
-    wrapUnifiedSvg('focus-3', '<circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="4.5"/><path d="M16 2.5V6M16 26V29.5M2.5 16H6M26 16H29.5"/><circle cx="16" cy="16" r="1.2" style="fill:currentColor;stroke:none"/>'),
-  ],
-}
 
 // ---- Sport Prep Plan Builders (single warm-up by body, real totals, trim caps) ----
 export interface PrepBlock {
