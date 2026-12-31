@@ -7,10 +7,8 @@ import { SectionCard } from '../components/SectionCard'
 import { EmptyState } from '../components/EmptyState'
 import { Spinner } from '../components/Spinner'
 import { cn } from '../lib/utils'
-import {
-  UserCheck, UserX, CheckCircle2, Circle, ChevronDown, ChevronUp,
-  ExternalLink, Calendar, Loader2, Activity,
-} from 'lucide-react'
+import { UserCheck, UserX, CheckCircle2, Circle, ExternalLink, Calendar, Loader2, Activity } from 'lucide-react'
+import { DisclosureChevron } from '../components/DisclosureChevron'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface CoachInfo {
@@ -289,12 +287,12 @@ function AssignmentsSection({ userId }: { userId: string }) {
 
         {completed.length > 0 && (
           <div>
-            <button
+            <button aria-expanded={showCompleted}
               onClick={() => setShowCompleted(o => !o)}
               className="flex items-center gap-1.5 text-xs font-semibold text-charcoal-light hover:text-charcoal transition-colors"
             >
-              {showCompleted ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
               {showCompleted ? 'Hide' : 'Show'} completed ({completed.length})
+              <DisclosureChevron open={showCompleted} />
             </button>
             {showCompleted && (
               <div className="mt-2 space-y-2">

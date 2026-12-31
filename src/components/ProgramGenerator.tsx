@@ -28,10 +28,7 @@ import {
   exerciseStatusLabel,
   isExerciseAtRisk,
 } from '../lib/readiness'
-import {
-  Trash2, Plus, Minus, ArrowRightLeft, AlertTriangle,
-  Check, RefreshCw, Save, ChevronDown,
-} from 'lucide-react'
+import { Trash2, Plus, Minus, ArrowRightLeft, AlertTriangle, Check, RefreshCw, Save } from 'lucide-react'
 import {
   generateProgram, recomputeWeeklyVolume,
   type GenExercise, type VolumeLandmark, type GeneratorPrefs,
@@ -50,6 +47,7 @@ import {
   type SessionTimeCap,
 } from '../lib/bbTop10'
 import { listCustomExercises, listRecentSessionFeedback } from '../lib/bbSupabaseExtras'
+import { Disclosure, DisclosureSummary } from './DisclosureChevron'
 
 const SPLIT_OPTIONS: Array<{ key: SplitType; label: string; blurb: string }> = [
   { key: 'full_body', label: 'Full Body', blurb: 'Every muscle each session: great for 2-3 days' },
@@ -379,13 +377,12 @@ export function ProgramGenerator({
           )}
 
           {/* Emphasis */}
-          <details className="disclosure border-y border-white/10 mb-6">
-          <summary className="min-h-[48px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text/85">
+          <Disclosure className="disclosure border-y border-white/10 mb-6">
+          <DisclosureSummary className="min-h-[48px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text/85">
             <span className="min-w-0">
               Emphasis <span className="font-normal text-miami-text/70">· {emphasis.length ? emphasis.join(', ') : 'optional, up to 3 muscles'}</span>
             </span>
-            <ChevronDown size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
-          </summary>
+          </DisclosureSummary>
           <div className="flex flex-wrap gap-2 pb-4 pt-1" role="group" aria-label="Emphasis muscles">
             {EMPHASIS_MUSCLES.map(m => (
               <button
@@ -402,7 +399,7 @@ export function ProgramGenerator({
               </button>
             ))}
           </div>
-          </details>
+          </Disclosure>
 
           {mesoWeeks >= 2 && (
             <div className="mb-4 text-sm text-miami-text/75 flex flex-wrap items-center gap-2">
@@ -531,8 +528,8 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
   const order = ['Productive', 'Growth', 'Maintenance', 'Below maintenance', 'High', 'Over MRV']
   const summary = order.filter(label => counts.has(label)).map(label => counts.get(label) + ' ' + label).join(' · ')
   return (
-    <details className="disclosure rounded-2xl border border-white/10 bg-miami-ink p-5 sm:p-6">
-      <summary className="min-h-[44px] flex items-center justify-between gap-3 cursor-pointer">
+    <Disclosure className="disclosure rounded-2xl border border-white/10 bg-miami-ink p-5 sm:p-6">
+      <DisclosureSummary className="min-h-[44px] flex items-center justify-between gap-3 cursor-pointer">
         <span className="min-w-0">
           <span className="block text-base font-semibold text-miami-text">Planned weekly volume</span>
           <span className="block text-sm text-miami-text/70 mt-1">{summary}</span>
@@ -540,9 +537,8 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
         <span className="inline-flex items-center gap-1 text-sm text-miami-text/75 shrink-0">
           <span className="disclosure-open">Expand</span>
           <span className="disclosure-close">Collapse</span>
-          <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
         </span>
-      </summary>
+      </DisclosureSummary>
       <div className="mt-5 pt-5 border-t border-white/10">
       <VolumeLegend />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
@@ -571,7 +567,7 @@ function WeeklyVolumeTally({ program }: { program: GeneratedProgram }) {
         })}
       </div>
       </div>
-    </details>
+    </Disclosure>
   )
 }
 

@@ -19,10 +19,7 @@ import { cleanTemplateText } from '../lib/templateDisplay'
 import { EmptyState } from '../components/EmptyState'
 import { Spinner } from '../components/Spinner'
 import { cn, bbTierLabel } from '../lib/utils'
-import {
-  Dumbbell, Layers, BookOpen, Copy, Check, ChevronRight,
-  Plus, Search, Sparkles, AlertTriangle, BarChart3, ArrowRightLeft, Activity, Wand2, Trash2, X,
-} from 'lucide-react'
+import { Dumbbell, Layers, BookOpen, Copy, Check, Plus, Search, Sparkles, AlertTriangle, BarChart3, ArrowRightLeft, Activity, Wand2, Trash2, X } from 'lucide-react'
 import {
   EQUIPMENT_TYPES,
   EQUIPMENT_LABELS,
@@ -52,6 +49,7 @@ import {
   isExerciseReady,
   type ExerciseStatus,
 } from '../lib/readiness'
+import { DisclosureChevron, Disclosure, DisclosureSummary } from '../components/DisclosureChevron'
 
 // ────────────────────────────────────────────────────────────────────────────
 //  Types
@@ -480,11 +478,8 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                         )}
                       </div>
                       <span className="w-11 h-11 -my-2 inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                        <ChevronRight
-                          size={18}
-                          className={cn('text-miami-text/70 transition-transform', isOpen && 'rotate-90')}
-                        />
                       </span>
+                      <DisclosureChevron open={isOpen} />
                     </button>
 
                     {isOpen && (
@@ -671,7 +666,7 @@ function MyWorkoutsPanel({ userId, onBrowseTemplates }: { userId: string | undef
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {w.tier && <span className="text-xs capitalize text-miami-text/70">{w.tier}</span>}
-            <ChevronRight size={16} className={cn('text-miami-text/60 transition-transform', isOpen && 'rotate-90')} />
+            <DisclosureChevron open={isOpen} />
           </div>
         </button>
 
@@ -986,6 +981,7 @@ function ExerciseLibraryPanel({
             <button type="button" aria-expanded={showLegend} aria-controls="readiness-legend" aria-label="What these readiness labels mean" title="What these readiness labels mean" onClick={() => setShowLegend(v => !v)} className="inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] text-sm text-miami-text/75 hover:text-white cursor-pointer">
               <span className="w-5 h-5 rounded-full border border-white/25 inline-flex items-center justify-center text-xs" aria-hidden="true">?</span>
               <span className="hidden sm:inline">What these mean</span>
+              <DisclosureChevron open={showLegend} />
             </button>
           </div>
           <select
@@ -1056,7 +1052,7 @@ function ExerciseLibraryPanel({
                     {metadata.join(' · ')}
                     {isRed && <span className="text-red-300"> · Reduced stretch stimulus</span>}
                   </span>
-                  <ChevronRight size={15} aria-hidden="true" className={cn('shrink-0 text-miami-text/70 transition-transform', isExpanded && 'rotate-90')} />
+                  <DisclosureChevron open={isExpanded} />
                 </span>
                 </span>
               </button>
@@ -1472,11 +1468,10 @@ function MesocyclePanel() {
   return (
     <div className="space-y-4">
       <MesocycleCard />
-      <details className="disclosure rounded-2xl border border-white/10 bg-miami-ink px-5">
-        <summary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-semibold text-miami-text">
+      <Disclosure className="disclosure rounded-2xl border border-white/10 bg-miami-ink px-5">
+        <DisclosureSummary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-semibold text-miami-text">
           How your block progresses
-          <ChevronRight size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
-        </summary>
+        </DisclosureSummary>
         <div className="pb-5 space-y-4 text-sm text-miami-text/80">
           <dl className="divide-y divide-white/10">
             {phases.map(([name, text]) => (
@@ -1488,7 +1483,7 @@ function MesocyclePanel() {
           </dl>
           <p className="text-miami-text/70">When you log a workout, the target reps in reserve (RIR) are filled in from your current week.</p>
         </div>
-      </details>
+      </Disclosure>
     </div>
   )
 }

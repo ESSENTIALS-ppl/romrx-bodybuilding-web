@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { localDateISO } from '../lib/dates'
-import { ChevronDown } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { PageHeader } from '../components/PageHeader'
 import { SectionCard } from '../components/SectionCard'
 import { Spinner } from '../components/Spinner'
 import { Scale, TrendingDown, TrendingUp, Upload, Trash2 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import { Disclosure, DisclosureSummary } from '../components/DisclosureChevron'
 
 interface MetricRow {
   id: string
@@ -255,11 +255,10 @@ export function BodyMetrics() {
           <Field label={`Weight (${unit})`} value={form.weight} onChange={v => setForm(f => ({ ...f, weight: v }))} />
           <Field label="Body Fat %" value={form.bodyFat} onChange={v => setForm(f => ({ ...f, bodyFat: v }))} />
         </div>
-        <details className="disclosure border-t border-white/10">
-          <summary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text">
+        <Disclosure className="disclosure border-t border-white/10">
+          <DisclosureSummary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text">
             Tape measurements
-            <ChevronDown size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
-          </summary>
+          </DisclosureSummary>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pb-5 pt-1">
           <Field label={`Neck (${tape})`} value={form.neck} onChange={v => setForm(f => ({ ...f, neck: v }))} />
           <Field label={`Chest (${tape})`} value={form.chest} onChange={v => setForm(f => ({ ...f, chest: v }))} />
@@ -272,12 +271,11 @@ export function BodyMetrics() {
           <Field label={`Calf L (${tape})`} value={form.calfL} onChange={v => setForm(f => ({ ...f, calfL: v }))} />
           <Field label={`Calf R (${tape})`} value={form.calfR} onChange={v => setForm(f => ({ ...f, calfR: v }))} />
         </div>
-        </details>
-        <details className="disclosure border-t border-white/10">
-          <summary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text">
+        </Disclosure>
+        <Disclosure className="disclosure border-t border-white/10">
+          <DisclosureSummary className="min-h-[52px] flex items-center justify-between gap-3 cursor-pointer text-sm font-medium text-miami-text">
             Notes
-            <ChevronDown size={16} className="disclosure-chevron shrink-0" aria-hidden="true" />
-          </summary>
+          </DisclosureSummary>
           <div className="pb-5 pt-1">
             <textarea
               aria-label="Notes"
@@ -288,7 +286,7 @@ export function BodyMetrics() {
               rows={3}
             />
           </div>
-        </details>
+        </Disclosure>
         <div className="flex items-center gap-3 mt-5">
           <button
             onClick={save}

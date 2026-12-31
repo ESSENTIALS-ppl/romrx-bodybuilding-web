@@ -59,6 +59,7 @@ function Section({
 
 // ─────────────────────────────────────────────────────────────────────────────
 import { CoachSettings } from './CoachSettings'
+import { Disclosure, DisclosureSummary } from '../components/DisclosureChevron'
 
 // Router: coaches get CoachSettings, athletes get AthleteSettings
 // MUST be a separate component so hook call order is never violated
@@ -961,17 +962,17 @@ function AthleteSettings() {
 
         {/* ── FEEDBACK ── */}
         <Section title="Feedback" icon={<MessageSquarePlus size={14} />}>
-          <details className="disclosure">
-            <summary className="btn-secondary inline-flex items-center gap-2 cursor-pointer">
+          <Disclosure className="disclosure">
+            <DisclosureSummary inline className="btn-secondary inline-flex items-center gap-2 cursor-pointer">
               Send feedback
-            </summary>
+            </DisclosureSummary>
             <div className="mt-4 space-y-4">
               <p className="text-sm text-charcoal-light">
                 Found a bug or have an idea? Tell us directly: it comes straight to the team.
               </p>
               <FeedbackWidget />
             </div>
-          </details>
+          </Disclosure>
         </Section>
 
         {/* ── NOTIFICATIONS (hidden FG-04: no sender is live yet; restore when FG-09 to FG-12 ship) ── */}

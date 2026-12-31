@@ -1,5 +1,6 @@
 import { bbPlanJoints } from '../lib/bbPlanJoints'
 import { ExerciseImage, ExerciseImageRow } from '../components/ExerciseImage'
+import { DisclosureChevron } from '../components/DisclosureChevron'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
@@ -1135,9 +1136,10 @@ export function WorkoutLogger() {
                 <button
                   type="button"
                   onClick={() => setShowCalc(showCalc === bi ? null : bi)}
+                  aria-expanded={showCalc === bi}
                   className="btn-secondary inline-flex items-center gap-1.5"
                 >
-                  <Calculator size={12} /> Plates
+                  <Calculator size={12} /> Plates <DisclosureChevron open={showCalc === bi} />
                 </button>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-miami-text/70">
