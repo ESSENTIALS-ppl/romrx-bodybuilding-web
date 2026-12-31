@@ -4,6 +4,7 @@ import { useProfile } from '../hooks/useProfile'
 import { PageHeader } from '../components/PageHeader'
 import { Spinner } from '../components/Spinner'
 import { RecentChats } from '../components/RecentChats'
+import { visibleChatContent } from '../lib/chatBackground'
 import { Send, Loader2, Trash2 } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from '../lib/supabase'
@@ -157,7 +158,7 @@ export function Chat() {
             setConvId(convo.id)
             setMessages(chronological(rows.reverse()
               .filter(r => r.role === 'user' || r.role === 'assistant')
-              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.content as string, created_at: r.created_at as string }))))
+              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.role === 'user' ? visibleChatContent(r.content as string) : r.content as string, created_at: r.created_at as string }))))
           }
         }
       } catch { /* fall back to a fresh chat */ }
