@@ -54,10 +54,7 @@ export function BbReadinessCheckin({
   const [ticks, setTicks] = useState<string[]>([])
 
   useEffect(() => {
-    if (!userId) {
-      setLoaded(true)
-      return
-    }
+    if (!userId) return
     let active = true
     adapter.getToday(userId, today).then((row) => {
       if (!active) return
