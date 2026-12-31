@@ -390,6 +390,79 @@ export function selectDailySuggestions(
   return [...picked, ...fromLoad, ...fromSleepEnergy]
 }
 
+export function selectGaugeSuggestions(
+  entries: readonly SuggestionEntry[],
+  level: GaugeLevel,
+  userId: string,
+  dateKey: string,
+  todayRow: Pick<UnifiedCheckinRecord, 'checkin_date' | 'overall_level' | 'driver'> | null,
+  maxItems = 3,
+  driver: ReadinessDriver = 'none',
+): SuggestionEntry[] {
+  if (maxItems <= 0) return []
+  const copy = appCopyData.tipText as Record<string, string>
+  const wording = (e: SuggestionEntry): string => (copy[e.id] ?? e.sportText ?? e.text).trim().toLowerCase()
+  const resultTips =
+    todayRow && todayRow.checkin_date === dateKey
+      ? selectDailySuggestions(entries, todayRow.overall_level, userId, dateKey, 3, todayRow.driver)
+      : []
+  const excludedIds = new Set(resultTips.map((e) => e.id))
+  const seenWording = new Set(resultTips.map(wording))
+  const seenIds = new Set<string>()
+  const available: SuggestionEntry[] = []
+  for (const e of entries) {
+    if (!e.active || e.level !== level || excludedIds.has(e.id) || seenIds.has(e.id)) continue
+    const text = wording(e)
+    if (seenWording.has(text)) continue
+    seenIds.add(e.id)
+    seenWording.add(text)
+    available.push(e)
+  }
+  if (available.length === 0) return []
+
+  const shuffle = (pool: readonly SuggestionEntry[], salt: string) =>
+    seededShuffle(pool, hashSeed(['gauge', userId, level, driver, salt].join(':')))
+  const roundRobin = (queues: SuggestionEntry[][]): SuggestionEntry[] => {
+    const out: SuggestionEntry[] = []
+    for (let i = 0; queues.some((q) => i < q.length); i++) {
+      for (const q of queues) if (i < q.length) out.push(q[i])
+    }
+    return out
+  }
+  const isPrimary = (e: SuggestionEntry) =>
+    driver !== 'none' && e.driver === driver && !(driver === 'body' && e.sourceTag === 'load')
+  const primary = shuffle(available.filter(isPrimary), 'driver')
+  const rest = available.filter((e) => !isPrimary(e))
+
+  let deck: SuggestionEntry[]
+  if (driver === 'none') {
+    const drivers: ReadinessDriver[] = ['sleep', 'body', 'energy', 'focus', 'none']
+    deck = roundRobin(drivers.map((d) => shuffle(available.filter((e) => e.driver === d), d)))
+  } else {
+    const load = shuffle(rest.filter((e) => e.sourceTag === 'load'), 'load')
+    const sleep = shuffle(rest.filter((e) => e.sourceTag !== 'load' && e.driver === 'sleep'), 'sleep')
+    const energy = shuffle(rest.filter((e) => e.sourceTag !== 'load' && e.driver === 'energy'), 'energy')
+    const other = shuffle(
+      rest.filter((e) => e.sourceTag !== 'load' && e.driver !== 'sleep' && e.driver !== 'energy'),
+      'other',
+    )
+    const backfill = roundRobin([roundRobin([sleep, energy]), load, other])
+    // Spread driver tips through the cycle so each day can lead with a relevant tip.
+    const slots: (SuggestionEntry | undefined)[] = new Array(available.length)
+    primary.forEach((e, i) => {
+      slots[Math.floor((i * available.length) / primary.length)] = e
+    })
+    let b = 0
+    deck = Array.from(slots, (e) => e ?? backfill[b++])
+  }
+
+  const count = Math.min(maxItems, deck.length)
+  const day = dayIndexFromIso(dateKey)
+  const start = (((day * maxItems) % deck.length) + deck.length) % deck.length
+  const picked = Array.from({ length: count }, (_, i) => deck[(start + i) % deck.length])
+  return [...picked.filter(isPrimary), ...picked.filter((e) => !isPrimary(e))]
+}
+
 export function suggestionDisplayText(entry: SuggestionEntry): string {
   const tips = appCopyData.tipText as Record<string, string>
   const text = tips[entry.id]

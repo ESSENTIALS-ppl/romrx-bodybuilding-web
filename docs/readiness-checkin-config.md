@@ -20,3 +20,5 @@ src/data/readiness-tip-topics.json contains the mapping and this app's icons.
 4. Otherwise use its driver: sleep to sleep, focus to focus, body to body, energy to training, and none to body.
 
 The optional topic field is defined in src/data/gauge-suggestions.schema.json. Food and water can share the energy driver, so those entries specify separate topics. A tip covering both food and water uses food. BJJ and Yoga use sleep for coffee timing tips. Backfilled tips use their own topic.
+
+Gauge tips exclude the tips shown on the same day's result screen. The remaining tips in the gauge's level lead each day with the main driver when available, and rotate daily through that level with backfill, without repeating a tip until the pool cycles.

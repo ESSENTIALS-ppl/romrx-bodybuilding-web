@@ -6,7 +6,8 @@ import {
   GAUGE_SUGGESTIONS,
   gaugeStateFromSummary,
   localDateKey,
-  selectDailySuggestions,
+  selectGaugeSuggestions,
+  type UnifiedCheckinRecord,
   type GaugeLevel,
   type ReadinessAveragesSummary,
   type UnifiedReadinessStorageAdapter,
@@ -56,24 +57,32 @@ export function BbReadinessGaugeCard({
   const today = localDateKey()
   const [summary, setSummary] = useState<ReadinessAveragesSummary | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const [todayRow, setTodayRow] = useState<UnifiedCheckinRecord | null>(null)
+  const [tipsKey, setTipsKey] = useState<string | null>(null)
+  const requestKey = JSON.stringify([userId, today, refreshKey])
 
   useEffect(() => {
     if (!userId) return
     let active = true
-    adapter.getAverages(userId, today).then((res) => {
+    const averages = adapter.getAverages(userId, today)
+    Promise.all([averages, adapter.getToday(userId, today).then(
+      (row) => ({ ok: true as const, row }),
+      () => ({ ok: false as const, row: null }),
+    )]).then(([res, current]) => {
       if (!active) return
       setSummary(res)
+      setTodayRow(current.row)
+      setTipsKey(current.ok ? requestKey : null)
       setLoaded(true)
     })
     return () => { active = false }
-  }, [userId, adapter, today, refreshKey])
+  }, [userId, adapter, today, refreshKey, requestKey])
 
   if (!userId) return null
   const state = loaded ? gaugeStateFromSummary(summary, '7d') : { empty: true as const }
-  const tips = !state.empty
-    ? selectDailySuggestions(GAUGE_SUGGESTIONS.entries, state.level, userId, today, 3, state.driver)
+  const tips = !state.empty && tipsKey === requestKey
+    ? selectGaugeSuggestions(GAUGE_SUGGESTIONS.entries, state.level, userId, today, todayRow, 3, state.driver)
     : []
-
 
   return (
     <section

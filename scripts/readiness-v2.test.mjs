@@ -6,7 +6,7 @@ assert.equal(suggestions.version, 1)
 assert.equal(suggestions.app, 'bb')
 assert.equal(suggestions.entries.length, 57, 'expected 57 entries')
 
-const validDrivers = new Set(['sleep', 'stress', 'energy', 'body', 'load'])
+const validDrivers = new Set(['sleep', 'stress', 'energy', 'body', 'load', 'focus'])
 let sportCount = 0
 for (const e of suggestions.entries) {
   assert.ok(typeof e.id === 'string' && e.id.length > 0)
@@ -26,13 +26,18 @@ assert.equal(byId.get('sug-l10').sportText, 'Consider moving your last coffee a 
 assert.equal(byId.get('sug-g10').sportText, 'Consider keeping caffeine earlier in the day.')
 assert.equal(byId.get('sug-h11').sportText, 'Consider keeping caffeine where it is, earlier in the day.')
 
-// Verify dailyReadiness.ts has no camera wording, no em/en dashes, and exports all required functions
-const libSrc = fs.readFileSync(new URL('../src/lib/dailyReadiness.ts', import.meta.url), 'utf8')
-assert.ok(!/[—–]/.test(libSrc), 'no em/en dashes in dailyReadiness.ts')
-assert.ok(libSrc.includes("p_app: 'bodybuilding'"))
-assert.ok(libSrc.includes("upsert_readiness_checkin"))
-assert.ok(libSrc.includes("get_readiness_averages"))
-assert.ok(libSrc.includes("get_readiness_history"))
-assert.ok(libSrc.includes("findLowestBbDriver"))
-assert.ok(libSrc.includes("buildBbPrep"))
+// Verify unifiedReadiness.ts has no camera wording, no em dashes or en dashes, and exports all required functions
+const libSrc = fs.readFileSync(new URL('../src/lib/unifiedReadiness.ts', import.meta.url), 'utf8')
+assert.ok(!/[—–]/.test(libSrc), 'no em dashes or en dashes in unifiedReadiness.ts')
+for (const name of [
+  'p_app: rec.app',
+  "'bodybuilding'",
+  'upsert_readiness_checkin',
+  'get_readiness_averages',
+  'get_readiness_history',
+  'findPrimaryDriver',
+  'buildBbPrepPlan',
+]) {
+  assert.ok(libSrc.includes(name), 'missing ' + name)
+}
 console.log('bb readiness-v2: all checks passed (57 entries, 52 sportText, 0 pre-workout, 0 dashes)')
