@@ -1,3 +1,4 @@
+import { ExerciseImage, ExerciseImageRow } from '../components/ExerciseImage'
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -899,6 +900,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
                             <button key={t.code} onClick={() => handleSelectCode(t.code)}
                               className={cn('w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-surface transition-colors border-b border-miami-light/30 last:border-0',
                                 selectedCode === t.code && 'bg-miami/5')}>
+                              <ExerciseImage name={t.technique_name} />
                               <span className="text-sm text-charcoal leading-snug">{t.technique_name}</span>
                             </button>
                           ))}
@@ -919,6 +921,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
+            <ExerciseImageRow name={warmup.technique_name} className="flex-1">
             <div>
               <p className="font-display font-bold text-charcoal text-base">{warmup.technique_name}</p>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -928,6 +931,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
                 ))}
               </div>
             </div>
+            </ExerciseImageRow>
             <button onClick={() => window.print()} className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-charcoal bg-surface hover:bg-gray-100 px-3 py-2 rounded-xl transition-colors border border-miami-light">
               <Printer size={13} /> Print
             </button>
@@ -1128,6 +1132,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
                           {items.map(t => (
                             <button key={t.code} onClick={() => { setSelectedCode(t.code); setDropOpen(false) }}
                               className={cn('w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-surface transition-colors border-b border-miami-light/30 last:border-0', selectedCode === t.code && 'bg-miami/5')}>
+                              <ExerciseImage name={t.technique_name} />
                               <span className="text-sm text-charcoal">{t.technique_name}</span>
                             </button>
                           ))}
@@ -1177,7 +1182,8 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {entries.slice(0, 20).map(e => (
               <div key={e.id} className="flex items-start justify-between gap-3 text-xs py-2 border-b border-miami-light/40 last:border-0">
-                <div className="min-w-0">
+                <ExerciseImage name={e.technique_name} />
+                <div className="flex-1 min-w-0">
                   <p className="font-semibold text-charcoal truncate">{e.technique_name}</p>
                   {e.notes && <p className="text-charcoal-light mt-0.5 truncate">{e.notes}</p>}
                 </div>

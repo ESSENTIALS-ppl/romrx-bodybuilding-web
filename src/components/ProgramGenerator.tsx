@@ -1,3 +1,4 @@
+import { ExerciseImageRow } from './ExerciseImage'
 // ────────────────────────────────────────────────────────────────────────────
 //  ProgramGenerator - "auto-gen draft, then edit" hypertrophy program builder.
 //
@@ -599,6 +600,7 @@ function SessionCard({
           return (
                           <div key={exIdx} className="py-3 last:pb-0">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <ExerciseImageRow name={e.exercise_name} custom={isCustomExerciseId(e.technique_id)} className="flex-1">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-miami-text leading-snug">{e.exercise_name}</p>
                   <p className="text-xs text-miami-text/70 mt-1 leading-relaxed">
@@ -624,6 +626,7 @@ function SessionCard({
                     )}
                   </p>
                 </div>
+                </ExerciseImageRow>
                 {/* Set stepper */}
                 <div className="flex items-center gap-1 shrink-0">
                   <button type="button" aria-label={'Decrease sets for ' + e.exercise_name + ', day ' + (session.day_index + 1)} disabled={e.sets <= 1} onClick={() => onSets(exIdx, -1)} className="w-11 h-11 rounded-lg border border-white/10 text-miami-text/85 hover:bg-white/5 flex items-center justify-center disabled:opacity-40">

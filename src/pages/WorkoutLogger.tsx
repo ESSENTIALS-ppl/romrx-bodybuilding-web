@@ -1,4 +1,5 @@
 import { bbPlanJoints } from '../lib/bbPlanJoints'
+import { ExerciseImage, ExerciseImageRow } from '../components/ExerciseImage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
@@ -837,6 +838,7 @@ export function WorkoutLogger() {
         return (
           <SectionCard key={bi}>
             <div className="flex items-start justify-between gap-3 mb-3">
+              <ExerciseImageRow name={block.exercise.name} custom={!!block.exercise.isCustom || isCustomExerciseId(block.exercise.id)} className="flex-1">
               <div className="min-w-0">
                 <div className="text-base font-semibold text-miami-text">{block.exercise.name}</div>
                 <div className="text-xs text-miami-text/60 mt-0.5">
@@ -867,6 +869,7 @@ export function WorkoutLogger() {
                   </div>
                 )}
               </div>
+              </ExerciseImageRow>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
@@ -1214,11 +1217,14 @@ export function WorkoutLogger() {
                   onClick={() => addExercise(ex)}
                   className="w-full text-left p-3 hover:bg-miami-violet/10 rounded-lg flex items-center justify-between"
                 >
-                  <div>
-                    <div className="text-miami-text font-medium">{ex.name}</div>
-                    <div className="text-xs text-miami-text/50">
-                      {ex.primary_muscle ?? ex.subcategory ?? 'General'}
-                      {ex.isCustom ? ' · Custom' : ''}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ExerciseImage name={ex.name} custom={!!ex.isCustom || isCustomExerciseId(ex.id)} />
+                    <div className="min-w-0">
+                      <div className="text-miami-text font-medium">{ex.name}</div>
+                      <div className="text-xs text-miami-text/50">
+                        {ex.primary_muscle ?? ex.subcategory ?? 'General'}
+                        {ex.isCustom ? ' · Custom' : ''}
+                      </div>
                     </div>
                   </div>
                   <ChevronRight size={16} className="text-miami-text/65" />
@@ -1253,7 +1259,8 @@ export function WorkoutLogger() {
                   onClick={() => swapExercise(swapBlockIdx, c.exercise)}
                   className="w-full text-left p-3 hover:bg-white/5 rounded-xl flex items-center justify-between gap-3"
                 >
-                  <div className="min-w-0">
+                  <ExerciseImage name={c.exercise.name} custom={!!c.exercise.isCustom || isCustomExerciseId(c.exercise.id)} />
+                  <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-miami-text truncate">{c.exercise.name}</div>
                     <div className="text-xs text-miami-text/60 capitalize">
                       {c.equipment}{c.exercise.isCustom ? ' · Custom' : ''}

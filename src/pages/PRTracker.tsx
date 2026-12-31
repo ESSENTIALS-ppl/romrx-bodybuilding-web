@@ -1,3 +1,4 @@
+import { ExerciseImage } from '../components/ExerciseImage'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { localMonthDay } from '../lib/dates'
@@ -182,6 +183,7 @@ export function PRTracker() {
                     : 'border-white/10 hover:border-white/25')
                 }
               >
+                <ExerciseImage name={pr.exercise_name} className="mb-3" />
                 <div className="flex items-start justify-between mb-1">
                   <div className="text-sm font-medium text-miami-text line-clamp-1">{pr.exercise_name}</div>
                   <Trophy size={12} className="text-miami-text/60 flex-shrink-0 mt-0.5" />
@@ -205,6 +207,7 @@ export function PRTracker() {
           title={`${selectedExercise}: e1RM Curve`}
           subtitle={`${history.length} sets logged`}
         >
+          <ExerciseImage name={selectedExercise} variant="detail" className="mb-5" />
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={history.map(h => ({

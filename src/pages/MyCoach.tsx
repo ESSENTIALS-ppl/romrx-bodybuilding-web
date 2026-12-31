@@ -1,3 +1,4 @@
+import { ExerciseImage, ExerciseImageRow } from '../components/ExerciseImage'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
@@ -260,7 +261,9 @@ function AssignmentsSection({ userId }: { userId: string }) {
           <div key={a.id} className="bg-surface rounded-2xl p-4 space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
+                <ExerciseImageRow name={a.technique_name}>
                 <p className="text-sm font-bold text-charcoal leading-snug">{a.technique_name}</p>
+                </ExerciseImageRow>
                 <div className="flex items-center gap-2 mt-1">
                   <CategoryPill category={a.category} />
                   <span className="text-[10px] text-charcoal-light">{formatDate(a.assigned_at)}</span>
@@ -299,6 +302,7 @@ function AssignmentsSection({ userId }: { userId: string }) {
                   <div key={a.id} className="bg-surface rounded-xl px-4 py-2.5 flex items-center gap-3 opacity-60">
                     <CheckCircle2 size={14} className="text-green-600 shrink-0" />
                     <div className="min-w-0">
+                      <ExerciseImage name={a.technique_name} className="mb-2" />
                       <p className="text-xs font-medium text-charcoal line-through truncate">{a.technique_name}</p>
                       <div className="flex items-center gap-2 mt-0.5">
                         <CategoryPill category={a.category} />

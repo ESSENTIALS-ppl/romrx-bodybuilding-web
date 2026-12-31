@@ -1,3 +1,4 @@
+import { ExerciseImage, ExerciseImageRow } from '../components/ExerciseImage'
 // MyGame on the BB site renders as "My Training" (sport_config.game_label).
 // This is the BB-native workout & exercise browser. The legacy BJJ MyGame
 // implementation lives in git history; this file replaces it for the
@@ -492,10 +493,11 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                           <p className="text-xs text-miami-text/60 italic">No exercises in this template.</p>
                         )}
                         {ex && ex.length > 0 && (
-                          <ol className="space-y-1.5 text-sm">
+                          <ol className="space-y-3 text-sm">
                             {ex.map(e => (
                               <li key={e.id} className="flex items-start gap-2">
                                 <span className="text-miami-text/60 font-medium w-5 shrink-0 tabular-nums">{e.position}.</span>
+                                <ExerciseImageRow name={e.exercise_name} custom={e.technique_id ? isCustomExerciseId(e.technique_id) : false} className="flex-1">
                                 <div className="flex-1 min-w-0">
                                   <p className="font-medium text-miami-text">{e.exercise_name}</p>
                                   <p className="text-xs text-miami-text/60">
@@ -506,6 +508,7 @@ function TemplatesPanel({ userTier }: { userTier: string | null }) {
                                     {e.target_notes ? ` · ${cleanTemplateText(e.target_notes)}` : ''}
                                   </p>
                                 </div>
+                                </ExerciseImageRow>
                               </li>
                             ))}
                           </ol>
@@ -676,10 +679,11 @@ function MyWorkoutsPanel({ userId, onBrowseTemplates }: { userId: string | undef
             {!ex && <Spinner />}
             {ex && ex.length === 0 && <p className="text-xs text-miami-text/60 italic">No exercises in this workout.</p>}
             {ex && ex.length > 0 && (
-              <ol className="space-y-1.5 text-sm">
+              <ol className="space-y-3 text-sm">
                 {ex.map(e => (
                   <li key={e.id} className="flex items-start gap-2">
                     <span className="text-miami-text/60 font-medium w-5 shrink-0 tabular-nums">{e.position}.</span>
+                    <ExerciseImageRow name={e.exercise_name} custom={e.technique_id ? isCustomExerciseId(e.technique_id) : false} className="flex-1">
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-miami-text">{e.exercise_name}</p>
                       <p className="text-xs text-miami-text/60">
@@ -688,6 +692,7 @@ function MyWorkoutsPanel({ userId, onBrowseTemplates }: { userId: string | undef
                         {e.target_notes ? ` · ${cleanTemplateText(e.target_notes)}` : ''}
                       </p>
                     </div>
+                    </ExerciseImageRow>
                   </li>
                 ))}
               </ol>
@@ -1008,7 +1013,7 @@ function ExerciseLibraryPanel({
         <p className="text-sm text-amber-300">Complete your assessment to see exercise readiness.</p>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
         {filtered.slice(0, visibleCount).map(({ it, pct, status }) => {
           const stretch = it.stretch_emphasis ? STRETCH_LABEL[it.stretch_emphasis] : null
           const isRed = status === 'at_risk' || isExerciseAtRisk(pct)
@@ -1025,14 +1030,17 @@ function ExerciseLibraryPanel({
               data-testid="exercise-card"
               className="rounded-xl bg-miami-ink border border-white/10 min-w-0"
             >
+              {isExpanded && <ExerciseImage name={it.name} custom={isCustomExerciseId(it.id)} variant="card" />}
               <button
                 type="button"
                 aria-expanded={isExpanded}
                 aria-controls={isExpanded ? detailId : undefined}
                 aria-label={(isExpanded ? 'Hide details for ' : 'Show details for ') + it.name}
                 onClick={() => setExpandedId(isExpanded ? null : it.id)}
-                className="w-full min-h-[44px] text-left px-4 py-3 rounded-xl hover:bg-white/[0.03] transition-colors"
+                className="block w-full min-h-[44px] text-left p-0 rounded-xl hover:bg-white/[0.03] transition-colors"
               >
+                {!isExpanded && <ExerciseImage name={it.name} custom={isCustomExerciseId(it.id)} variant="card" />}
+                <span className="block px-4 py-3.5">
                 <span className="flex items-start justify-between gap-3">
                   <span className="text-sm font-semibold text-miami-text leading-snug min-w-0">{it.name}</span>
                   <span
@@ -1049,10 +1057,11 @@ function ExerciseLibraryPanel({
                   </span>
                   <ChevronRight size={15} aria-hidden="true" className={cn('shrink-0 text-miami-text/70 transition-transform', isExpanded && 'rotate-90')} />
                 </span>
+                </span>
               </button>
 
               {isExpanded && (
-                <div id={detailId} className="mx-4 pb-4 pt-3 border-t border-white/10 space-y-2 text-sm text-miami-text/80 leading-relaxed">
+                <div id={detailId} className="mx-4 pb-4 pt-3 border-t border-white/10 space-y-3 text-sm text-miami-text/80 leading-relaxed">
                   {isCustomExerciseId(it.id) && (
                     <div className="flex items-center justify-between gap-2 text-xs text-miami-text/70">
                       <span>Custom exercise ({it.equipment ?? 'machine'})</span>
@@ -1084,8 +1093,8 @@ function ExerciseLibraryPanel({
                         Your{jointLabel ? ' ' + jointLabel : ' mobility'} limits the bottom of <span className="font-semibold text-miami-text">{it.name}</span>.
                       </p>
                       {sub ? (
-                        <p className="flex items-start gap-1.5 text-emerald-300">
-                          <ArrowRightLeft size={14} className="mt-1 shrink-0" aria-hidden="true" />
+                        <p className="flex items-center gap-3 text-emerald-300">
+                          <ExerciseImage name={sub.name} custom={isCustomExerciseId(sub.id)} />
                           <span><span className="font-semibold">Swap to:</span> {sub.name}, which targets the same muscle{it.primary_muscle ? ' (' + it.primary_muscle + ')' : ''}.</span>
                         </p>
                       ) : (
