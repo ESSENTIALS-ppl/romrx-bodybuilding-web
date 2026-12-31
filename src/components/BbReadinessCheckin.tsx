@@ -1,7 +1,7 @@
+import { ReadinessPlanIcon, ReadinessArrow } from './ReadinessPlanIcon'
 import { ReadinessPrepIcon } from './ReadinessPrepIcon'
 import questionConfig from '../data/readiness-questions.json'
 import { ReadinessTipText } from './ReadinessTipText'
-import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useMemo, useState } from 'react'
 import sportCopyData from '../data/readiness-sport-copy.json'
 import {
@@ -109,28 +109,26 @@ export function BbReadinessCheckin({
   if (step === 'checkin') {
     return (
       <section
-        className="rounded-2xl border border-white/15 bg-miami-ink p-5 space-y-5 text-miami-text"
+        className="rounded-2xl border border-white/15 bg-miami-ink p-3 sm:p-5 space-y-5 text-miami-text"
         data-testid="bb-readiness-checkin"
         aria-label="Daily check-in"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Start Workout</p>
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="text-xl font-bold text-white mt-0.5">Today's check-in</h2>
-              <span className="text-xs text-miami-text/60">{questionConfig.ui.frequency}</span>
-            </div>
+            <h2 className="font-display text-[36px] leading-none uppercase text-white mt-1">Today's check-in</h2>
           </div>
+          <span className="ml-auto shrink-0 text-xs text-miami-text/60">{questionConfig.ui.frequency}</span>
           
         </div>
 
         <div className="space-y-4">
           {UNIFIED_QUESTIONS.map((q) => (
             <div key={q.id} className="space-y-2" role="radiogroup" aria-label={q.prompt}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <div className="flex items-baseline justify-between gap-x-3 gap-y-1">
                 <p className="text-sm font-semibold text-white">{q.prompt}</p>
                 {q.showPlanJoints && planJoints.length > 0 && (
-                  <p className="text-xs text-miami-teal" data-testid="bb-plan-joints">{planJoints.join(', ')}</p>
+                  <p className="ml-auto shrink-0 whitespace-nowrap text-right text-[13px] font-medium text-miami-teal" data-testid="bb-plan-joints">{planJoints.join(', ')}</p>
                 )}
               </div>
               <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
@@ -151,7 +149,7 @@ export function BbReadinessCheckin({
                       }`}
                     >
                       <span
-                        className={'w-7 h-7 shrink-0 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full ' + (selected ? 'text-white' : 'text-miami-teal')}
+                        className={'w-[34px] h-[34px] shrink-0 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full ' + (selected ? 'text-white' : 'text-miami-teal')}
                         dangerouslySetInnerHTML={{ __html: icon }}
                       />
                       <span className="text-xs font-medium leading-tight">{label}</span>
@@ -163,32 +161,25 @@ export function BbReadinessCheckin({
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col items-center gap-2">
           <button
             type="button"
             disabled={!allAnswered || saving}
             onClick={handleSubmit}
             data-testid="bb-readiness-submit"
-            className="rounded-xl bg-miami px-5 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40"
+            className="w-full rounded-xl bg-miami px-5 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40 inline-flex items-center justify-center gap-2"
           >
             {saving ? 'Saving...' : questionConfig.ui.submit}
+          <ReadinessArrow />
           </button>
           <button
             type="button"
             onClick={handleSkip}
-            className="text-xs font-medium text-miami-text/70 hover:text-white underline underline-offset-2 min-h-[36px] px-1 text-center"
+            className="text-xs font-medium text-miami-teal hover:text-white underline underline-offset-2 min-h-[36px] px-1 text-center text-center font-semibold"
             data-testid="bb-readiness-skip"
           >
             {questionConfig.ui.skip}
           </button>
-          <a
-            href="https://romrx.io/dashboard/fuel"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-miami-teal hover:underline sm:ml-auto"
-          >
-            My Fuel in ROMRx Base
-          </a>
         </div>
       </section>
     )
@@ -226,28 +217,34 @@ export function BbReadinessCheckin({
 
   if (step === 'result') {
     return (
-      <section className="rounded-2xl border border-white/15 bg-miami-ink p-5 space-y-5 text-miami-text" data-testid="bb-readiness-result">
+      <section className="rounded-2xl border border-white/15 bg-miami-ink p-3 sm:p-5 space-y-5 text-miami-text" data-testid="bb-readiness-result">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Your results</p>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">{copy.levelName}</span>
+          <p className="font-display text-[36px] leading-none uppercase text-white">Your results</p>
+          <span className="rounded-full bg-[#351326] px-3 py-1 text-xs font-semibold text-white">{copy.levelName}</span>
         </div>
 
-        <div className="space-y-1">
-          <h2 data-result-part="headline" className="text-xl font-bold text-white">{copy.headline}</h2>
+        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2">
+          <h2 data-result-part="headline" className="font-display text-[36px] leading-none uppercase text-[#FF5C98] [text-wrap:balance]">{copy.headline}</h2>
           <p className="text-sm text-miami-text/80" data-result-part="caption">{copy.caption}</p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2" data-result-part="prep">
+        <div className="rounded-xl border border-transparent bg-[#2B1025] p-4 space-y-3" data-result-part="prep">
+          <div className="flex items-center gap-3" data-result-part="plan-row">
+            <ReadinessPlanIcon name={bbPlanName === 'Ramp-Up Sets' ? 'bb-barbell' : 'bb-prep-stairs'} />
+            <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-white">{bbPlanName}</h3>
-            <span className="text-xs font-semibold text-miami-teal">{prepPlan.totalMinutes} min</span>
+            <h3 className="font-display text-[21px] leading-tight uppercase font-bold text-white">{bbPlanName}</h3>
+            <span className="text-xs font-semibold text-[#FF8DB4]">{prepPlan.totalMinutes} min</span>
           </div>
           <p className="text-xs text-miami-text/80" data-result-part="prep-detail">{copy.getReady.replace(' Add the extra light ramp set only if Sleep is Trash.', '')}</p>
+
+          </div>
+          </div>
 
           <div className="border-t border-white/10 pt-3 space-y-1" data-result-part="training-row">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-miami-text/60">Today's lifting</span>
-            <h3 className="text-sm font-bold text-white">{dayLabelName}</h3>
+            <h3 className="font-display text-[21px] leading-tight uppercase font-bold text-white">{dayLabelName}</h3>
           </div>
           <p className="text-xs text-miami-text/80" data-result-part="training">{copy.displayTraining.startsWith(dayLabelName + '. ') ? copy.displayTraining.slice(dayLabelName.length + 2) : copy.displayTraining}</p>
           {firstCompoundName && (
@@ -265,15 +262,12 @@ export function BbReadinessCheckin({
 
         {tips.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-miami-text/60">Tips for today</h3>
-            <ul className="space-y-2">
+            <h3 className="font-display text-[23px] leading-tight uppercase font-bold text-white">Tips for today</h3>
+            <ul className="rounded-xl border border-white/10 divide-y divide-white/10 bg-white/5">
               {tips.map((tip) => {
                 return (
-                  <li key={tip.id}>
-                    <div className="flex items-start gap-2.5 text-sm text-miami-text/90">
-<ReadinessTipIcon entry={tip} />
-<span className="min-w-0"><ReadinessTipText entry={tip} /></span>
-</div>
+                  <li key={tip.id} className="px-3.5 py-2.5">
+                    <div className="text-sm text-miami-text"><ReadinessTipText entry={tip} /></div>
                   </li>
                 )
               })}
@@ -281,21 +275,22 @@ export function BbReadinessCheckin({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col items-center gap-2">
           <button
             type="button"
             onClick={() => setStep('prep')}
             data-testid="bb-readiness-to-prep"
-            className="rounded-xl bg-miami px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
+            className="w-full rounded-xl bg-miami px-5 py-3 text-sm font-semibold text-white hover:opacity-90 inline-flex items-center justify-center gap-2"
           >
             Get ready to lift
+          <ReadinessArrow />
           </button>
           <button
             type="button"
             onClick={() => setStep('done')}
-            className="text-xs text-miami-text/70 hover:text-white underline underline-offset-2 sm:ml-auto"
+            className="text-[13px] text-miami-text/70 text-center min-h-[28px]"
           >
-            Skip prep and go to Ramp-Up
+            <span><span className="text-miami-teal font-semibold underline underline-offset-2">Skip prep</span> and go to Ramp-Up</span>
           </button>
         </div>
       </section>
@@ -309,7 +304,7 @@ export function BbReadinessCheckin({
           <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Get ready to lift</p>
           <h2 className="text-lg font-bold text-white mt-0.5">{dayLabelName} warm-up</h2>
         </div>
-        <span className="text-xs font-semibold text-miami-teal">{prepPlan.totalMinutes} min</span>
+        <span className="text-xs font-semibold text-[#FF8DB4]">{prepPlan.totalMinutes} min</span>
       </div>
 
       <div className="space-y-2.5">

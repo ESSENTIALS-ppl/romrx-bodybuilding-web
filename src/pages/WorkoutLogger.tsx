@@ -349,6 +349,54 @@ export function WorkoutLogger() {
     return 1
   }, [meso])
 
+  // The check-in appears before lifts are logged, so read the planned lifts too.
+  // A selected workout uses its own plan. On the default page, use the next saved program session.
+  const [plannedLifts, setPlannedLifts] = useState<Array<{ exercise_name: string; technique_id: string | null }>>([])
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    ;(async () => {
+      try {
+        let workoutId: string | null = scope === 'manual' ? null : scope
+        if (!workoutId) {
+          const { data: saved, error: savedError } = await supabase
+            .from('workouts')
+            .select('id, created_at, source_program')
+            .eq('user_id', userId)
+            .eq('sport', 'bodybuilding')
+            .eq('is_template', false)
+            .like('source_program', 'generated:%')
+            .order('created_at', { ascending: true })
+          if (savedError || !saved || saved.length === 0) return
+          const { data: sets } = await supabase
+            .from('workout_sets')
+            .select('workout_id')
+            .eq('user_id', userId)
+            .in('workout_id', saved.map((w: { id: string }) => w.id))
+          const done = new Set(((sets ?? []) as Array<{ workout_id: string | null }>).map((row) => row.workout_id))
+          const next = (saved as Array<{ id: string }>).find((w) => !done.has(w.id)) ?? (saved[0] as { id: string })
+          workoutId = next.id
+        }
+        const { data, error } = await supabase
+          .from('workout_exercises')
+          .select('exercise_name, technique_id')
+          .eq('workout_id', workoutId)
+          .order('position')
+        if (active && !error && data) setPlannedLifts(data as Array<{ exercise_name: string; technique_id: string | null }>)
+      } catch { /* The joint label is optional when no plan can be read. */ }
+    })()
+    return () => { active = false }
+  }, [userId, scope])
+
+  const readinessPlanJoints = useMemo(() => {
+    const resolve = (id: string | null | undefined, name: string) =>
+      exercises.find((e) => id && e.id === id) ?? exercises.find((e) => e.name === name)
+    const logged = blocks.map((b) => resolve(b.exercise.id, b.exercise.name) ?? b.exercise)
+    const planned = plannedLifts.map((l) => resolve(l.technique_id, l.exercise_name)).filter((e): e is Exercise => Boolean(e))
+    if (scope === 'manual' && blocks.length > 0) return bbPlanJoints([...blocks.map((b) => b.exercise), ...logged])
+    return bbPlanJoints([...planned, ...blocks.map((b) => b.exercise), ...logged])
+  }, [blocks, exercises, plannedLifts, scope])
+
   const fetchHistoryForExercise = async (name: string): Promise<ExerciseHistoryEntry[]> => {
     if (navigator.onLine === false) return []
     try {
@@ -730,7 +778,7 @@ export function WorkoutLogger() {
         <BbReadinessCheckin
           userId={user.id}
           adapter={readinessAdapter}
-          planJoints={bbPlanJoints(blocks.map((b) => b.exercise))}
+          planJoints={readinessPlanJoints}
           muscleGroups={Array.from(new Set(blocks.map((b) => b.exercise.primary_muscle).filter((m): m is string => Boolean(m))))}
           workoutTitle={meso?.name || "Today's workout"}
           mesoWeekLabel={meso ? `Mesocycle week ${meso.current_week}` : null}

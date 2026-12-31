@@ -1,4 +1,3 @@
-import appResultCopy from '../data/readiness-sport-copy.json'
 import { ReadinessTipText } from './ReadinessTipText'
 import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useState } from 'react'
@@ -20,12 +19,22 @@ function halfDialPoint(v: number, r = 80, cx = 100, cy = 100) {
 }
 
 const BB_DIAL_STOPS: readonly (readonly [number, string])[] = [
-  [0, '#B44FE8'],
-  [0.5, '#00F5E4'],
+  [0, '#FF8AB5'],
   [1, '#FF2D78'],
 ]
 const DIAL_TICKS = Array.from({ length: 11 }, (_, i) => i * 10)
-const LEVEL_NAMES: Record<GaugeLevel, string> = appResultCopy.levelNames
+const LEVEL_NAMES: Record<GaugeLevel, string> = {
+  1: "Running on Empty",
+  2: "Grinding",
+  3: "On Track",
+  4: "Firing",
+}
+const GAUGE_CAPTIONS: Partial<Record<GaugeLevel, string>> = {
+  1: "You've been walking in drained. Fix the basics first.",
+  2: "Getting it done, but you're leaving gains on the table.",
+  3: "Solid habits. Your sessions are showing it.",
+  4: "You're showing up ready. Keep stacking it.",
+}
 
 export function BbOutlineIcon({ name, size = 24, className = '' }: { name: BbReadinessIconName; size?: number; className?: string }) {
   return (
@@ -88,17 +97,17 @@ export function BbReadinessGaugeCard({
     <section
       className="rounded-2xl border border-white/15 bg-miami-ink p-5 space-y-4 text-miami-text"
       data-testid="bb-readiness-gauge"
-      aria-label="7-day check-in average"
+      aria-label={"How You've Been Showing Up"}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="text-xs font-bold uppercase tracking-wider text-miami-teal">7-day check-in average</span>
-        <span className="text-[11px] text-miami-text/60">Separate from your lift scores</span>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h2 className="font-display text-[32px] uppercase leading-tight text-white whitespace-nowrap">{"How You've Been Showing Up"}</h2>
+        <p className="text-sm text-miami-text/60">{"Based on your recent check-ins."}</p>
       </div>
 
       {!state.empty ? (
         <div className="space-y-4">
           <div className="text-center space-y-1">
-            <svg viewBox="0 0 200 112" className="w-full max-w-[230px] mx-auto" role="img" aria-label={`7-day level: ${LEVEL_NAMES[state.level]}`}>
+            <svg viewBox="0 0 200 112" className="w-full max-w-[300px] mx-auto" role="img" aria-label={`7-day level: ${LEVEL_NAMES[state.level]}`}>
               <defs>
                 <linearGradient id="bb-readiness-grad" x1="0" x2="1">
                   {BB_DIAL_STOPS.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
@@ -120,17 +129,17 @@ export function BbReadinessGaugeCard({
               })()}
               <circle cx="100" cy="100" r="6" fill="#FFFFFF" />
             </svg>
-            <p className="text-xl font-bold text-white">{LEVEL_NAMES[state.level]}</p>
-            <p className="text-xs text-miami-text/60">Last 7 days · {summary?.count_7d ?? 0} check-ins</p>
+            <p className="font-display text-3xl uppercase text-[#FF5C98]">{LEVEL_NAMES[state.level]}</p>
+            {GAUGE_CAPTIONS[state.level] && <p className="text-sm text-miami-text/60">{GAUGE_CAPTIONS[state.level]}</p>}
           </div>
 
           {tips.length > 0 && (
             <div className="border-t border-white/10 pt-3 space-y-2" data-testid="bb-readiness-suggestions">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-miami-text/60">Tips for today</p>
-              <ul className="space-y-2">
+              <h3 className="font-display text-[23px] leading-tight uppercase font-bold">{"Tips for today"}</h3>
+              <ul className="rounded-xl border border-white/10 divide-y divide-white/10 bg-white/5">
                 {tips.map((tip) => {
                   return (
-                    <li key={tip.id}>
+                    <li key={tip.id} className="px-3 py-2.5">
                       <div className="flex items-start gap-2.5 text-sm text-miami-text/90">
 <ReadinessTipIcon entry={tip} />
 <span className="min-w-0"><ReadinessTipText entry={tip} /></span>
@@ -145,7 +154,6 @@ export function BbReadinessGaugeCard({
       ) : (
         <div className="rounded-xl border border-dashed border-miami-teal/40 bg-miami-teal/5 p-4 text-center" data-testid="bb-readiness-empty">
           <p className="text-sm font-semibold text-white">Check in 3 days to see your 7-day average</p>
-          <p className="text-xs text-miami-text/60 mt-1">Your daily check-in stays separate from your lift scores.</p>
         </div>
       )}
     </section>
