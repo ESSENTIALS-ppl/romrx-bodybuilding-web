@@ -5,7 +5,8 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const doubleVerb = /Consider keeping \w+ing/
+// "morning" is excluded because it is a noun, as in "morning light".
+const doubleVerb = /Consider keeping (?!morning\b)\w+ing\b/
 const strings = []
 const files = []
 
@@ -40,6 +41,7 @@ assert.match('Consider keeping making time for people who matter to you.', doubl
 assert.match('Consider keeping hitting your Zone Fuel protein target every day.', doubleVerb)
 assert.doesNotMatch('Consider making time for people who matter to you.', doubleVerb)
 assert.doesNotMatch('Consider keeping protein as a regular part of your meals.', doubleVerb)
+assert.doesNotMatch('Consider keeping morning light as part of your routine.', doubleVerb)
 
 walk(join(ROOT, 'src'))
 assert.ok(files.includes('src/data/gauge-suggestions.json'))
