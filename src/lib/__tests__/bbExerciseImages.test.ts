@@ -19,7 +19,7 @@ const hipThrustWired = true
 // Barbell Hip Thrust redraw checkpoint.
 // Kept separately from the Zercher Squat redraw.
 // Reverting one redraw must not change the other.
-const zercherWired = false
+const zercherWired = true
 
 const redrawCount = Number(hipThrustWired) + Number(zercherWired)
 const expectedImages = 263 + redrawCount
