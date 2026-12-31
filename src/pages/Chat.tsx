@@ -158,7 +158,8 @@ export function Chat() {
             setConvId(convo.id)
             setMessages(chronological(rows.reverse()
               .filter(r => r.role === 'user' || r.role === 'assistant')
-              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.role === 'user' ? visibleChatContent(r.content as string) : r.content as string, created_at: r.created_at as string }))))
+              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.role === 'user' ? visibleChatContent(r.content as string) : r.content as string, created_at: r.created_at as string }))
+              .filter(r => !(r.role === 'user' && r.content === ''))))
           }
         }
       } catch { /* fall back to a fresh chat */ }

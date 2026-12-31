@@ -39,6 +39,7 @@ export function RecentChats({ accessToken, onOpen }: { accessToken?: string; onO
       const messages = ((data.messages ?? []) as { role: string; content: string; created_at?: string | null }[])
         .filter(m => m.role === 'user' || m.role === 'assistant')
         .map(m => ({ role: m.role as 'user' | 'assistant', content: m.role === 'user' ? visibleChatContent(m.content) : m.content, created_at: m.created_at }))
+        .filter(m => !(m.role === 'user' && m.content === ''))
       if (messages.length > 0) { onOpen({ id, messages }); setOpen(false) }
     } catch { /* leave the list open */ }
   }

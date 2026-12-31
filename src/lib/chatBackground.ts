@@ -4,11 +4,11 @@ const START = '[Background for this answer only. Follow it.]'
 const END = '\n[End of background. The question follows.]'
 
 export function visibleChatContent<T>(content: T): T | string {
-  if (typeof content !== 'string' || !content.startsWith(START + '\n')) return content
+  if (typeof content !== 'string' || !content.startsWith(START)) return content
   const i = content.indexOf(END, START.length)
-  if (i < 0) return content
+  if (i < 0) return ''
   const question = content.slice(i + END.length).trim()
-  return question || content
+  return question
 }
 
 // Saved titles are truncated, so an old title can contain only the beginning of the background.
