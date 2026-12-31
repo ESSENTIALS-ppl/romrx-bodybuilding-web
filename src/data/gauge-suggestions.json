@@ -647,8 +647,8 @@
       "id": "sug-h6",
       "level": 4,
       "driver": "focus",
-      "text": "Consider keeping making time for people who matter to you.",
-      "sportText": "Consider keeping making time for your people outside the gym.",
+      "text": "Consider making time for people who matter to you.",
+      "sportText": "Consider making time for your people outside the gym.",
       "citation": {
         "source": "Holt-Lunstad J. 2022. Annual Review of Public Health 43:193-213.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/35021021/",
@@ -701,7 +701,7 @@
       "level": 4,
       "driver": "energy",
       "text": "Consider keeping protein as a regular part of your meals.",
-      "sportText": "Consider keeping hitting your Zone Fuel protein target every day.",
+      "sportText": "Consider hitting your Zone Fuel protein target every day.",
       "citation": {
         "source": "Morton RW, Murphy KT, McKellar SR, et al. 2018. British Journal of Sports Medicine 52(6):376-384.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
