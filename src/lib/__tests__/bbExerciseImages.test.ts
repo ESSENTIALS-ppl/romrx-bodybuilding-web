@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createExerciseImageIndex, resolveExerciseImage, type ExerciseImageMapping } from '../bbExerciseImages'
@@ -6,25 +6,88 @@ import { createExerciseImageIndex, resolveExerciseImage, type ExerciseImageMappi
 const root = process.cwd()
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
 const component = read('src/components/ExerciseImage.tsx')
-const manifestPath = component.match(/fetch\('([^']+)'(?:,|\))/)?.[1] ?? ''
-const mapping = JSON.parse(read('public' + manifestPath)) as ExerciseImageMapping
+const mapping = JSON.parse(read('src/data/bb-exercise-images.json')) as ExerciseImageMapping
 const entries = mapping.lifts
 const index = createExerciseImageIndex(entries, mapping.aliases, mapping.categories)
 const catalog = JSON.parse(read('scripts/fixtures/bb-274-lift-minimums.json')) as { lifts: { name: string }[] }
 const expected = JSON.parse(read('src/lib/__tests__/fixtures/bb-exercise-image-plan.json')) as {
   name: string; asset: string | null; tag: string
 }[]
-// Each redraw controls its own flag so either image commit can be reverted.
-const hipThrustWired = true
-// Barbell Hip Thrust redraw checkpoint.
-// Kept separately from the Zercher Squat redraw.
-// Reverting one redraw must not change the other.
-const zercherWired = true
+const expectedImages = 259
+const expectedPlaceholders = 15
+const expectedFiles = 684
 
-const redrawCount = Number(hipThrustWired) + Number(zercherWired)
-const expectedImages = 263 + redrawCount
-const expectedPlaceholders = 11 - redrawCount
-const expectedFiles = 675 + 3 * redrawCount
+const supersededByLift = {
+  "High Bar Back Squat": [
+    "high-bar-back-squat-9320f191"
+  ],
+  "Barbell Back Squat (Glute Focus)": [
+    "high-bar-back-squat-9320f191"
+  ],
+  "Zercher Squat": [
+    "zercher-squat-3102cdc3"
+  ],
+  "Donkey Calf Raise Machine": [
+    "donkey-calf-raise-machine-3f602f7c"
+  ],
+  "Dumbbell Donkey Calf Raise (Single-Leg Bent Over)": [
+    "bodyweight-donkey-calf-raise-bent-over-two-leg-1aadf647"
+  ],
+  "Smith Machine Incline Press": [
+    "smith-machine-bench-press-flat-49c2a92c"
+  ],
+  "Incline Machine Chest Press": [
+    "machine-chest-press-converging-50a0a7fc"
+  ],
+  "Seated Cable Fly (Incline Bench)": [
+    "seated-cable-fly-incline-bench-0eaee780"
+  ],
+  "Diamond Push-Up": [
+    "standard-push-up-3f35ca34"
+  ],
+  "Dumbbell Lateral Raise (Standing)": [
+    "dumbbell-lateral-raise-standing-37d1a223"
+  ],
+  "Tate Press (DB, Elbows Flared)": [
+    "dumbbell-skull-crusher-flat-bench-17aa06be"
+  ],
+  "Barbell Bench Wrist Curl (Forearms on Bench, Overhang)": [
+    "barbell-bench-wrist-curl-forearms-on-bench-overhang-21c5a7ee"
+  ],
+  "Barbell Reverse Wrist Curl (Forearms on Bench, Pronated)": [
+    "barbell-bench-wrist-curl-forearms-on-bench-overhang-21c5a7ee"
+  ],
+  "Cable Wrist Roller (Rope Wind)": [
+    "cable-wrist-roller-rope-wind-a5b46dc1"
+  ],
+  "Hand Gripper (Captain of Crush / Heavy Grips)": [
+    "hand-gripper-captain-of-crush-heavy-grips-3765acde"
+  ],
+  "Wrist Roller (Plate Loaded)": [
+    "wrist-roller-plate-loaded-afc90c46"
+  ],
+  "Resistance Band Wrist Curl": [
+    "resistance-band-wrist-curl-74e69895"
+  ],
+  "Roman Chair Sit-Up (Hyperextension Bench)": [
+    "roman-chair-sit-up-hyperextension-bench-b020a8c1"
+  ]
+} as Record<string, string[]>
+const retiredAssets = [
+  "barbell-bench-wrist-curl-forearms-on-bench-overhang-21c5a7ee",
+  "cable-wrist-roller-rope-wind-a5b46dc1",
+  "donkey-calf-raise-machine-3f602f7c",
+  "donkey-calf-raise-machine-b8a1ee18",
+  "dumbbell-lateral-raise-standing-37d1a223",
+  "hand-gripper-captain-of-crush-heavy-grips-3765acde",
+  "high-bar-back-squat-9320f191",
+  "resistance-band-wrist-curl-45804c9b",
+  "resistance-band-wrist-curl-74e69895",
+  "roman-chair-sit-up-hyperextension-bench-b020a8c1",
+  "seated-cable-fly-incline-bench-0eaee780",
+  "wrist-roller-plate-loaded-afc90c46",
+  "zercher-squat-3102cdc3"
+]
 
 const appNames = new Map([['Cable Fly (Single Arm)', 'Cable Fly - Single Arm']])
 
@@ -77,19 +140,30 @@ describe('Bodybuilding exercise images', () => {
     expect(resolvedCatalog.size).toBe(274)
     expect(entries.filter((entry) => entry[1] !== null)).toHaveLength(expectedImages)
     expect(expected.filter((plan) => plan.asset === null)).toHaveLength(expectedPlaceholders)
-    expect(resolveExerciseImage(index, 'Barbell Hip Thrust').src !== null).toBe(hipThrustWired)
-    expect(resolveExerciseImage(index, 'Zercher Squat').src !== null).toBe(zercherWired)
+    expect(resolveExerciseImage(index, 'Barbell Hip Thrust').src).toBe('/exercise-images/barbell-hip-thrust-6462c1e2-320.webp')
+    expect(resolveExerciseImage(index, 'Zercher Squat').src).toBeNull()
+    expect(resolveExerciseImage(index, 'High Bar Back Squat').src).not.toBe(resolveExerciseImage(index, 'Barbell Back Squat (Glute Focus)').src)
     expect(entries.reduce((counts, [name, asset]) => {
       if (!asset) {
         const category = resolveExerciseImage(index, name).category ?? 'neutral'
         counts[category] = (counts[category] ?? 0) + 1
       }
       return counts
-    }, {} as Record<string, number>)).toEqual({ Lower: 6 + (hipThrustWired ? 0 : 1) + (zercherWired ? 0 : 1), Push: 3 })
+    }, {} as Record<string, number>)).toEqual({ Lower: 8, Push: 3, Pull: 4 })
+    for (const [name, previous] of Object.entries(supersededByLift)) {
+      const current = entries.find((entry) => entry[0] === name)?.[1]
+      expect(previous).not.toContain(current)
+    }
+    for (const entry of entries) expect(retiredAssets).not.toContain(entry[1])
+    for (const [alias, name] of Object.entries(mapping.aliases)) {
+      expect(index.entries.has(name.trim().toLowerCase()), alias).toBe(true)
+      expect(resolveExerciseImage(index, alias).src).toBe(resolveExerciseImage(index, name).src)
+    }
   })
 
   it('references existing WebP files at 160, 320 and 640 pixels', () => {
-    expect(manifestPath).toBe('/exercise-images/mapping.json')
+    expect(component).toContain("import mappingData from '../data/bb-exercise-images.json'")
+    expect(component).not.toMatch(/fetch\(|no-cache/)
     const checked = new Set<string>()
     for (const [name] of entries) {
       const image = resolveExerciseImage(index, name)
@@ -105,6 +179,9 @@ describe('Bodybuilding exercise images', () => {
       }
     }
     expect(checked.size).toBe(expectedFiles)
+    expect(readdirSync(resolve(root, 'public/exercise-images')).sort()).toEqual(
+      [...checked].map((path) => path.replace('/exercise-images/', '')).sort(),
+    )
   })
 
   it('shares reused images while keeping each lift alt text and uses placeholders for custom lifts', () => {

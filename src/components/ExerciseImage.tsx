@@ -1,36 +1,11 @@
 import { ExerciseCategoryGlyph } from './ExerciseCategoryGlyph'
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createExerciseImageIndex, resolveExerciseImage, type ExerciseImageMapping } from '../lib/bbExerciseImages'
+import mappingData from '../data/bb-exercise-images.json'
 
-type Index = ReturnType<typeof createExerciseImageIndex>
-let current: Index | null = null
-let loading: Promise<void> | null = null
-const listeners = new Set<() => void>()
+const mapping = mappingData as unknown as ExerciseImageMapping
 
-function loadMapping() {
-  if (loading) return
-  loading = fetch('/exercise-images/mapping.json', { cache: 'no-cache' })
-    .then((response) => {
-      if (!response.ok) throw new Error('Exercise image mapping unavailable')
-      return response.json() as Promise<ExerciseImageMapping>
-    })
-    .then((mapping) => {
-      current = createExerciseImageIndex(mapping.lifts, mapping.aliases, mapping.categories)
-    })
-    .catch(() => {
-      current = createExerciseImageIndex([])
-    })
-    .finally(() => {
-      for (const listener of listeners) listener()
-    })
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  loadMapping()
-  return () => { listeners.delete(listener) }
-}
-function snapshot() { return current }
+const index = createExerciseImageIndex(mapping.lifts, mapping.aliases, mapping.categories)
 
 type Variant = 'card' | 'detail' | 'thumb'
 
@@ -43,8 +18,7 @@ export function ExerciseImage({
   className?: string
   decorative?: boolean
 }) {
-  const index = useSyncExternalStore(subscribe, snapshot, snapshot)
-  const image = index ? resolveExerciseImage(index, name, custom) : null
+  const image = resolveExerciseImage(index, name, custom)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const size = variant === 'thumb'
     ? 'w-20 sm:w-24 shrink-0 rounded-lg'
@@ -56,18 +30,18 @@ export function ExerciseImage({
     : variant === 'card'
       ? '(min-width: 1280px) 380px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, calc(100vw - 32px)'
       : '(min-width: 640px) 640px, calc(100vw - 64px)'
-  const available = !!image?.src && failedSrc !== image.src
+  const available = !!image.src && failedSrc !== image.src
 
   return (
     <span
       className={'block overflow-hidden bg-neutral-200/10 border border-white/5 ' + size + ' ' + className}
-      style={{ aspectRatio: '4 / 3', backgroundColor: index && image && !available ? (image.category ? '#F7F2EA' : '#F1F1F3') : 'rgba(128,128,128,0.16)' }}
-      data-exercise-image={available ? 'image' : index ? 'placeholder' : 'loading'}
+      style={{ aspectRatio: '4 / 3', backgroundColor: !available ? (image.category ? '#F7F2EA' : '#F1F1F3') : 'rgba(128,128,128,0.16)' }}
+      data-exercise-image={available ? 'image' : 'placeholder'}
       role={available || decorative ? undefined : 'img'}
-      aria-label={available || decorative ? undefined : (image?.alt ?? name)}
+      aria-label={available || decorative ? undefined : image.alt}
       aria-hidden={decorative && !available ? true : undefined}
     >
-      {index && !available && <ExerciseCategoryGlyph category={image?.category ?? null} variant={variant} />}
+      {!available && <ExerciseCategoryGlyph category={image.category} variant={variant} />}
       {available && image?.src && (
         <img
           src={image.src}
