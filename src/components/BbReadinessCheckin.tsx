@@ -1,3 +1,4 @@
+import { ReadinessPrepIcon } from './ReadinessPrepIcon'
 import questionConfig from '../data/readiness-questions.json'
 import { ReadinessPrepList } from './ReadinessPrepList'
 import { ReadinessTipText } from './ReadinessTipText'
@@ -236,7 +237,7 @@ export function BbReadinessCheckin({
             <h3 className="text-sm font-bold text-white">{workoutTitle || "Today's lifting"}</h3>
             <span className="text-xs font-semibold text-miami-teal">{prepPlan.totalMinutes} min</span>
           </div>
-          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} />
+          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} ids={prepPlan.blocks.map((block) => block.id)} />
           <p className="text-xs text-miami-text/80 border-t border-white/10 pt-2" data-result-part="training">{copy.displayTraining}</p>
           {firstCompoundName && (
             <div className="flex items-center justify-between text-xs text-miami-text/60 pt-1">
@@ -303,7 +304,7 @@ export function BbReadinessCheckin({
         {prepPlan.blocks.map((block) => (
           <div key={block.id} className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-white">{SPORT_COPY.prepBlocks[block.id].title}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white"><ReadinessPrepIcon id={block.id} />{SPORT_COPY.prepBlocks[block.id].title}</h3>
               <span className="text-xs font-semibold text-miami-teal">{block.minutes} min</span>
             </div>
             <p className="text-xs text-miami-text/80">{block.id === 'bb-ramp-up' && todayRow.sleep_score === 1 ? SPORT_COPY.prepBlocks[block.id].extraLightDetail : SPORT_COPY.prepBlocks[block.id].detail}</p>
