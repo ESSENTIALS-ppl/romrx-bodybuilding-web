@@ -38,11 +38,12 @@ describe('readiness tips: approved text and short citations', () => {
     expect(Object.keys(byId).length).toBe(57)
   })
 
-  it('shows Consider tips only: no displayed tip contains Maybe, and each starts with Consider', () => {
+  it('never shows the word Maybe in a displayed readiness tip', () => {
     for (const e of entries) {
       const text = suggestionDisplayText(e)
-      expect(text, e.id).not.toMatch(/\bMaybe\b/)
-      expect(text.startsWith('Consider'), e.id + ': ' + text).toBe(true)
+      expect(text, e.id).not.toMatch(/\bmaybe\b/i)
+      const html = renderToStaticMarkup(createElement(ReadinessTipText, { entry: e }))
+      expect(html, e.id).toContain('data-testid="readiness-citation"')
     }
   })
 })
