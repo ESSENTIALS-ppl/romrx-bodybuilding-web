@@ -145,7 +145,7 @@ export function BbReadinessGaugeCard({
       ) : (
         <div className="rounded-xl border border-dashed border-miami-teal/40 bg-miami-teal/5 p-4 text-center" data-testid="bb-readiness-empty">
           <p className="text-sm font-semibold text-white">Check in 3 days to see your 7-day average</p>
-          <p className="text-xs text-miami-text/60 mt-1">Your daily check-in stays separate from your mobility scores.</p>
+          <p className="text-xs text-miami-text/60 mt-1">Your daily check-in stays separate from your lift scores.</p>
         </div>
       )}
     </section>

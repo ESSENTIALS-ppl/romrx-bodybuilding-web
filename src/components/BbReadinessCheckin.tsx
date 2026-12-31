@@ -223,7 +223,7 @@ export function BbReadinessCheckin({
     return (
       <section className="rounded-2xl border border-white/15 bg-miami-ink p-5 space-y-5 text-miami-text" data-testid="bb-readiness-result">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">{dayLabelName}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Your results</p>
           <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">{copy.levelName}</span>
         </div>
 
@@ -276,7 +276,7 @@ export function BbReadinessCheckin({
             data-testid="bb-readiness-to-prep"
             className="rounded-xl bg-miami px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
           >
-            Get ready to lift ({prepPlan.totalMinutes} min)
+            Get ready to lift
           </button>
           <button
             type="button"

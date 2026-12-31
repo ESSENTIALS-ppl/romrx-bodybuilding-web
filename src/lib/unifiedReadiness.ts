@@ -470,6 +470,26 @@ export function suggestionDisplayText(entry: SuggestionEntry): string {
   return text
 }
 
+/** Short citation shown after each readiness tip, as in the approved v4b mockup ("Depner et al. 2019"). Never shows ids or URLs. */
+export function suggestionCitation(entry: SuggestionEntry): string | null {
+  const source = entry.citation?.source
+  if (!source) return null
+  const m = source.match(/^(.*?)\.\s+(\d{4})\./)
+  if (!m) return null
+  const parts = m[1].split(',').map((s) => s.trim()).filter(Boolean)
+  const etAl = parts[parts.length - 1] === 'et al'
+  const names = parts.filter((p) => p !== 'et al')
+  const surname = (author: string) => {
+    const toks = author.split(/\s+/)
+    while (toks.length > 1 && (/^[A-Z]{1,3}$/.test(toks[toks.length - 1]) || toks[toks.length - 1] === 'Jr' || toks[toks.length - 1] === 'Sr')) toks.pop()
+    return toks.join(' ')
+  }
+  if (names.length === 0) return null
+  if (etAl || names.length >= 3) return surname(names[0]) + ' et al. ' + m[2]
+  if (names.length === 2) return surname(names[0]) + ' and ' + surname(names[1]) + ' ' + m[2]
+  return surname(names[0]) + ' ' + m[2]
+}
+
 export function validateSuggestionFile(data: unknown): data is SuggestionFile {
   if (!data || typeof data !== 'object') return false
   const f = data as Record<string, unknown>
@@ -897,10 +917,10 @@ export function buildBbPrepPlan(
   if (answers.body <= 2) {
     blocks.push({
       id: 'bb-long-targeted-warmup',
-      title: 'Long Targeted Warm-Up',
+      title: 'Long Warm-Up',
       minutes: 6,
       kind: 'warmup',
-      detail: 'Easy, controlled range work for today\'s working joints.',
+      detail: 'Easy full-range reps for what you\'re training today.',
     })
   } else {
     blocks.push({
@@ -908,7 +928,7 @@ export function buildBbPrepPlan(
       title: 'Targeted Warm-Up',
       minutes: 3,
       kind: 'warmup',
-      detail: 'Brief prep for today\'s working joints.',
+      detail: 'Warm up what you\'re training today.',
     })
   }
 
@@ -929,8 +949,8 @@ export function buildBbPrepPlan(
     minutes: extraLight ? 4 : 3,
     kind: 'ramp',
     detail: extraLight
-      ? 'Gradual ramp-up with 1 extra light set at about 60% for 5 reps.'
-      : 'Gradual ramp-up to working weight.',
+      ? 'Build up to working weight, plus one light set of 5 at about 60%.'
+      : 'Build up to your working weight.',
   })
 
   const capMinutes = 12

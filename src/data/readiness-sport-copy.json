@@ -288,12 +288,12 @@
       "detail": "1 easy set of 10 with the empty bar."
     },
     "bb-long-targeted-warmup": {
-      "title": "Long Targeted Warm-Up",
-      "detail": "Easy, controlled range work for today's working joints."
+      "title": "Long Warm-Up",
+      "detail": "Easy full-range reps for what you're training today."
     },
     "bb-targeted-warmup": {
       "title": "Targeted Warm-Up",
-      "detail": "Brief prep for today's working joints."
+      "detail": "Warm up what you're training today."
     },
     "bb-joint-drill": {
       "title": "Joint Drill",
@@ -301,8 +301,8 @@
     },
     "bb-ramp-up": {
       "title": "Ramp-Up",
-      "detail": "Gradual ramp-up to working weight.",
-      "extraLightDetail": "Gradual ramp-up with 1 extra light set at about 60% for 5 reps."
+      "detail": "Build up to your working weight.",
+      "extraLightDetail": "Build up to working weight, plus one light set of 5 at about 60%."
     }
   }
 }
