@@ -914,7 +914,7 @@ export function buildBbPrepPlan(
   }
 
   // Exactly one warm-up block, picked by body answer
-  if (answers.body <= 2) {
+  if (answers.body === 1) {
     blocks.push({
       id: 'bb-long-targeted-warmup',
       title: 'Long Warm-Up',
@@ -922,7 +922,7 @@ export function buildBbPrepPlan(
       kind: 'warmup',
       detail: 'Easy full-range reps for what you\'re training today.',
     })
-  } else {
+  } else if (answers.body === 2) {
     blocks.push({
       id: 'bb-targeted-warmup',
       title: 'Targeted Warm-Up',

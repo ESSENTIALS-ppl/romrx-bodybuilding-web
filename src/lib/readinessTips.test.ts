@@ -37,4 +37,12 @@ describe('readiness tips: approved text and short citations', () => {
     expect(sample, 'Depner et al. 2019 appears').toBeTruthy()
     expect(Object.keys(byId).length).toBe(57)
   })
+
+  it('shows Consider tips only: no displayed tip contains Maybe, and each starts with Consider', () => {
+    for (const e of entries) {
+      const text = suggestionDisplayText(e)
+      expect(text, e.id).not.toMatch(/\bMaybe\b/)
+      expect(text.startsWith('Consider'), e.id + ': ' + text).toBe(true)
+    }
+  })
 })

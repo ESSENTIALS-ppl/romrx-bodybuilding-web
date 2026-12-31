@@ -1,6 +1,5 @@
 import { ReadinessPrepIcon } from './ReadinessPrepIcon'
 import questionConfig from '../data/readiness-questions.json'
-import { ReadinessPrepList } from './ReadinessPrepList'
 import { ReadinessTipText } from './ReadinessTipText'
 import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useMemo, useState } from 'react'
@@ -52,7 +51,7 @@ export function BbReadinessCheckin({
   adapter,
   muscleGroups = [],
   planJoints = [],
-  workoutTitle,
+
   firstCompoundName,
   onSaved,
   onChangeLift,
@@ -116,9 +115,9 @@ export function BbReadinessCheckin({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Before you lift</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-miami-teal">Start Workout</p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="text-xl font-bold text-white mt-0.5">Daily check-in</h2>
+              <h2 className="text-xl font-bold text-white mt-0.5">Today's check-in</h2>
               <span className="text-xs text-miami-text/60">{questionConfig.ui.frequency}</span>
             </div>
           </div>
@@ -210,6 +209,12 @@ export function BbReadinessCheckin({
     : configuredCopy
   const prepPlan = buildBbPrepPlan(todayAnswers)
   const dayLabelName = SPORT_COPY.dayLabels?.[dayLabel === 'Pump Day' ? 'pump' : dayLabel === 'Push Day' ? 'push' : 'standard'] ?? dayLabel
+  // Result card plan name, as in the approved v4b mockup. Other rows have no approved plan name, so the warm-up block title is shown.
+  const bbPlanName = entry.resultId === 'l2-sleep'
+    ? 'Easy Build and Ramp-Up'
+    : prepPlan.blocks.length === 1 && prepPlan.blocks[0].id === 'bb-ramp-up'
+      ? 'Ramp-Up Sets'
+      : (prepPlan.blocks.find((block) => block.kind === 'warmup') ?? prepPlan.blocks[0]).title
   const tips = selectDailySuggestions(
     GAUGE_SUGGESTIONS.entries,
     todayRow.overall_level,
@@ -232,13 +237,19 @@ export function BbReadinessCheckin({
           <p className="text-sm text-miami-text/80" data-result-part="caption">{copy.caption}</p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2">
+        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2" data-result-part="prep">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-white">{workoutTitle || "Today's lifting"}</h3>
+            <h3 className="text-sm font-bold text-white">{bbPlanName}</h3>
             <span className="text-xs font-semibold text-miami-teal">{prepPlan.totalMinutes} min</span>
           </div>
-          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} ids={prepPlan.blocks.map((block) => block.id)} />
-          <p className="text-xs text-miami-text/80 border-t border-white/10 pt-2" data-result-part="training">{copy.displayTraining}</p>
+          <p className="text-xs text-miami-text/80" data-result-part="prep-detail">{copy.getReady.replace(' Add the extra light ramp set only if Sleep is Trash.', '')}</p>
+
+          <div className="border-t border-white/10 pt-3 space-y-1" data-result-part="training-row">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-miami-text/60">Today's lifting</span>
+            <h3 className="text-sm font-bold text-white">{dayLabelName}</h3>
+          </div>
+          <p className="text-xs text-miami-text/80" data-result-part="training">{copy.displayTraining.startsWith(dayLabelName + '. ') ? copy.displayTraining.slice(dayLabelName.length + 2) : copy.displayTraining}</p>
           {firstCompoundName && (
             <div className="flex items-center justify-between text-xs text-miami-text/60 pt-1">
               <span>First lift: {firstCompoundName}</span>
@@ -249,6 +260,7 @@ export function BbReadinessCheckin({
               )}
             </div>
           )}
+        </div>
         </div>
 
         {tips.length > 0 && (
