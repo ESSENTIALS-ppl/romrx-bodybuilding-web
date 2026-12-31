@@ -15,7 +15,7 @@ const expected = JSON.parse(read('src/lib/__tests__/fixtures/bb-exercise-image-p
   name: string; asset: string | null; tag: string
 }[]
 // Each redraw controls its own flag so either image commit can be reverted.
-const hipThrustWired = false
+const hipThrustWired = true
 // Barbell Hip Thrust redraw checkpoint.
 // Kept separately from the Zercher Squat redraw.
 // Reverting one redraw must not change the other.
