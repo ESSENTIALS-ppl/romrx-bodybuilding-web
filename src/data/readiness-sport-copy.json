@@ -200,8 +200,8 @@
       "dayFocus": "Push Day",
       "displaySummary": "Push Day. Optional: chase your top set.",
       "standardDay": {
-        "headline": "Good to go. Run the program.",
-        "caption": "Everything checks out. Ramp up and run it as written.",
+        "headline": "Strong day. Run the program.",
+        "caption": "Everything's up. Ramp up and run it as written.",
         "getReady": "Ramp-up sets only.",
         "displayTraining": "Standard Day. Run the plan, no bonus sets."
       },

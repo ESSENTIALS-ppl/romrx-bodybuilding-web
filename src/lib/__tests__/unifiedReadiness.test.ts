@@ -1,3 +1,4 @@
+import sportCopy from '../../data/readiness-sport-copy.json'
 import questionConfig from '../../data/readiness-questions.json'
 import topicConfig from '../../data/readiness-tip-topics.json'
 import { mapConfiguredAnswers, validateQuestionConfig } from '../unifiedReadiness'
@@ -224,6 +225,12 @@ describe('Unified Daily Readiness v3 + Result Matrix', () => {
     expect(bbDayLabel({ body: 4, energy: 4, sleep: 2, focus: 4 })).toBe('Standard Day')
     // Rough (level 1) is Pump Day
     expect(bbDayLabel({ body: 1, energy: 2, sleep: 2, focus: 2 })).toBe('Pump Day')
+  })
+
+  it('BB l4-none Standard Day copy matches bb-v4-checkin.md (totals 14 or 15)', () => {
+    const row = (sportCopy as { rows: Record<string, { standardDay: { headline: string; caption: string } }> }).rows['l4-none']
+    expect(row.standardDay.headline).toBe('Strong day. Run the program.')
+    expect(row.standardDay.caption).toBe("Everything's up. Ramp up and run it as written.")
   })
 
   it('enforces BB prep single warm-up, Easy Build rename, Cole trim order, and 12 min cap', () => {
