@@ -575,3 +575,19 @@
   background: #251020;
   color: #00E5D5;
 }
+
+/* Keep the brand, navigation and "Once a day" apart on tablet check-in screens. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  header:has([data-testid="bb-readiness-frequency"]) > div > span:first-child {
+    margin-right: 4px;
+  }
+  header:has([data-testid="bb-readiness-frequency"]) #signed-in-navigation > a {
+    padding-left: 4px;
+    padding-right: 4px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  header [data-testid="bb-readiness-frequency"] {
+    margin-left: 4px;
+  }
+}
