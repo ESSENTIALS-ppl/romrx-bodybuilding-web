@@ -1,0 +1,79 @@
+{
+  "version": 3,
+  "app": "bodybuilding",
+  "status": "v3-reviewed",
+  "rows": {
+    "l1-sleep": {
+      "summary": "Pump Day. Easy warm-up, then an extra light ramp-up set. No top sets.",
+      "actualTime": "6 to 12 min"
+    },
+    "l1-body": {
+      "summary": "Pump Day. Long Targeted Warm-Up for today's joints, then ramp-up. No top sets.",
+      "actualTime": "10 to 12 min"
+    },
+    "l1-energy": {
+      "summary": "Pump Day. Easy Build into your ramp-up sets. Chase the pump, skip the top sets.",
+      "actualTime": "6 to 9 min"
+    },
+    "l1-focus": {
+      "summary": "Pump Day. Lock In with one cue for your first lift, then ramp-up.",
+      "actualTime": "9 min"
+    },
+    "l2-sleep": {
+      "summary": "Standard Day. Easy warm-up, then a gradual ramp-up to working weight.",
+      "actualTime": "4 to 12 min"
+    },
+    "l2-body": {
+      "summary": "Standard Day. Targeted Warm-Up, then ramp-up.",
+      "actualTime": "7 to 12 min"
+    },
+    "l2-energy": {
+      "summary": "Standard Day. Easy Build into your ramp-up. Hit your planned reps, nothing extra.",
+      "actualTime": "4 to 9 min"
+    },
+    "l2-focus": {
+      "summary": "Standard Day. Lock In; keep to one cue per lift.",
+      "actualTime": "5 to 9 min"
+    },
+    "l3-sleep": {
+      "summary": "Standard Day. Easy warm-up, then a gradual ramp-up.",
+      "actualTime": "4 to 8 min"
+    },
+    "l3-body": {
+      "summary": "Standard Day. Targeted Warm-Up, then ramp-up.",
+      "actualTime": "6 to 10 min"
+    },
+    "l3-energy": {
+      "summary": "Standard Day. Easy Build, then ramp-up.",
+      "actualTime": "4 to 7 min"
+    },
+    "l3-focus": {
+      "summary": "Standard Day. Lock In, then ramp-up.",
+      "actualTime": "4 to 8 min"
+    },
+    "l3-none": {
+      "summary": "Standard Day. Ramp-up only; run the program as written.",
+      "actualTime": "3 min"
+    },
+    "l4-sleep": {
+      "summary": "Standard Day. Warm up gradually through ramp-up sets.",
+      "actualTime": "4 min"
+    },
+    "l4-body": {
+      "summary": "Standard Day. Targeted Warm-Up, then ramp-up.",
+      "actualTime": "6 min"
+    },
+    "l4-energy": {
+      "summary": "Standard Day. Easy Build, then ramp-up to working weight.",
+      "actualTime": "4 min"
+    },
+    "l4-focus": {
+      "summary": "Standard Day. Lock In, then ramp-up.",
+      "actualTime": "4 min"
+    },
+    "l4-none": {
+      "summary": "Push Day. Ramp-up toward the top set.",
+      "actualTime": "3 min"
+    }
+  }
+}

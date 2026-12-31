@@ -1,0 +1,755 @@
+{
+  "version": 1,
+  "app": "bb",
+  "entries": [
+    {
+      "id": "sug-l1",
+      "level": 1,
+      "driver": "sleep",
+      "text": "Consider getting to bed a little earlier this week.",
+      "sportText": "Consider hitting the sack a little earlier this week.",
+      "citation": {
+        "source": "Mah CD, Mah KE, Kezirian EJ, Dement WC. 2011. Sleep 34(7):943-950.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21731144/",
+        "note": "College basketball players who extended their sleep for several weeks sprinted faster, shot more accurately, and felt more vigorous and less tired."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l2",
+      "level": 1,
+      "driver": "sleep",
+      "text": "Maybe aim for a steadier bedtime and wake time.",
+      "sportText": "Maybe lock in a steadier bedtime and wake time.",
+      "citation": {
+        "source": "Windred DP, Burns AC, Lane JM, et al. 2024. Sleep 47(1):zsad253.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37738616/",
+        "note": "In a large UK Biobank cohort, people with more regular sleep patterns had lower mortality risk, and regularity predicted risk more strongly than sleep duration."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l3",
+      "level": 1,
+      "driver": "sleep",
+      "text": "Consider keeping screens out of the last hour before bed.",
+      "sportText": "Consider ditching the phone in the last stretch before bed.",
+      "citation": {
+        "source": "Chang AM, Aeschbach D, Duffy JF, Czeisler CA. 2015. PNAS 112(4):1232-1237.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25535358/",
+        "note": "Reading on a light-emitting e-reader before bed made people take longer to fall asleep, shifted their body clock later, and left them less alert the next morning compared with a printed book."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l4",
+      "level": 1,
+      "driver": "sleep",
+      "text": "A short afternoon nap might help if last night was light.",
+      "sportText": "A short afternoon nap might help if last night was light.",
+      "citation": {
+        "source": "Lastella M, Halson SL, Vitale JA, Memon AR, Vincent GE. 2021. Nature and Science of Sleep 13:841-862.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34194254/",
+        "note": "A review of napping in athletes found naps can add to night sleep without hurting it, and suggests 20 to 90 minutes between 1 and 4 PM, with time to wake up fully before training."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l5",
+      "level": 1,
+      "driver": "focus",
+      "text": "Consider a few minutes of slow breathing before you start.",
+      "sportText": "Consider a few slow breaths before your first set.",
+      "citation": {
+        "source": "Laborde S, Allen MS, Borges U, et al. 2022. Neuroscience and Biobehavioral Reviews 138:104711.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35623448/",
+        "note": "Across 223 studies, slow breathing raised heart rate variability, a marker of the body's calming response, during and after practice."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l6",
+      "level": 1,
+      "driver": "focus",
+      "text": "A short walk outside might help clear your head.",
+      "sportText": "A short walk outside might help clear your head before lifting.",
+      "citation": {
+        "source": "Bratman GN, Hamilton JP, Hahn KS, Daily GC, Gross JJ. 2015. PNAS 112(28):8567-8572.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26124129/",
+        "note": "A 90 minute walk in nature reduced repetitive negative thinking compared with a walk in an urban setting."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l7",
+      "level": 1,
+      "driver": "focus",
+      "text": "Maybe take five quiet minutes to settle before training.",
+      "sportText": "Maybe take a few quiet minutes to lock in before training.",
+      "citation": {
+        "source": "Tang YY, Ma Y, Wang J, et al. 2007. PNAS 104(43):17152-17156.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17940025/",
+        "note": "Five days of 20 minute meditation sessions improved attention and lowered stress-related cortisol compared with a relaxation control."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l8",
+      "level": 1,
+      "driver": "energy",
+      "text": "Consider keeping a water bottle close today.",
+      "sportText": "Consider keeping your shaker or water jug close and checking Zone Sweat.",
+      "citation": {
+        "source": "Armstrong LE, Ganio MS, Casa DJ, et al. 2012. Journal of Nutrition 142(2):382-388.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22190027/",
+        "note": "Mild dehydration of about 1.4% worsened mood, concentration, and perceived task difficulty in healthy young women."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l9",
+      "level": 1,
+      "driver": "energy",
+      "text": "Maybe check that you're eating enough to fuel your training.",
+      "sportText": "Maybe check you're hitting your Zone Fuel targets for your training.",
+      "citation": {
+        "source": "Thomas DT, Erdman KA, Burke LM. 2016. Medicine and Science in Sports and Exercise 48(3):543-568.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26891166/",
+        "note": "The joint nutrition position stand says athletes should match energy and carbohydrate intake to their training so fuel isn't limiting performance."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l10",
+      "level": 1,
+      "driver": "energy",
+      "text": "Consider moving your last coffee a bit earlier in the day.",
+      "sportText": "Consider moving your last coffee a bit earlier.",
+      "citation": {
+        "source": "Gardiner C, Weakley J, Burke LM, et al. 2023. Sleep Medicine Reviews 69:101764.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36870101/",
+        "note": "A meta-analysis found caffeine reduces total sleep and deep sleep, and estimated coffee should be finished about 9 hours before bed to avoid losing sleep."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l11",
+      "level": 1,
+      "driver": "body",
+      "text": "Consider giving yourself a longer warm-up today.",
+      "sportText": "Consider giving yourself a longer warm-up and an extra ramp set.",
+      "citation": {
+        "source": "Fradkin AJ, Zazryn TR, Smoliga JM. 2010. Journal of Strength and Conditioning Research 24(1):140-148.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19996770/",
+        "note": "A systematic review found warming up improved performance in 79% of the measures studied, with little evidence of harm."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l12",
+      "level": 1,
+      "driver": "body",
+      "text": "A little easy movement might help sore muscles feel better.",
+      "sportText": "A little easy movement might help if you're still cooked.",
+      "citation": {
+        "source": "Dupuy O, Douzi W, Theurot D, Bosquet L, Dugué B. 2018. Frontiers in Physiology 9:403.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29755363/",
+        "note": "A meta-analysis of 99 studies found active recovery, massage, compression, and water immersion reduced muscle soreness after exercise, with massage the most effective."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l13",
+      "level": 1,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Consider making today a lighter session.",
+      "sportText": "Consider making today a pump day instead of chasing top sets.",
+      "citation": {
+        "source": "Saw AE, Main LC, Gastin PB. 2016. British Journal of Sports Medicine 50(5):281-291.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26423706/",
+        "note": "A systematic review found that an acute drop in training load improved athletes' self-reported well-being."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-l14",
+      "level": 1,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Maybe swap one hard session this week for something easier.",
+      "sportText": "Maybe swap one heavy session this week for a lighter pump day.",
+      "citation": {
+        "source": "Bell L, Strafford BW, Coleman M, Androulakis Korakakis P, Nolan D. 2023. Sports Medicine - Open 9:87.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37730925/",
+        "note": "An international expert consensus describes deloading as a planned period of reduced training stress meant to ease physical and mental fatigue and support recovery."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f1",
+      "level": 2,
+      "driver": "sleep",
+      "text": "Consider keeping your wake time steady, even on weekends.",
+      "sportText": "Consider keeping your wake time steady, even on rest days.",
+      "citation": {
+        "source": "Depner CM, Melanson EL, Eckel RH, et al. 2019. Current Biology 29(6):957-967.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30827911/",
+        "note": "Weekend catch-up sleep did not undo the metabolic effects of short sleep during the week, which supports keeping sleep steadier across the week."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f2",
+      "level": 2,
+      "driver": "sleep",
+      "text": "Maybe put your phone down a little sooner tonight.",
+      "sportText": null,
+      "citation": {
+        "source": "Exelmans L, Van den Bulck J. 2016. Social Science and Medicine 148:93-101.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26688552/",
+        "note": "In 844 adults, using a phone after lights out was linked to taking longer to fall asleep, poorer sleep efficiency, and more daytime tiredness."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f3",
+      "level": 2,
+      "driver": "sleep",
+      "text": "Consider getting some morning daylight this week.",
+      "sportText": "Consider getting some morning daylight before the gym this week.",
+      "citation": {
+        "source": "Wright KP Jr, McHill AW, Birks BR, et al. 2013. Current Biology 23(16):1554-1558.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23910656/",
+        "note": "Spending time in natural daylight set people's body clocks to the sun and shifted later sleepers earlier."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f4",
+      "level": 2,
+      "driver": "sleep",
+      "text": "A warm shower an hour or two before bed might help.",
+      "sportText": null,
+      "citation": {
+        "source": "Haghayegh S, Khoshnevis S, Smolensky MH, Diller KR, Castriotta RJ. 2019. Sleep Medicine Reviews 46:124-135.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31102877/",
+        "note": "A meta-analysis found a warm shower or bath 1 to 2 hours before bed, for as little as 10 minutes, helped people fall asleep faster."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f5",
+      "level": 2,
+      "driver": "sleep",
+      "text": "Consider easing off alcohol on nights before training.",
+      "sportText": "Consider easing off drinks the night before leg day.",
+      "citation": {
+        "source": "Gardiner C, Weakley J, Burke LM, et al. 2025. Sleep Medicine Reviews 80:102030.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39631226/",
+        "note": "A meta-analysis found even a low dose of alcohol reduces REM sleep, and the disruption grows with higher doses."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f6",
+      "level": 2,
+      "driver": "focus",
+      "text": "Consider a short breathing pause before you begin.",
+      "sportText": "Consider a short breathing pause before your first working set.",
+      "citation": {
+        "source": "Zaccaro A, Piarulli A, Laurino M, et al. 2018. Frontiers in Human Neuroscience 12:353.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30245619/",
+        "note": "A review of slow breathing found it is linked with a calmer nervous system state in healthy people."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f7",
+      "level": 2,
+      "driver": "focus",
+      "text": "Maybe step outside for a few minutes during the day.",
+      "sportText": "Maybe step outside for a few minutes between meals.",
+      "citation": {
+        "source": "Burns AC, Saxena R, Vetter C, et al. 2021. Journal of Affective Disorders 295:347-352.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34488088/",
+        "note": "In a large UK Biobank study, more time in outdoor daylight was linked with better sleep and an earlier body clock."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f8",
+      "level": 2,
+      "driver": "energy",
+      "text": "Consider sipping water through the day, not just at training.",
+      "sportText": "Consider sipping water through the day and checking Zone Sweat.",
+      "citation": {
+        "source": "Ganio MS, Armstrong LE, Casa DJ, et al. 2011. British Journal of Nutrition 106(10):1535-1543.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21736786/",
+        "note": "Mild dehydration in men reduced vigilance and working memory and increased fatigue."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f9",
+      "level": 2,
+      "driver": "energy",
+      "text": "Maybe include some protein with your next meal.",
+      "sportText": "Maybe check your next meal against your Zone Fuel protein target.",
+      "citation": {
+        "source": "Areta JL, Burke LM, Ross ML, et al. 2013. Journal of Physiology 591(9):2319-2331.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23459753/",
+        "note": "A trial found 20 g of protein every 3 hours stimulated muscle building better than the same protein taken as many small sips or two large servings."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f10",
+      "level": 2,
+      "driver": "energy",
+      "text": "Consider refueling with a balanced meal after training.",
+      "sportText": "Consider a solid post-workout meal that fits your Zone Fuel targets.",
+      "citation": {
+        "source": "Burke LM, Hawley JA, Wong SH, Jeukendrup AE. 2011. Journal of Sports Sciences 29(Suppl 1):S17-S27.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21660838/",
+        "note": "Carbohydrate eaten in the hours after training helps refill muscle fuel between sessions."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f11",
+      "level": 2,
+      "driver": "body",
+      "text": "Consider a few minutes of easy mobility before you start.",
+      "sportText": "Consider a few minutes of easy mobility before your first lift.",
+      "citation": {
+        "source": "Cheatham SW, Kolber MJ, Cain M, Lee M. 2015. International Journal of Sports Physical Therapy 10(6):827-838.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26618062/",
+        "note": "Foam rolling and roller massage can briefly increase joint range of motion without hurting muscle performance."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f12",
+      "level": 2,
+      "driver": "body",
+      "text": "Maybe add a few gentle stretches on days you feel stiff.",
+      "sportText": "Maybe add your My Protocol drills on days you feel stiff.",
+      "citation": {
+        "source": "Takeuchi K, Nakamura M, Konrad A, Mizuno T. 2023. Scandinavian Journal of Medicine and Science in Sports 33(8):1294-1306.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37231582/",
+        "note": "A meta-analysis found that weeks of static stretching produced a moderate drop in muscle stiffness."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f13",
+      "level": 2,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Consider keeping today steady rather than adding more.",
+      "sportText": "Consider matching last week instead of adding sets today.",
+      "citation": {
+        "source": "Saw AE, Main LC, Gastin PB. 2016. British Journal of Sports Medicine 50(5):281-291.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26423706/",
+        "note": "Self-reported well-being tends to dip when training load rises sharply, and improves when load eases."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-f14",
+      "level": 2,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Maybe plan one easier day into this week.",
+      "sportText": "Maybe plan one lighter pump day into this week.",
+      "citation": {
+        "source": "Kellmann M. 2010. Scandinavian Journal of Medicine and Science in Sports 20(Suppl 2):95-102.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20840567/",
+        "note": "Recovery is a core part of handling hard training, and tracking how recovered an athlete feels helps balance load and recovery."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g1",
+      "level": 3,
+      "driver": "sleep",
+      "text": "Consider keeping the bedtime that's been working for you.",
+      "sportText": "Consider keeping the bedtime that's been fueling your lifts.",
+      "citation": {
+        "source": "Walsh NP, Halson SL, Sargent C, et al. 2021. British Journal of Sports Medicine 55(7):356-368.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33144349/",
+        "note": "An expert consensus on athlete sleep recommends an individual approach based on each athlete's own sleep needs rather than one fixed target."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g2",
+      "level": 3,
+      "driver": "sleep",
+      "text": "Maybe keep weekends close to your usual sleep rhythm.",
+      "sportText": "Maybe keep weekends close to your usual sleep rhythm.",
+      "citation": {
+        "source": "Phillips AJK, Clerx WM, O'Brien CS, et al. 2017. Scientific Reports 7:3216.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28607474/",
+        "note": "College students with irregular sleep and light patterns had later body clocks and lower academic performance."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g3",
+      "level": 3,
+      "driver": "sleep",
+      "text": "Consider keeping the hour before bed calm and screen light.",
+      "sportText": "Consider keeping the last hour before bed calm and screen light.",
+      "citation": {
+        "source": "Chang AM, Aeschbach D, Duffy JF, Czeisler CA. 2015. PNAS 112(4):1232-1237.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25535358/",
+        "note": "Evening light from screens delays the body clock and reduces next-morning alertness."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g4",
+      "level": 3,
+      "driver": "sleep",
+      "text": "Consider getting outside in daylight early in the day.",
+      "sportText": null,
+      "citation": {
+        "source": "Figueiro MG, Steverson B, Heerwagen J, et al. 2017. Sleep Health 3(3):204-215.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28526259/",
+        "note": "Office workers who got more morning light fell asleep faster and reported better sleep quality."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g5",
+      "level": 3,
+      "driver": "focus",
+      "text": "Consider keeping a short breathing pause somewhere in your day.",
+      "sportText": "Consider keeping a short breathing pause before your top sets.",
+      "citation": {
+        "source": "Balban MY, Neri E, Kogon MM, et al. 2023. Cell Reports Medicine 4(1):100895.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36630953/",
+        "note": "Five minutes a day of exhale-focused breathing improved mood and lowered breathing rate more than mindfulness meditation."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g6",
+      "level": 3,
+      "driver": "focus",
+      "text": "Maybe keep a little outdoor time in your week.",
+      "sportText": "Maybe keep a little outdoor time in your training week.",
+      "citation": {
+        "source": "White MP, Alcock I, Grellier J, et al. 2019. Scientific Reports 9:7730.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31197192/",
+        "note": "People who spent at least 120 minutes a week in nature were more likely to report good health and well-being."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g7",
+      "level": 3,
+      "driver": "focus",
+      "text": "Consider staying connected with people you enjoy being around.",
+      "sportText": "Consider staying connected with your gym crew.",
+      "citation": {
+        "source": "Holt-Lunstad J, Smith TB, Layton JB. 2010. PLoS Medicine 7(7):e1000316.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20668659/",
+        "note": "A meta-analysis of 148 studies found stronger social relationships were linked with a 50% higher chance of survival."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g8",
+      "level": 3,
+      "driver": "energy",
+      "text": "Consider keeping water close on training days.",
+      "sportText": "Consider keeping water close on training days and checking Zone Sweat.",
+      "citation": {
+        "source": "American College of Sports Medicine, Sawka MN, Burke LM, et al. 2007. Medicine and Science in Sports and Exercise 39(2):377-390.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17277604/",
+        "note": "The ACSM position stand recommends drinking to limit fluid loss during exercise and replacing fluid afterward."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g9",
+      "level": 3,
+      "driver": "energy",
+      "text": "Maybe keep protein spread across your meals.",
+      "sportText": "Maybe keep protein spread across meals to match Zone Fuel.",
+      "citation": {
+        "source": "Jäger R, Kerksick CM, Campbell BI, et al. 2017. Journal of the International Society of Sports Nutrition 14:20.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
+        "note": "The ISSN protein position stand recommends spreading protein across the day, about every 3 to 4 hours, to support muscle."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g10",
+      "level": 3,
+      "driver": "energy",
+      "text": "Consider keeping caffeine earlier in the day.",
+      "sportText": "Consider keeping caffeine earlier in the day.",
+      "citation": {
+        "source": "Drake C, Roehrs T, Shambroom J, Roth T. 2013. Journal of Clinical Sleep Medicine 9(11):1195-1200.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24235903/",
+        "note": "Caffeine taken even 6 hours before bed measurably disrupted sleep."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g11",
+      "level": 3,
+      "driver": "body",
+      "text": "Consider keeping your warm-up, especially if you feel stiff.",
+      "sportText": "Consider keeping your warm-up and ramp sets, especially if stiff.",
+      "citation": {
+        "source": "McGowan CJ, Pyne DB, Thompson KG, Rattray B. 2015. Sports Medicine 45(11):1523-1546.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26400696/",
+        "note": "Warm-up raises muscle temperature and prepares the body for the session that follows."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g12",
+      "level": 3,
+      "driver": "body",
+      "text": "Maybe keep a few minutes of mobility in your routine.",
+      "sportText": "Maybe keep your My Protocol drills in the routine.",
+      "citation": {
+        "source": "Konrad A, Alizadeh S, Daneshjoo A, et al. 2024. Journal of Sport and Health Science 13(2):186-194.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37301370/",
+        "note": "A meta-analysis found regular stretching over weeks increases range of motion, with static stretching among the more effective types."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g13",
+      "level": 3,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Consider keeping hard days balanced with easier ones.",
+      "sportText": "Consider keeping heavy days balanced with lighter pump days.",
+      "citation": {
+        "source": "Bosquet L, Montpetit J, Arvisais D, Mujika I. 2007. Medicine and Science in Sports and Exercise 39(8):1358-1365.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17762369/",
+        "note": "A planned drop in training volume before competition improved performance in a meta-analysis of tapering studies."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g14",
+      "level": 3,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Maybe keep regular movement in your week, which can support sleep.",
+      "sportText": null,
+      "citation": {
+        "source": "Kredlow MA, Capozzoli MC, Hearon BA, Calkins AW, Otto MW. 2015. Journal of Behavioral Medicine 38(3):427-449.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25596964/",
+        "note": "A meta-analysis found regular exercise has small to moderate benefits for sleep quality and helps people fall asleep faster."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-g15",
+      "level": 3,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Consider finishing hard evening sessions well before bedtime.",
+      "sportText": "Consider finishing late sessions well before bedtime.",
+      "citation": {
+        "source": "Stutz J, Eiholzer R, Spengler CM. 2019. Sports Medicine 49(2):269-287.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30374942/",
+        "note": "Evening exercise generally did not harm sleep, but vigorous exercise ending within an hour of bedtime could make falling asleep harder."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h1",
+      "level": 4,
+      "driver": "sleep",
+      "text": "Nice rhythm. Consider keeping the sleep schedule that's working.",
+      "sportText": "Nice rhythm. Consider keeping the sleep schedule that's fueling your lifts.",
+      "citation": {
+        "source": "Bonnar D, Bartel K, Kakoschke N, Lang C. 2018. Sports Medicine 48(3):683-703.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29352373/",
+        "note": "A review of sleep interventions in athletes found sleep extension had the most beneficial effects on later performance."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h2",
+      "level": 4,
+      "driver": "sleep",
+      "text": "Consider protecting your wind down, even on busy nights.",
+      "sportText": "Consider protecting your wind down, even on busy nights.",
+      "citation": {
+        "source": "Vitale KC, Owens R, Hopkins SR, Malhotra A. 2019. International Journal of Sports Medicine 40(8):535-543.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31288293/",
+        "note": "A review of athlete sleep hygiene recommends consistent routines and a calm wind down to support recovery."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h3",
+      "level": 4,
+      "driver": "sleep",
+      "text": "Maybe keep morning light as part of your routine.",
+      "sportText": null,
+      "citation": {
+        "source": "Brown TM, Brainard GC, Cajochen C, et al. 2022. PLoS Biology 20(3):e3001571.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35298459/",
+        "note": "An expert consensus recommends bright days and dim evenings to support the body clock, sleep, and alertness."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h4",
+      "level": 4,
+      "driver": "sleep",
+      "text": "Consider keeping screens out of bed on good nights too.",
+      "sportText": "Consider keeping the phone out of bed on good nights too.",
+      "citation": {
+        "source": "Exelmans L, Van den Bulck J. 2016. Social Science and Medicine 148:93-101.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26688552/",
+        "note": "Bedtime phone use in adults was linked with poorer sleep quality."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h5",
+      "level": 4,
+      "driver": "focus",
+      "text": "Consider keeping the calm habits that help you feel settled.",
+      "sportText": "Consider keeping the habits that get your head in it.",
+      "citation": {
+        "source": "Bühlmayer L, Birrer D, Röthlin P, Faude O, Donath L. 2017. Sports Medicine 47(11):2309-2321.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28664327/",
+        "note": "Mindfulness practice improved focus-related and performance measures in athletes, especially in precision sports."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h6",
+      "level": 4,
+      "driver": "focus",
+      "text": "Maybe keep making time for people who matter to you.",
+      "sportText": "Maybe keep making time for your people outside the gym.",
+      "citation": {
+        "source": "Holt-Lunstad J. 2022. Annual Review of Public Health 43:193-213.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35021021/",
+        "note": "A review of the evidence frames social connection as a key part of long-term health."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h7",
+      "level": 4,
+      "driver": "focus",
+      "text": "Consider a brief pause to notice what's going well.",
+      "sportText": "Consider a quick look at what's been moving up lately.",
+      "citation": {
+        "source": "Emmons RA, McCullough ME. 2003. Journal of Personality and Social Psychology 84(2):377-389.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12585811/",
+        "note": "People who regularly noted things they were grateful for reported higher well-being than comparison groups."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h8",
+      "level": 4,
+      "driver": "focus",
+      "text": "Maybe keep a short walk outside in your week.",
+      "sportText": "Maybe keep a short walk outside on rest days.",
+      "citation": {
+        "source": "Hanson S, Jones A. 2015. British Journal of Sports Medicine 49(11):710-715.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25601182/",
+        "note": "Outdoor walking groups improved fitness and well-being measures with good adherence."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h9",
+      "level": 4,
+      "driver": "energy",
+      "text": "Consider keeping your meals and water steady this week.",
+      "sportText": "Consider keeping your Zone Fuel and Zone Sweat targets steady this week.",
+      "citation": {
+        "source": "McDermott BP, Anderson SA, Armstrong LE, et al. 2017. Journal of Athletic Training 52(9):877-895.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28985128/",
+        "note": "The NATA position statement recommends steady fluid habits before, during, and after activity."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h10",
+      "level": 4,
+      "driver": "energy",
+      "text": "Maybe keep protein as a regular part of your meals.",
+      "sportText": "Maybe keep hitting your Zone Fuel protein target every day.",
+      "citation": {
+        "source": "Morton RW, Murphy KT, McKellar SR, et al. 2018. British Journal of Sports Medicine 52(6):376-384.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+        "note": "A meta-analysis found higher daily protein intake added to gains in muscle size and strength from resistance training."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h11",
+      "level": 4,
+      "driver": "energy",
+      "text": "Consider keeping caffeine where it is, earlier in the day.",
+      "sportText": "Consider keeping caffeine where it is, earlier in the day.",
+      "citation": {
+        "source": "Guest NS, VanDusseldorp TA, Nelson MT, et al. 2021. Journal of the International Society of Sports Nutrition 18(1):1.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33388079/",
+        "note": "Caffeine can support alertness and performance, while later caffeine can cut into sleep."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h12",
+      "level": 4,
+      "driver": "body",
+      "text": "Consider keeping the mobility work that helps you feel loose.",
+      "sportText": "Consider keeping the My Protocol drills that keep you moving well.",
+      "citation": {
+        "source": "Konrad A, Alizadeh S, Daneshjoo A, et al. 2024. Journal of Sport and Health Science 13(2):186-194.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37301370/",
+        "note": "Regular stretching over several weeks increases range of motion."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h13",
+      "level": 4,
+      "driver": "body",
+      "text": "Maybe keep easy recovery habits after harder sessions.",
+      "sportText": "Maybe keep your easy recovery habits after heavy sessions.",
+      "citation": {
+        "source": "Dupuy O, Douzi W, Theurot D, Bosquet L, Dugué B. 2018. Frontiers in Physiology 9:403.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29755363/",
+        "note": "Massage, active recovery, compression, and water immersion reduced soreness and perceived fatigue after exercise."
+      },
+      "active": true
+    },
+    {
+      "id": "sug-h14",
+      "level": 4,
+      "driver": "body",
+      "sourceTag": "load",
+      "text": "Consider staying with the training rhythm that's serving you.",
+      "sportText": "Consider staying with the training rhythm that's stacking progress.",
+      "citation": {
+        "source": "Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. 2010. European Journal of Social Psychology 40(6):998-1009.",
+        "url": "https://doi.org/10.1002/ejsp.674",
+        "note": "Repeating a behavior in a stable context is how it becomes automatic, which supports keeping routines steady."
+      },
+      "active": true
+    }
+  ]
+}

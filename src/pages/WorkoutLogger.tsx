@@ -8,6 +8,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { localDateISO, localShortDate } from '../lib/dates'
 import { PageHeader } from '../components/PageHeader'
+import { BbReadinessCheckin } from '../components/BbReadinessCheckin'
+import { BbReadinessGaugeCard } from '../components/BbReadinessGaugeCard'
+import { createReadinessStorageAdapter } from '../lib/unifiedReadiness'
 import { SectionCard } from '../components/SectionCard'
 import { Spinner } from '../components/Spinner'
 import {
@@ -225,6 +228,11 @@ export function WorkoutLogger() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const { user } = useAuth()
+  const [readinessAdapter] = useState(() => createReadinessStorageAdapter('bodybuilding', supabase))
+  const [readinessRefresh, setReadinessRefresh] = useState(0)
+  useEffect(() => {
+    if (!user?.id) return
+  }, [user?.id])
   const { assessment } = useProfile(user?.id)
   const userId = user?.id
   const scope = params.get('w') || 'manual'
@@ -715,6 +723,27 @@ export function WorkoutLogger() {
             </button>
           )}
         </div>
+      )}
+
+      {user?.id && (
+        <BbReadinessCheckin
+          userId={user.id}
+          adapter={readinessAdapter}
+          muscleGroups={Array.from(new Set(blocks.map((b) => b.exercise.primary_muscle).filter((m): m is string => Boolean(m))))}
+          workoutTitle={meso?.name || "Today's workout"}
+          mesoWeekLabel={meso ? `Mesocycle week ${meso.current_week}` : null}
+          firstCompoundName={blocks[0]?.exercise.name ?? null}
+          onSaved={() => setReadinessRefresh((n) => n + 1)}
+          onChangeLift={() => setShowExercisePicker(true)}
+        />
+      )}
+
+      {user?.id && (
+        <BbReadinessGaugeCard
+          userId={user.id}
+          adapter={readinessAdapter}
+          refreshKey={readinessRefresh}
+        />
       )}
 
       {meso && targetRir != null && (

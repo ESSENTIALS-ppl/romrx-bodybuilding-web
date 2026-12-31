@@ -1,0 +1,528 @@
+{
+  "version": 3,
+  "source": "RESULT-MATRIX-v3.csv",
+  "entries": [
+    {
+      "resultId": "l1-sleep",
+      "matrixCode": "R1",
+      "level": 1,
+      "levelName": "Rough",
+      "driver": "sleep",
+      "libraryBand": "Low",
+      "headline": "Start slow, take it easy",
+      "caption": "Sleep stood out in today's check-in. Consider a longer, gentle warm-up and a lighter session.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Go lighter: Reduce effort and leave extra work out. [L13]. Base: Lighter session; BJJ: Pull back; BB: Pump Day; Yoga: Gentle and grounding.",
+      "initialTipIds": [
+        "sug-l1",
+        "sug-l2",
+        "sug-l3"
+      ],
+      "backfillRules": "Rotate through L1, L2, L3. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Low: L9, L8.",
+      "sportDrafts": {
+        "base": "Lighter session. Gentler day; warm up slowly.",
+        "bjj": "Pull back. Headline: \"Save your gas tank today.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling and flow rolls [L13].",
+        "bodybuilding": "Pump Day. Easy warm-up, then an extra light ramp-up set. No top sets.",
+        "yoga": "Gentle and grounding. Ease in; longer, softer warm-up with props."
+      }
+    },
+    {
+      "resultId": "l1-body",
+      "matrixCode": "R2",
+      "level": 1,
+      "levelName": "Rough",
+      "driver": "body",
+      "libraryBand": "Low",
+      "headline": "Give yourself a longer warm-up",
+      "caption": "Your body stood out in today's check-in. Consider easy movement and a lighter session.",
+      "getReadyBlock": "Long gentle warm-up",
+      "getReadyMinutes": 6,
+      "getReadyMinutesLabel": "6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Long gentle warm-up, 6 min: \"1. Walk or march in place at an easy, slow pace. 2. Do a few slow, moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Go lighter: Reduce effort and keep movements easy. [L13]. Base: Lighter session; BJJ: Pull back; BB: Pump Day; Yoga: Gentle and grounding.",
+      "initialTipIds": [
+        "sug-l11",
+        "sug-l12",
+        "sug-l1"
+      ],
+      "backfillRules": "Rotate through L11, L12. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Low: L1, L9, L2, L8.",
+      "sportDrafts": {
+        "base": "Lighter session. Longer, gentle warm-up; easier session.",
+        "bjj": "Pull back. Long Warm-Up at half speed; flow and drill.",
+        "bodybuilding": "Pump Day. Long Targeted Warm-Up for today's joints, then ramp-up. No top sets.",
+        "yoga": "Gentle and grounding. Warm up slowly; props welcome."
+      }
+    },
+    {
+      "resultId": "l1-energy",
+      "matrixCode": "R3",
+      "level": 1,
+      "levelName": "Rough",
+      "driver": "energy",
+      "libraryBand": "Low",
+      "headline": "A lighter day for your energy",
+      "caption": "Energy stood out in today's check-in. Consider an easy warm-up and a lighter session.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "Breathing pause, 1 min: \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" Easy Build, 2 min: \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Go lighter: Reduce effort and leave extra work out. [L13]. Base: Lighter session; BJJ: Pull back; BB: Pump Day; Yoga: Gentle and grounding.",
+      "initialTipIds": [
+        "sug-l9",
+        "sug-l8",
+        "sug-l10"
+      ],
+      "backfillRules": "Rotate through L9, L8, L10. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Low: L1, L2.",
+      "sportDrafts": {
+        "base": "Lighter session. Easy pace; check Zone Fuel and Zone Sweat.",
+        "bjj": "Pull back. Headline: \"Low gas tank today.\" Prep: Base Primer (3 min), then Easy Build (2 min), 5 min total. Training: drill what you know, then light positional sparring [L13].",
+        "bodybuilding": "Pump Day. Easy Build into your ramp-up sets. Chase the pump, skip the top sets.",
+        "yoga": "Gentle and grounding. Arrive gently with slow, simple movement."
+      }
+    },
+    {
+      "resultId": "l1-focus",
+      "matrixCode": "R4",
+      "level": 1,
+      "levelName": "Rough",
+      "driver": "focus",
+      "libraryBand": "Low",
+      "headline": "Breathe, then take it easy",
+      "caption": "Focus stood out in today's check-in. Consider slow breathing before a lighter session.",
+      "getReadyBlock": "Long gentle warm-up",
+      "getReadyMinutes": 6,
+      "getReadyMinutesLabel": "6",
+      "getReadySteps": [
+        "Breathing pause, 1 min: \"Take one minute of slow, comfortable breaths while sitting or standing.\" Long gentle warm-up, 6 min: \"1. Walk or march in place at an easy, slow pace. 2. Do a few slow, moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\" Easy Build, 2 min: \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Go lighter: Use familiar movements and reduce effort. [L13]. Base: Lighter session; BJJ: Pull back; BB: Pump Day; Yoga: Gentle and grounding.",
+      "initialTipIds": [
+        "sug-l5",
+        "sug-l7",
+        "sug-l6"
+      ],
+      "backfillRules": "Rotate through L5, L7, L6. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Low: L3, L9.",
+      "sportDrafts": {
+        "base": "Lighter session. Start with a slow breathing pause, then do My Protocol at an easy pace using movements you know.",
+        "bjj": "Pull back. Headline: \"One detail, then easy rounds.\" Prep: Lock In (2 min), then Long Warm-Up (6 min), then Easy Build (2 min), 10 min total. Training: drill known techniques, then flow roll [L13].",
+        "bodybuilding": "Pump Day. Lock In with one cue for your first lift, then ramp-up.",
+        "yoga": "Gentle and grounding. Arrive and breathe; choose a word for today's practice."
+      }
+    },
+    {
+      "resultId": "l2-sleep",
+      "matrixCode": "R5",
+      "level": 2,
+      "levelName": "Fair",
+      "driver": "sleep",
+      "libraryBand": "Fair",
+      "headline": "Gentle start, steady session",
+      "caption": "Sleep stood out in today's check-in. Warm up gently and keep today steady.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-f1",
+        "sug-f3",
+        "sug-f4"
+      ],
+      "backfillRules": "Rotate through F1, F3, F4, F2, F5. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Fair: F10, F8.",
+      "sportDrafts": {
+        "base": "Keep to plan. Steady session; no extra work.",
+        "bjj": "Steady. Headline: \"Ease into today's class.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling, then steady rounds [F13].",
+        "bodybuilding": "Standard Day. Easy warm-up, then a gradual ramp-up to working weight.",
+        "yoga": "Steady flow. Warm up slowly and take your time."
+      }
+    },
+    {
+      "resultId": "l2-body",
+      "matrixCode": "R6",
+      "level": 2,
+      "levelName": "Fair",
+      "driver": "body",
+      "libraryBand": "Fair",
+      "headline": "Ease in with gentle mobility",
+      "caption": "Your body stood out in today's check-in. Consider a few minutes of easy mobility.",
+      "getReadyBlock": "Long gentle warm-up",
+      "getReadyMinutes": 6,
+      "getReadyMinutesLabel": "6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Long gentle warm-up, 6 min: \"1. Walk or march in place at an easy, slow pace. 2. Do a few slow, moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-f11",
+        "sug-f12",
+        "sug-f1"
+      ],
+      "backfillRules": "Rotate through F11, F12. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Fair: F1, F10, F3, F9.",
+      "sportDrafts": {
+        "base": "Keep to plan. Take the longer, gentle warm-up, then do My Protocol with nothing added.",
+        "bjj": "Steady. Long Warm-Up; slow reps, then steady rounds.",
+        "bodybuilding": "Standard Day. Targeted Warm-Up, then ramp-up.",
+        "yoga": "Steady flow. Slow warm-up; soften into each shape."
+      }
+    },
+    {
+      "resultId": "l2-energy",
+      "matrixCode": "R7",
+      "level": 2,
+      "levelName": "Fair",
+      "driver": "energy",
+      "libraryBand": "Fair",
+      "headline": "Build up at an easy pace",
+      "caption": "Energy stood out in today's check-in. Build up gradually and keep today steady.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" Easy Build, 2 min: \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-f10",
+        "sug-f8",
+        "sug-f9"
+      ],
+      "backfillRules": "Rotate through F10, F8, F9. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Fair: F1, F4.",
+      "sportDrafts": {
+        "base": "Keep to plan. Gradual build; check Zone Fuel.",
+        "bjj": "Steady. Base Primer, then Easy Build; steady pace.",
+        "bodybuilding": "Standard Day. Easy Build into your ramp-up. Hit your planned reps, nothing extra.",
+        "yoga": "Steady flow. Gentle wake-up, then a steady rhythm."
+      }
+    },
+    {
+      "resultId": "l2-focus",
+      "matrixCode": "R8",
+      "level": 2,
+      "levelName": "Fair",
+      "driver": "focus",
+      "libraryBand": "Fair",
+      "headline": "Pause, breathe, and begin",
+      "caption": "Focus stood out in today's check-in. Consider a short breathing pause before you begin.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "Breathing pause, 1 min: \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-f6",
+        "sug-f7",
+        "sug-f1"
+      ],
+      "backfillRules": "Rotate through F6, F7. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Fair: F1, F8, F3, F10.",
+      "sportDrafts": {
+        "base": "Keep to plan. Consider a short breathing pause, then do My Protocol as planned.",
+        "bjj": "Steady. Headline: \"Pick one detail and work it.\" Prep: Lock In (2 min), then Base Primer (3 min), 5 min total. Training: drilling, then steady rounds [F13].",
+        "bodybuilding": "Standard Day. Lock In; keep to one cue per lift.",
+        "yoga": "Steady flow. Arrive and breathe; set one word for today."
+      }
+    },
+    {
+      "resultId": "l3-sleep",
+      "matrixCode": "R9",
+      "level": 3,
+      "levelName": "Good",
+      "driver": "sleep",
+      "libraryBand": "Good",
+      "headline": "Ease in and stay steady",
+      "caption": "Sleep stood out in today's check-in. Warm up gradually and stay with your plan.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-g2",
+        "sug-g3",
+        "sug-g4"
+      ],
+      "backfillRules": "Rotate through G2, G3, G4, G14. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Good: G9, G8.",
+      "sportDrafts": {
+        "base": "Keep to plan. Gradual warm-up; usual plan.",
+        "bjj": "Steady. Base Primer at a measured pace; steady drilling.",
+        "bodybuilding": "Standard Day. Easy warm-up, then a gradual ramp-up.",
+        "yoga": "Steady flow. Settle in; keep a steady rhythm."
+      }
+    },
+    {
+      "resultId": "l3-body",
+      "matrixCode": "R10",
+      "level": 3,
+      "levelName": "Good",
+      "driver": "body",
+      "libraryBand": "Good",
+      "headline": "Keep your mobility work today",
+      "caption": "Your body stood out in today's check-in. Consider keeping a fuller warm-up today.",
+      "getReadyBlock": "Long gentle warm-up",
+      "getReadyMinutes": 6,
+      "getReadyMinutesLabel": "6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Long gentle warm-up, 6 min: \"1. Walk or march in place at an easy, slow pace. 2. Do a few slow, moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-g11",
+        "sug-g12",
+        "sug-g4"
+      ],
+      "backfillRules": "Rotate through G11, G12. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Good: G4, G9, G2, G8.",
+      "sportDrafts": {
+        "base": "Keep to plan. Take the longer, gentle warm-up before your usual My Protocol.",
+        "bjj": "Steady. Headline: \"Take your time getting warm.\" Prep: Long Warm-Up (7 min). Training: drilling, then steady rounds [F13].",
+        "bodybuilding": "Standard Day. Targeted Warm-Up, then ramp-up.",
+        "yoga": "Steady flow. Slow warm-up; take your time in each shape."
+      }
+    },
+    {
+      "resultId": "l3-energy",
+      "matrixCode": "R11",
+      "level": 3,
+      "levelName": "Good",
+      "driver": "energy",
+      "libraryBand": "Good",
+      "headline": "Warm up and keep steady",
+      "caption": "Energy stood out in today's check-in. Consider checking Zone Fuel in ROMRx Base.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "If Focus is 1 or 2 (display this block): \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" Easy Build, 2 min: \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-g9",
+        "sug-g8",
+        "sug-g10"
+      ],
+      "backfillRules": "Rotate through G9, G8, G10. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Good: G2, G14.",
+      "sportDrafts": {
+        "base": "Keep to plan. Usual plan; check Zone Fuel and Zone Sweat.",
+        "bjj": "Steady. Base Primer with Easy Build; steady drilling.",
+        "bodybuilding": "Standard Day. Easy Build, then ramp-up.",
+        "yoga": "Steady flow. Wake up gently and let your breath lead."
+      }
+    },
+    {
+      "resultId": "l3-focus",
+      "matrixCode": "R12",
+      "level": 3,
+      "levelName": "Good",
+      "driver": "focus",
+      "libraryBand": "Good",
+      "headline": "Choose one cue to start",
+      "caption": "Focus stood out in today's check-in. Consider a short breathing pause before warming up.",
+      "getReadyBlock": "One warm-up selected by Body: Long gentle warm-up for Stiff or A bit stiff; Standard warm-up for A bit mobile or Mobile",
+      "getReadyMinutes": 0,
+      "getReadyMinutesLabel": "3 or 6",
+      "getReadySteps": [
+        "Breathing pause, 1 min: \"Take one minute of slow, comfortable breaths while sitting or standing.\" Stiff or A bit stiff: Long gentle warm-up, 6 min. A bit mobile or Mobile: Standard warm-up, 3 min. Show: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. Move slowly and gently if you feel stiff. 3. Try the first movement in My Protocol slowly before you continue.\" If Energy is 1 or 2 (display this block): \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-g5",
+        "sug-g6",
+        "sug-g2"
+      ],
+      "backfillRules": "Rotate through G5, G6. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from Good: G2, G8, G4, G9.",
+      "sportDrafts": {
+        "base": "Keep to plan. Consider a short breathing pause, then do your usual My Protocol.",
+        "bjj": "Steady. Headline: \"Pick your first grip.\" Prep: Lock In (2 min if Focus is Foggy, 1 min if Focus is Distracted), then Base Primer (3 min), 4 or 5 min total. Training: drilling, then steady rounds [F13].",
+        "bodybuilding": "Standard Day. Lock In, then ramp-up.",
+        "yoga": "Steady flow. Arrive and breathe, then choose one word for today."
+      }
+    },
+    {
+      "resultId": "l3-none",
+      "matrixCode": "R13",
+      "level": 3,
+      "levelName": "Good",
+      "driver": "none",
+      "libraryBand": "Good",
+      "headline": "Good to go today",
+      "caption": "All four answers are toward the top. Keep your usual warm-up and follow your plan.",
+      "getReadyBlock": "Standard warm-up",
+      "getReadyMinutes": 3,
+      "getReadyMinutesLabel": "3",
+      "getReadySteps": [
+        "Standard warm-up, 3 min: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan as written. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-g2",
+        "sug-g14",
+        "sug-g12"
+      ],
+      "backfillRules": "Rotate through G2, G14, G12, G3, G8, G5, G4, G9, G11, G13. Rotate across drivers in Good: G3, G8, G5, G4, G9, G11, G13.",
+      "sportDrafts": {
+        "base": "Keep to plan. Usual warm-up; usual plan.",
+        "bjj": "Steady. Base Primer, then get on the mat.",
+        "bodybuilding": "Standard Day. Ramp-up only; run the program as written.",
+        "yoga": "Steady flow. Settle in; your rhythm feels steady."
+      }
+    },
+    {
+      "resultId": "l4-sleep",
+      "matrixCode": "R14",
+      "level": 4,
+      "levelName": "Great",
+      "driver": "sleep",
+      "libraryBand": "High",
+      "headline": "Ease in, keep your plan",
+      "caption": "You slept fairly well, and the rest are at the top. Warm up gradually and keep to your plan.",
+      "getReadyBlock": "Standard warm-up",
+      "getReadyMinutes": 3,
+      "getReadyMinutesLabel": "3",
+      "getReadySteps": [
+        "Standard warm-up, 3 min: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-h2",
+        "sug-h3",
+        "sug-h4"
+      ],
+      "backfillRules": "Rotate through H2, H3, H4. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from High: H9, H10.",
+      "sportDrafts": {
+        "base": "Keep to plan. Gradual start; usual plan.",
+        "bjj": "Steady. Base Primer; skip Sharpen Up and keep a steady pace.",
+        "bodybuilding": "Standard Day. Warm up gradually through ramp-up sets.",
+        "yoga": "Steady flow. Warm up slowly and move with your breath."
+      }
+    },
+    {
+      "resultId": "l4-body",
+      "matrixCode": "R15",
+      "level": 4,
+      "levelName": "Great",
+      "driver": "body",
+      "libraryBand": "High",
+      "headline": "Warm up well before starting",
+      "caption": "You feel a bit stiff, and the rest are at the top. Keep your warm-up and your plan.",
+      "getReadyBlock": "Long gentle warm-up",
+      "getReadyMinutes": 6,
+      "getReadyMinutesLabel": "6",
+      "getReadySteps": [
+        "Long gentle warm-up, 6 min: \"1. Walk or march in place at an easy, slow pace. 2. Do a few slow, moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-h12",
+        "sug-h13",
+        "sug-h2"
+      ],
+      "backfillRules": "Rotate through H12, H13. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from High: H2, H9, H3, H10.",
+      "sportDrafts": {
+        "base": "Keep to plan. Keep the full mobility warm-up.",
+        "bjj": "Steady. Long Warm-Up, then steady rounds.",
+        "bodybuilding": "Standard Day. Targeted Warm-Up, then ramp-up.",
+        "yoga": "Steady flow. Slow warm-up; props welcome."
+      }
+    },
+    {
+      "resultId": "l4-energy",
+      "matrixCode": "R16",
+      "level": 4,
+      "levelName": "Great",
+      "driver": "energy",
+      "libraryBand": "High",
+      "headline": "Build steadily into today",
+      "caption": "Your energy is the one lower answer. Build up gradually and keep to your plan.",
+      "getReadyBlock": "Standard warm-up",
+      "getReadyMinutes": 3,
+      "getReadyMinutesLabel": "3",
+      "getReadySteps": [
+        "Standard warm-up, 3 min: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\" Easy Build, 2 min: \"Walk or march in place for two more minutes at an easy pace, then continue with My Protocol.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-h9",
+        "sug-h10",
+        "sug-h11"
+      ],
+      "backfillRules": "Rotate through H9, H10, H11. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from High: H1, H2.",
+      "sportDrafts": {
+        "base": "Keep to plan. Gradual build; keep Zone Fuel steady.",
+        "bjj": "Steady. Base Primer and Easy Build; no Sharpen Up.",
+        "bodybuilding": "Standard Day. Easy Build, then ramp-up to working weight.",
+        "yoga": "Steady flow. Gentle wake-up; move at a steady pace."
+      }
+    },
+    {
+      "resultId": "l4-focus",
+      "matrixCode": "R17",
+      "level": 4,
+      "levelName": "Great",
+      "driver": "focus",
+      "libraryBand": "High",
+      "headline": "Settle in and enjoy today",
+      "caption": "Your focus is the one lower answer. Take a short breathing pause before you begin.",
+      "getReadyBlock": "Standard warm-up",
+      "getReadyMinutes": 3,
+      "getReadyMinutesLabel": "3",
+      "getReadySteps": [
+        "Breathing pause, 1 min: \"Take one minute of slow, comfortable breaths while sitting or standing.\" Standard warm-up, 3 min: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\""
+      ],
+      "trainingAdjustment": "Keep to plan: Follow the plan without adding extra work. [F13]. Base: Keep to plan; BJJ: Steady; BB: Standard Day; Yoga: Steady flow.",
+      "initialTipIds": [
+        "sug-h5",
+        "sug-h8",
+        "sug-h1"
+      ],
+      "backfillRules": "Rotate through H5, H8. If a displayed tip would repeat, or more tips are needed, alternate sleep and energy from High: H1, H9, H3, H10.",
+      "sportDrafts": {
+        "base": "Keep to plan. Consider a short breathing pause, then enjoy your usual My Protocol.",
+        "bjj": "Steady. Short Lock In, then Base Primer.",
+        "bodybuilding": "Standard Day. Lock In, then ramp-up.",
+        "yoga": "Steady flow. Arrive and breathe; let the breath lead."
+      }
+    },
+    {
+      "resultId": "l4-none",
+      "matrixCode": "R18",
+      "level": 4,
+      "levelName": "Great",
+      "driver": "none",
+      "libraryBand": "High",
+      "headline": "Dialed in. Let's go.",
+      "caption": "All four answers are near or at the top. Warm up, then add a little if you choose.",
+      "getReadyBlock": "Standard warm-up",
+      "getReadyMinutes": 3,
+      "getReadyMinutesLabel": "3",
+      "getReadySteps": [
+        "Standard warm-up, 3 min: \"1. Walk or march in place at an easy pace. 2. Do a few moving exercises from My Protocol for your ankles, hips, shoulders or neck. 3. Try the first movement in My Protocol slowly before you continue.\""
+      ],
+      "trainingAdjustment": "Optional extra: Optional: add a little effort within your plan. [No library line supports increasing effort; product choice, see gaps]. Base: Optional extra; BJJ: Full send; BB: Push Day; Yoga: Strong practice.",
+      "initialTipIds": [
+        "sug-h1",
+        "sug-h9",
+        "sug-h14"
+      ],
+      "backfillRules": "Rotate through H1, H9, H14, H2, H5, H12, H3, H10, H13, H8. Rotate across drivers in High: H2, H5, H12, H3, H10, H13, H8.",
+      "sportDrafts": {
+        "base": "Optional extra. Do your usual My Protocol, or add a little effort within it if you feel like it.",
+        "bjj": "Full send. Headline: \"Bring your A-game to the mat.\" Prep: Base Primer (3 min), then optional Sharpen Up (2 min), 3 or 5 min total. In existing comp prep, A-Game Run-Through (2 min) replaces Sharpen Up. Training: follow the coach's plan; add hard rounds only if you want to.",
+        "bodybuilding": "Push Day. Ramp-up toward the top set.",
+        "yoga": "Strong practice. Begin with a Simple arrival. If you'd like, choose a peak pose rated Meets reference or Close."
+      }
+    }
+  ]
+}
