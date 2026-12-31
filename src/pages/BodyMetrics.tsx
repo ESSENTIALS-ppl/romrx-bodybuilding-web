@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import { PageHeader } from '../components/PageHeader'
 import { SectionCard } from '../components/SectionCard'
 import { Spinner } from '../components/Spinner'
-import { Scale, TrendingDown, TrendingUp, Camera, Upload, Trash2 } from 'lucide-react'
+import { Scale, TrendingDown, TrendingUp, Upload, Trash2 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
 interface MetricRow {
@@ -357,7 +357,7 @@ export function BodyMetrics() {
 
       {/* Photos */}
       <SectionCard
-        title={<><Camera size={14} className="inline mr-1" /> Progress Photos</>}
+        title={<><Upload size={14} className="inline mr-1" /> Progress Photos</>}
         subtitle="Front · Side · Back: same lighting, same pose"
       >
         <div className="flex flex-wrap gap-3 mb-4">
@@ -380,7 +380,7 @@ export function BodyMetrics() {
 
         {photos.length === 0 ? (
           <div className="text-center py-5 text-sm text-miami-text/70">
-            <Camera className="mx-auto mb-2" size={24} />
+            <Upload className="mx-auto mb-2" size={24} />
             No photos yet. Photos are private and only visible to you.
           </div>
         ) : (
