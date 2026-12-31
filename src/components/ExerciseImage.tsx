@@ -1,3 +1,4 @@
+import { ExerciseCategoryGlyph } from './ExerciseCategoryGlyph'
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createExerciseImageIndex, resolveExerciseImage, type ExerciseImageMapping } from '../lib/bbExerciseImages'
 
@@ -8,13 +9,13 @@ const listeners = new Set<() => void>()
 
 function loadMapping() {
   if (loading) return
-  loading = fetch('/exercise-images/mapping-83c6d8e1e2.json')
+  loading = fetch('/exercise-images/mapping.json', { cache: 'no-cache' })
     .then((response) => {
       if (!response.ok) throw new Error('Exercise image mapping unavailable')
       return response.json() as Promise<ExerciseImageMapping>
     })
     .then((mapping) => {
-      current = createExerciseImageIndex(mapping.lifts, mapping.aliases)
+      current = createExerciseImageIndex(mapping.lifts, mapping.aliases, mapping.categories)
     })
     .catch(() => {
       current = createExerciseImageIndex([])
@@ -60,12 +61,13 @@ export function ExerciseImage({
   return (
     <span
       className={'block overflow-hidden bg-neutral-200/10 border border-white/5 ' + size + ' ' + className}
-      style={{ aspectRatio: '4 / 3', backgroundColor: 'rgba(128,128,128,0.16)' }}
+      style={{ aspectRatio: '4 / 3', backgroundColor: index && image && !available ? (image.category ? '#F7F2EA' : '#F1F1F3') : 'rgba(128,128,128,0.16)' }}
       data-exercise-image={available ? 'image' : index ? 'placeholder' : 'loading'}
       role={available || decorative ? undefined : 'img'}
       aria-label={available || decorative ? undefined : (image?.alt ?? name)}
       aria-hidden={decorative && !available ? true : undefined}
     >
+      {index && !available && <ExerciseCategoryGlyph category={image?.category ?? null} variant={variant} />}
       {available && image?.src && (
         <img
           src={image.src}

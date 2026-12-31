@@ -6,14 +6,26 @@ import { createExerciseImageIndex, resolveExerciseImage, type ExerciseImageMappi
 const root = process.cwd()
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
 const component = read('src/components/ExerciseImage.tsx')
-const manifestPath = component.match(/fetch\('([^']+)'\)/)?.[1] ?? ''
+const manifestPath = component.match(/fetch\('([^']+)'(?:,|\))/)?.[1] ?? ''
 const mapping = JSON.parse(read('public' + manifestPath)) as ExerciseImageMapping
 const entries = mapping.lifts
-const index = createExerciseImageIndex(entries, mapping.aliases)
+const index = createExerciseImageIndex(entries, mapping.aliases, mapping.categories)
 const catalog = JSON.parse(read('scripts/fixtures/bb-274-lift-minimums.json')) as { lifts: { name: string }[] }
 const expected = JSON.parse(read('src/lib/__tests__/fixtures/bb-exercise-image-plan.json')) as {
   name: string; asset: string | null; tag: string
 }[]
+// Each redraw controls its own flag so either image commit can be reverted.
+const hipThrustWired = false
+// Barbell Hip Thrust redraw checkpoint.
+// Kept separately from the Zercher Squat redraw.
+// Reverting one redraw must not change the other.
+const zercherWired = false
+
+const redrawCount = Number(hipThrustWired) + Number(zercherWired)
+const expectedImages = 263 + redrawCount
+const expectedPlaceholders = 11 - redrawCount
+const expectedFiles = 675 + 3 * redrawCount
+
 const appNames = new Map([['Cable Fly (Single Arm)', 'Cable Fly - Single Arm']])
 
 function webpSize(buffer: Buffer): [number, number] {
@@ -56,12 +68,28 @@ describe('Bodybuilding exercise images', () => {
           .join(', '))
       }
     }
+    for (const lift of catalog.lifts as { name: string; category?: string }[]) {
+      expect(resolveExerciseImage(index, lift.name).category).toBe(lift.category)
+    }
+    expect(resolveExerciseImage(index, 'Unknown custom lift').category).toBeNull()
+    expect(resolveExerciseImage(index, 'High Bar Back Squat', true).category).toBeNull()
+
     expect(resolvedCatalog.size).toBe(274)
-    expect(expected.filter((plan) => plan.asset === null)).toHaveLength(11)
+    expect(entries.filter((entry) => entry[1] !== null)).toHaveLength(expectedImages)
+    expect(expected.filter((plan) => plan.asset === null)).toHaveLength(expectedPlaceholders)
+    expect(resolveExerciseImage(index, 'Barbell Hip Thrust').src !== null).toBe(hipThrustWired)
+    expect(resolveExerciseImage(index, 'Zercher Squat').src !== null).toBe(zercherWired)
+    expect(entries.reduce((counts, [name, asset]) => {
+      if (!asset) {
+        const category = resolveExerciseImage(index, name).category ?? 'neutral'
+        counts[category] = (counts[category] ?? 0) + 1
+      }
+      return counts
+    }, {} as Record<string, number>)).toEqual({ Lower: 6 + (hipThrustWired ? 0 : 1) + (zercherWired ? 0 : 1), Push: 3 })
   })
 
   it('references existing WebP files at 160, 320 and 640 pixels', () => {
-    expect(manifestPath).toMatch(/^\/exercise-images\/mapping-[a-f0-9]+\.json$/)
+    expect(manifestPath).toBe('/exercise-images/mapping.json')
     const checked = new Set<string>()
     for (const [name] of entries) {
       const image = resolveExerciseImage(index, name)
@@ -76,7 +104,7 @@ describe('Bodybuilding exercise images', () => {
         expect(webpSize(readFileSync(file))).toEqual([width, width * 3 / 4])
       }
     }
-    expect(checked.size).toBe(675)
+    expect(checked.size).toBe(expectedFiles)
   })
 
   it('shares reused images while keeping each lift alt text and uses placeholders for custom lifts', () => {
